@@ -1,0 +1,1055 @@
+[
+  {
+    "id": "D1-201",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "企业有多个订阅，需要集中收集所有 Azure 资源的平台日志（控制面与资源日志），并支持跨订阅查询与基于日志的告警。应选择哪种日志方案？",
+    "stemEn": "An enterprise has multiple subscriptions and must centrally collect platform logs (control-plane and resource logs) from all Azure resources, support cross-subscription queries, and log-based alerts. Which logging solution should you choose?",
+    "options": [
+      { "id": "A", "zh": "在每个资源上配置诊断设置，将其发送到中心 Log Analytics 工作区", "en": "Configure diagnostic settings on each resource to send logs to a central Log Analytics workspace" },
+      { "id": "B", "zh": "在每个订阅中启用 Activity Log 自动导出到各自的存储账户", "en": "Enable Activity Log auto-export to per-subscription storage accounts" },
+      { "id": "C", "zh": "使用 Azure Advisor 收集所有日志", "en": "Use Azure Advisor to collect all logs" },
+      { "id": "D", "zh": "在每台 VM 上安装第三方代理替代 Azure 原生方案", "en": "Install a third-party agent on every VM instead of native Azure" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨订阅集中平台日志 + 支持查询与告警。",
+      "framework": "卓越运营（集中可观测性）与安全（统一审计）。",
+      "whyChosen": "诊断设置是收集 Azure 资源平台日志的标准入口，可将日志送入 Log Analytics 工作区，实现跨订阅集中查询与告警。",
+      "whyNotOthers": "B：仅导出 Activity Log 到存储无法集中查询与告警，且各订阅分散。C：Advisor 是建议服务，不是日志收集器。D：第三方代理通常针对 VM 内部，且增加运维负担。",
+      "mnemonic": "“平台日志进工作区用诊断设置，VM 内部日志用 AMA。”",
+      "extension": "多资源批量配置可结合 Azure Policy 的 deployIfNotExists 效果自动开启诊断设置。以官方为准。"
+    },
+    "services": ["Azure Monitor", "Log Analytics", "Diagnostic settings"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "D1-202",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要收集 Azure VM 内部的 Windows 安全事件日志与自定义文本日志，并过滤噪声以降低摄入成本。应如何实现？",
+    "stemEn": "You need to collect in-guest Windows Security event logs and custom text logs from Azure VMs and filter noise to reduce ingestion cost. How should you implement this?",
+    "options": [
+      { "id": "A", "zh": "使用 Azure Monitor Agent (AMA) + Data Collection Rule (DCR)，在 DCR 中过滤与转换数据", "en": "Use Azure Monitor Agent (AMA) with a Data Collection Rule (DCR) that filters and transforms data" },
+      { "id": "B", "zh": "在 VM 资源上启用诊断设置收集来宾内部事件", "en": "Enable diagnostic settings on the VM resource to collect in-guest events" },
+      { "id": "C", "zh": "启用 Application Insights 采集 Windows 事件日志", "en": "Enable Application Insights to collect Windows event logs" },
+      { "id": "D", "zh": "依靠 Boot Diagnostics 收集安全事件", "en": "Rely on Boot Diagnostics to collect security events" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "采集 VM 来宾内部日志 + 采集时过滤降本。",
+      "framework": "卓越运营（成本可控的可观测性）与安全（审计日志）。",
+      "whyChosen": "AMA 是采集 VM 内部数据的推荐代理，DCR 定义采集哪些数据源及目标工作区，并可在采集时做转换与过滤，从而降低摄入量。",
+      "whyNotOthers": "B：诊断设置只覆盖 Azure 平台日志，看不到来宾内部事件。C：Application Insights 面向应用遥测，不做操作系统事件收集。D：Boot Diagnostics 只捕获启动截图/串口输出。",
+      "mnemonic": "“来宾内部数据源 = AMA + DCR，过滤也在 DCR。”",
+      "extension": "可在 DCR 中同时关联多个工作区或使用转换 KQL 只保留关键字段。以官方支持的数据源与转换语法为准。"
+    },
+    "services": ["Azure Monitor Agent", "Data Collection Rules", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-overview", "https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/data-collection-rule-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-203",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "安全团队要为事件调查（incident response）准备日志。应确保收集哪些日志源？（多选）",
+    "stemEn": "The security team is preparing logs for incident response. Which log sources should you ensure are collected? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "Azure Activity Log（订阅控制面操作）", "en": "Azure Activity Log (subscription control-plane operations)" },
+      { "id": "B", "zh": "Microsoft Entra 登录日志与审核日志", "en": "Microsoft Entra sign-in logs and audit logs" },
+      { "id": "C", "zh": "关键资源的诊断日志（如 NSG、Key Vault、防火墙）", "en": "Diagnostic logs for critical resources (e.g., NSG, Key Vault, Firewall)" },
+      { "id": "D", "zh": "生产数据库的全量业务数据快照", "en": "Full business data snapshots of production databases" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "为调查提供完整的操作、身份与网络审计证据。",
+      "framework": "安全（证据留存）与治理（审计可得性）。",
+      "whyChosen": "控制面操作、身份登录/审核、资源诊断日志共同还原“谁在何时做了什么”，是事件调查的核心数据源。",
+      "whyNotOthers": "D：业务数据快照不属于审计日志，且涉及隐私与成本，不用于安全调查证据。",
+      "mnemonic": "“调查三件套：谁（Entra 身份日志）、做了什么（Activity Log）、网络/资源层（资源诊断日志）。”",
+      "extension": "可结合 Microsoft Sentinel 将这些数据源汇聚做关联分析。以官方支持的连接器为准。"
+    },
+    "services": ["Azure Monitor", "Microsoft Entra", "Microsoft Sentinel", "Activity Log"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log", "https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "D1-204",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "某工作区每天摄入大量低价值调试日志，平时几乎不查询，但出现故障时需要能按需检索以节省成本。应如何设计日志方案？",
+    "stemEn": "A workspace ingests large volumes of low-value debug logs that are rarely queried but must be searchable on demand during incidents to save cost. How should you design the logging solution?",
+    "options": [
+      { "id": "A", "zh": "对高容量低价值日志使用 Basic Logs 计划，对高频查询日志使用 Analytics 计划", "en": "Use the Basic Logs plan for high-volume low-value logs and the Analytics plan for frequently queried logs" },
+      { "id": "B", "zh": "关闭所有日志收集以节省成本", "en": "Turn off all log collection to save cost" },
+      { "id": "C", "zh": "提高工作区每日上限（daily cap）", "en": "Raise the workspace daily cap" },
+      { "id": "D", "zh": "把所有日志改写进 Azure Table Storage", "en": "Rewrite all logs into Azure Table Storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "降低高容量低价值日志成本 + 仍需按需可查询。",
+      "framework": "成本优化（分层日志计划）与卓越运营（故障可检索）。",
+      "whyChosen": "Log Analytics 提供不同日志计划：Basic Logs 面向高容量、低查询频率的数据，成本更低；需要频繁查询的日志保留在 Analytics 计划。二者可在同一工作区按表选择。",
+      "whyNotOthers": "B：完全关闭会丢失故障排查能力。C：daily cap 只是限流，可能丢弃数据且不改变单价模型。D：Table Storage 不是日志查询分析平台，丧失 KQL 检索能力。",
+      "mnemonic": "“常查用 Analytics，少查高量用 Basic，按表挑计划。”",
+      "extension": "若需更长期低成本保存并偶尔检索，可评估归档层与搜索作业（search jobs）。以官方对各计划能力（如告警支持）的限制为准。"
+    },
+    "services": ["Log Analytics", "Azure Monitor"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/logs/basic-logs-configure"],
+    "flags": []
+  },
+  {
+    "id": "D1-205",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "开发团队需要采集 .NET Web 应用的请求遥测、异常、依赖调用与应用地图，用于排查性能问题。最合适的日志方案是？",
+    "stemEn": "A dev team needs to collect request telemetry, exceptions, dependency calls, and an application map for a .NET web app to troubleshoot performance. Which logging solution is most appropriate?",
+    "options": [
+      { "id": "A", "zh": "Application Insights", "en": "Application Insights" },
+      { "id": "B", "zh": "Azure Activity Log", "en": "Azure Activity Log" },
+      { "id": "C", "zh": "NSG 流日志", "en": "NSG flow logs" },
+      { "id": "D", "zh": "Azure Storage 诊断日志", "en": "Azure Storage diagnostic logs" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "应用级遥测采集 + 依赖与链路可视化。",
+      "framework": "卓越运营（应用可观测性）。",
+      "whyChosen": "Application Insights 提供请求、异常、依赖、追踪与应用地图，天然适配应用性能排查，是 Application Performance Monitoring 的方案。",
+      "whyNotOthers": "B：Activity Log 记录控制面操作。C：NSG 流日志是网络层流量记录。D：存储诊断日志只覆盖存储服务本身。",
+      "mnemonic": "“应用看得深 = Application Insights。”",
+      "extension": "Application Insights 可基于工作区模式汇聚到 Log Analytics 做统一查询与保留。以官方配置为准。"
+    },
+    "services": ["Application Insights", "Azure Monitor"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-206",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "需要长期（多年）保存审计日志，同时兼顾低成本与防篡改。可行做法有哪些？（多选）",
+    "stemEn": "You must retain audit logs for many years while keeping cost low and preventing tampering. Which approaches are valid? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "将工作区数据导出到 Azure Storage，并施加不可变策略以支持 WORM", "en": "Export workspace data to Azure Storage and apply an immutability policy for WORM" },
+      { "id": "B", "zh": "在工作区上设置较长的保留期（超出交互式范围会以更低价层计费）", "en": "Set a longer workspace retention (beyond the interactive range billed at a lower tier)" },
+      { "id": "C", "zh": "使用 Log Analytics 归档层并按需以搜索作业查询", "en": "Use the Log Analytics archive tier and query on demand with search jobs" },
+      { "id": "D", "zh": "仅将日志保存在各 VM 的本地磁盘上", "en": "Keep logs only on each VM's local disk" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "多年保留 + 低成本 + 防篡改。",
+      "framework": "安全/合规（防篡改留存）与成本优化（分层存储）。",
+      "whyChosen": "导出到带不可变策略的存储满足 WORM；工作区延长保留可低成本保存；归档层加搜索作业支持低成本长期保存与按需检索。三者均为受支持的长期留存方式，可按合规强度组合。",
+      "whyNotOthers": "D：VM 本地磁盘无集中管理、易丢失、无法防篡改，不是合规归档方案。",
+      "mnemonic": "“热查询留工作区，冷长期进归档，强合规用不可变 Blob。”",
+      "extension": "法律级不可删除可叠加法定保留（legal hold）。具体保留上限与计价以官方文档为准。"
+    },
+    "services": ["Log Analytics", "Azure Storage", "Immutable Blob Storage"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-archive", "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-207",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要把 Azure 资源的平台日志同时送到 Log Analytics 做分析、送到存储做长期归档、并流式发送给第三方 SIEM。应使用？",
+    "stemEn": "You need to send Azure resource platform logs simultaneously to Log Analytics for analysis, to Storage for long-term archive, and streamed to a third-party SIEM. What should you use?",
+    "options": [
+      { "id": "A", "zh": "诊断设置（Diagnostic settings），支持配置多个目标", "en": "Diagnostic settings, which support multiple destinations" },
+      { "id": "B", "zh": "连续导出（Continuous export）", "en": "Continuous export" },
+      { "id": "C", "zh": "Application Insights", "en": "Application Insights" },
+      { "id": "D", "zh": "Azure Data Factory 管道", "en": "Azure Data Factory pipelines" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "同一份平台日志多目标分流：分析、归档、实时外发。",
+      "framework": "卓越运营（灵活路由）与成本优化（归档分离）。",
+      "whyChosen": "诊断设置支持将平台日志路由到一个或多个目标，包括 Log Analytics 工作区、存储账户与事件中心（Event Hubs），一次配置即可多路分发。",
+      "whyNotOthers": "B：连续导出是工作区数据向存储/事件中心的持续导出机制，不是资源日志的采集入口。C：Application Insights 面向应用遥测。D：Data Factory 是数据集成服务，非日志路由组件。",
+      "mnemonic": "“平台日志分流 = 诊断设置（工作区/存储/事件中心）。”",
+      "extension": "事件中心可对接第三方 SIEM 做近实时消费。以官方支持的诊断目标类型为准。"
+    },
+    "services": ["Azure Monitor", "Event Hubs", "Azure Storage", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "D1-208",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "第三方 SIEM 需要以近实时方式消费 Azure 平台日志事件并做流式处理。应选择哪个诊断设置目标？",
+    "stemEn": "A third-party SIEM must consume Azure platform log events in near real time for streaming processing. Which diagnostic setting destination should you choose?",
+    "options": [
+      { "id": "A", "zh": "事件中心（Event Hubs）", "en": "Event Hubs" },
+      { "id": "B", "zh": "存储账户（Storage account）", "en": "Storage account" },
+      { "id": "C", "zh": "Log Analytics 工作区", "en": "Log Analytics workspace" },
+      { "id": "D", "zh": "Azure SQL Database", "en": "Azure SQL Database" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "近实时流式消费平台日志。",
+      "framework": "卓越运营（外部集成）与安全（SIEM 接入）。",
+      "whyChosen": "事件中心是专为大吞吐、近实时的流式摄入而设计，第三方 SIEM 可通过事件中心消费者拉取日志做实时分析。",
+      "whyNotOthers": "B：存储是批量/归档目标，延迟较高。C：工作区适合查询分析，不是设计给外部流式消费者拉取的入口。D：Azure SQL 不是流式日志接收器。",
+      "mnemonic": "“要实时外发 → Event Hubs；要归档 → Storage；要查询 → Log Analytics。”",
+      "extension": "事件中心可配合捕获（Capture）功能同时落存储做合规留存。以官方为准。"
+    },
+    "services": ["Event Hubs", "Azure Monitor", "Diagnostic settings"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "D1-209",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "多个订阅中的 VM 需要将各自日志发送到不同区域的工作区，并按环境过滤事件、降低成本。应如何路由？",
+    "stemEn": "VMs across multiple subscriptions must send their logs to workspaces in different regions and filter events by environment to reduce cost. How should you route the logs?",
+    "options": [
+      { "id": "A", "zh": "使用 Data Collection Rules (DCR) 定义数据源与转换，并将 DCR 关联到目标工作区", "en": "Use Data Collection Rules (DCR) to define data sources and transformations, and associate DCRs with the target workspace" },
+      { "id": "B", "zh": "在每台 VM 上手工运行脚本把日志上传到存储", "en": "Run a manual script on each VM to upload logs to storage" },
+      { "id": "C", "zh": "仅启用 VM 资源上的诊断设置", "en": "Only enable diagnostic settings on the VM resource" },
+      { "id": "D", "zh": "使用 Azure Backup 传输日志", "en": "Use Azure Backup to transport logs" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "按环境过滤 + 指定不同目标工作区的采集路由。",
+      "framework": "卓越运营（集中且可控的采集）与成本优化（采集端过滤）。",
+      "whyChosen": "DCR 决定采集哪些数据源、如何转换以及送往哪个工作区；可将不同 DCR 关联到不同工作区或 VM，实现按环境分流与过滤。",
+      "whyNotOthers": "B：手工脚本难以规模化且非推荐路径。C：诊断设置不覆盖 VM 来宾内部日志。D：Azure Backup 是备份服务，不用于日志路由。",
+      "mnemonic": "“采集规则=DCR：源、转换、目的地三合一。”",
+      "extension": "可结合 Azure Policy 自动向新 VM 关联指定 DCR，保障一致性。以官方为准。"
+    },
+    "services": ["Azure Monitor Agent", "Data Collection Rules", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/data-collection-rule-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-210",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要把订阅的 Activity Log（管理操作）路由到 Log Analytics 工作区，以便长期分析与创建告警。应使用？",
+    "stemEn": "You need to route a subscription's Activity Log (management operations) to a Log Analytics workspace for long-term analysis and alerting. What should you use?",
+    "options": [
+      { "id": "A", "zh": "在订阅上配置诊断设置，将 Activity Log 发送到工作区", "en": "Configure a diagnostic setting on the subscription to send the Activity Log to the workspace" },
+      { "id": "B", "zh": "在资源组上启用 VM insights", "en": "Enable VM insights on the resource group" },
+      { "id": "C", "zh": "启用 Application Insights", "en": "Enable Application Insights" },
+      { "id": "D", "zh": "使用 Azure Advisor 导出建议", "en": "Use Azure Advisor to export recommendations" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "订阅级管理操作日志集中到工作区并可告警。",
+      "framework": "治理/安全（审计）与卓越运营（可查询）。",
+      "whyChosen": "订阅级诊断设置可将 Activity Log 导出到 Log Analytics、存储或事件中心，是集中分析管理操作的标准方式。",
+      "whyNotOthers": "B：VM insights 面向虚拟机性能，不采集管理操作。C：Application Insights 面向应用遥测。D：Advisor 提供优化建议，非活动日志路由。",
+      "mnemonic": "“管理操作（Activity Log）→ 订阅级诊断设置 → 工作区。”",
+      "extension": "Activity Log 保留期有限，导出到工作区可按工作区保留策略长期保存。以官方保留说明为准。"
+    },
+    "services": ["Azure Monitor", "Activity Log", "Log Analytics", "Diagnostic settings"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log"],
+    "flags": []
+  },
+  {
+    "id": "D1-211",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于将日志路由到 Log Analytics 工作区，下列说法正确的有哪些？（多选）",
+    "stemEn": "Regarding routing logs to a Log Analytics workspace, which statements are correct? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "诊断设置可将平台日志发送到一个或多个工作区", "en": "Diagnostic settings can send platform logs to one or more workspaces" },
+      { "id": "B", "zh": "Azure Monitor Agent 通过 DCR 决定采集哪些数据及目标工作区", "en": "Azure Monitor Agent uses DCRs to decide what data to collect and the target workspace" },
+      { "id": "C", "zh": "Activity Log 无法路由到工作区", "en": "The Activity Log cannot be routed to a workspace" },
+      { "id": "D", "zh": "可将工作区数据按规则导出到存储账户或事件中心", "en": "Workspace data can be exported by rules to a storage account or event hub" }
+    ],
+    "answer": ["A", "B", "D"],
+    "analysis": {
+      "requirement": "理解日志路由的目标与机制。",
+      "framework": "卓越运营（架构认知）。",
+      "whyChosen": "诊断设置支持多工作区目标；AMA 通过 DCR 决定采集与目的地；工作区支持数据导出规则把数据推向存储/事件中心。",
+      "whyNotOthers": "C：Activity Log 可通过订阅级诊断设置路由到工作区，此说法错误。",
+      "mnemonic": "“平台日志靠诊断设置，来宾日志靠 DCR，工作区可再导出。”",
+      "extension": "多工作区可做数据主权/区域隔离。以官方对各能力的限制为准。"
+    },
+    "services": ["Azure Monitor", "Log Analytics", "Diagnostic settings", "Data Collection Rules"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings", "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-export"],
+    "flags": []
+  },
+  {
+    "id": "D1-212",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "高容量日志在采集时需要丢弃噪声、只保留关键字段，以降低摄入与存储成本。应如何实现？",
+    "stemEn": "High-volume logs must be filtered at ingestion to drop noise and keep only key fields, reducing ingestion and storage cost. How should you implement this?",
+    "options": [
+      { "id": "A", "zh": "在 DCR 中使用 KQL 转换（transform）做过滤与字段裁剪", "en": "Use a KQL transformation in the DCR to filter and trim fields" },
+      { "id": "B", "zh": "在工作区查询时用 where 子句过滤", "en": "Filter with a where clause at query time in the workspace" },
+      { "id": "C", "zh": "用 Azure Policy 阻止日志写入", "en": "Use Azure Policy to block log writes" },
+      { "id": "D", "zh": "降低订阅的配额", "en": "Lower the subscription quota" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "在采集（ingestion）阶段做过滤与裁剪以降本。",
+      "framework": "成本优化（源头减量）。",
+      "whyChosen": "DCR 支持在工作区写入前对数据应用 KQL 转换，可删除行与列，从而减少被计费的摄入量和存储量，且处理发生在采集端。",
+      "whyNotOthers": "B：查询时过滤发生在数据已摄入并被计费之后，不能降本。C：Azure Policy 不用于日志内容过滤。D：降低配额不能实现按字段过滤。",
+      "mnemonic": "“降本要在摄入前过滤——DCR transform。”",
+      "extension": "对于某些工作区表也可使用工作区转换（workspace transformation DCR）统一处理。以官方对支持的表的说明为准。"
+    },
+    "services": ["Data Collection Rules", "Azure Monitor Agent", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/data-collection-rule-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-213",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要把 Log Analytics 工作区中持续新增的指定表数据自动推送到存储账户，供外部批处理读取。应使用？",
+    "stemEn": "You need to continuously push newly added data from specified tables in a Log Analytics workspace to a storage account for external batch processing. What should you use?",
+    "options": [
+      { "id": "A", "zh": "工作区的数据导出（Data Export）规则，将指定表导出到存储或事件中心", "en": "Workspace Data Export rules that export specified tables to storage or event hubs" },
+      { "id": "B", "zh": "定期手动运行 KQL 查询并下载结果", "en": "Periodically run KQL queries manually and download results" },
+      { "id": "C", "zh": "Application Insights 可用性测试", "en": "Application Insights availability tests" },
+      { "id": "D", "zh": "Azure Policy 的 audit 效果", "en": "Azure Policy audit effect" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "工作区数据持续、自动地外发到存储。",
+      "framework": "卓越运营（自动化数据管道）与数据集成。",
+      "whyChosen": "Log Analytics 数据导出规则可持续将选定表的数据导出到存储账户或事件中心，实现自动化外发供下游批处理。",
+      "whyNotOthers": "B：手动查询不可持续且易漏。C：可用性测试是应用探测。D：Policy audit 与数据外发无关。",
+      "mnemonic": "“工作区往外送 = 数据导出规则（按表）。”",
+      "extension": "导出目标可为存储账户（含按时间分区的路径）或事件中心。以官方对导出表与频率的说明为准。"
+    },
+    "services": ["Log Analytics", "Azure Storage", "Event Hubs"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-export"],
+    "flags": []
+  },
+  {
+    "id": "D1-214",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要对某资源的指标超过阈值即触发邮件、短信并自动执行修复 Runbook。应组合哪些组件？",
+    "stemEn": "An alert must fire when a resource metric exceeds a threshold, sending email and SMS and automatically running a remediation runbook. Which components should you combine?",
+    "options": [
+      { "id": "A", "zh": "指标告警规则 + 操作组（Action Group），在操作组内配置邮件/短信/Automation Runbook", "en": "Metric alert rule + action group configured with email/SMS/Automation Runbook actions" },
+      { "id": "B", "zh": "仅启用活动日志", "en": "Enable the Activity Log only" },
+      { "id": "C", "zh": "使用 Azure Advisor 建议", "en": "Use Azure Advisor recommendations" },
+      { "id": "D", "zh": "使用 Microsoft Defender for Cloud 建议", "en": "Use Microsoft Defender for Cloud recommendations" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "基于指标的告警 + 通知 + 自动化动作。",
+      "framework": "可靠性（快速检测）与卓越运营（自动响应）。",
+      "whyChosen": "告警规则定义触发条件与严重级别，操作组定义收到告警后执行的动作（邮件、短信、Webhook、Automation Runbook 等），二者组合实现通知与自动修复。",
+      "whyNotOthers": "B：活动日志是控制面记录，不是指标告警机制。C/D：Advisor 与 Defender 提供建议，不直接执行通知与 Runbook。",
+      "mnemonic": "“触发条件=告警规则，做什么=操作组。”",
+      "extension": "可叠加告警处理规则（alert processing rules）做抑制或在维护窗口静默。以官方为准。"
+    },
+    "services": ["Azure Monitor", "Alert rules", "Action Groups", "Azure Automation"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview", "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"],
+    "flags": []
+  },
+  {
+    "id": "D1-215",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要从多个地理位置持续探测某个公开 Web 端点的可用性与响应时间，并在失败时告警。应使用？",
+    "stemEn": "You need to continuously probe the availability and response time of a public web endpoint from multiple geographic locations and alert on failure. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Application Insights 可用性测试（availability tests）", "en": "Application Insights availability tests" },
+      { "id": "B", "zh": "NSG 流日志", "en": "NSG flow logs" },
+      { "id": "C", "zh": "VM insights", "en": "VM insights" },
+      { "id": "D", "zh": "存储账户诊断日志", "en": "Storage account diagnostic logs" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "异地合成探测端点可用性与延迟 + 失败告警。",
+      "framework": "可靠性（主动探测）与卓越运营（外部视角监控）。",
+      "whyChosen": "Application Insights 可用性测试可从多个 Azure 区域对公开端点发起合成请求，测量可用性与响应时间，并在失败时告警。",
+      "whyNotOthers": "B：NSG 流日志记录网络流量元数据，不做端点探测。C：VM insights 面向 VM 性能。D：存储诊断日志只覆盖存储服务。",
+      "mnemonic": "“从外往里探端点 = 可用性测试。”",
+      "extension": "标准可用性测试支持多步（multi-step）web 测试。以官方支持的测试类型为准。"
+    },
+    "services": ["Application Insights", "Azure Monitor"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-216",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "团队已用 Application Insights 采集应用遥测，希望请求失败率突增时在几分钟内告警，并让告警自动在工单系统创建工单。应如何配置？",
+    "stemEn": "A team already uses Application Insights and wants an alert within minutes when request failure rate spikes, and the alert should automatically create a ticket in the ticketing system. How should you configure this?",
+    "options": [
+      { "id": "A", "zh": "创建告警规则（日志或指标），并通过操作组调用工单系统/逻辑应用", "en": "Create an alert rule (log or metric) and use an action group to call the ticketing system/Logic App" },
+      { "id": "B", "zh": "仅让值班人员每日查看仪表板", "en": "Have on-call staff review dashboards daily" },
+      { "id": "C", "zh": "只启用诊断设置", "en": "Enable diagnostic settings only" },
+      { "id": "D", "zh": "提高日志每日上限（daily cap）", "en": "Raise the log daily cap" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "基于应用遥测的告警 + 自动创建工单。",
+      "framework": "卓越运营（自动化响应）与可靠性（快速检测）。",
+      "whyChosen": "应用遥测存于 Application Insights/工作区，可用基于日志或指标的告警规则检测失败率，再经操作组的 Webhook/Logic App 动作自动在工单系统建单。",
+      "whyNotOthers": "B：人工巡检不满足“几分钟内”的要求。C：诊断设置不产生业务级告警。D：daily cap 是限流，不解决告警与工单集成。",
+      "mnemonic": "“检测=告警规则，联动=操作组（Action Group）。”",
+      "extension": "如需复杂编排，可在操作组动作中触发 Logic App 或函数。以官方支持的操作类型为准。"
+    },
+    "services": ["Application Insights", "Azure Monitor", "Alert rules", "Action Groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-217",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "需要监控 Azure VM 的性能与来宾内部信息（CPU、内存、磁盘、进程）并可视化。可行做法有哪些？（多选）",
+    "stemEn": "You need to monitor Azure VM performance and in-guest information (CPU, memory, disk, processes) with visualization. Which approaches are valid? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "部署 Azure Monitor Agent 并启用 VM insights", "en": "Deploy Azure Monitor Agent and enable VM insights" },
+      { "id": "B", "zh": "使用 DCR 采集来宾性能计数器", "en": "Use a DCR to collect guest performance counters" },
+      { "id": "C", "zh": "仅依赖宿主指标即可获得内存与进程数据", "en": "Rely on host metrics alone to get memory and process data" },
+      { "id": "D", "zh": "在门户中查看 VM insights 的性能视图与地图", "en": "View VM insights performance views and maps in the portal" }
+    ],
+    "answer": ["A", "B", "D"],
+    "analysis": {
+      "requirement": "来宾内部性能与进程可见 + 可视化。",
+      "framework": "卓越运营（深度可观测性）。",
+      "whyChosen": "VM insights 基于 AMA 采集来宾性能与依赖数据，DCR 定义采集的计数器；门户提供性能视图与依赖地图。",
+      "whyNotOthers": "C：宿主指标不包含来宾内部的内存与进程明细，单靠宿主指标不足。",
+      "mnemonic": "“来宾内部数据要 AMA + VM insights，宿主指标不够。”",
+      "extension": "VM insights 需要工作区存储数据。具体支持的计数器与频率以官方为准。"
+    },
+    "services": ["Azure Monitor Agent", "VM insights", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-218",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "组织希望统一管理告警通知对象（值班邮件、短信、Teams、Webhook），避免在每个告警规则中重复配置。应使用？",
+    "stemEn": "An org wants to centrally manage alert notification targets (on-call email, SMS, Teams, webhook) instead of configuring them in every alert rule. What should you use?",
+    "options": [
+      { "id": "A", "zh": "操作组（Action Group）", "en": "Action Groups" },
+      { "id": "B", "zh": "资源锁（Resource locks）", "en": "Resource locks" },
+      { "id": "C", "zh": "管理组（Management groups）", "en": "Management groups" },
+      { "id": "D", "zh": "服务主体（Service principal）", "en": "Service principal" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "复用、集中管理通知与动作。",
+      "framework": "卓越运营（可维护性与复用）。",
+      "whyChosen": "操作组是可复用的动作集合，多个告警规则可引用同一操作组，从而集中管理接收人与动作。",
+      "whyNotOthers": "B：资源锁防止误删/误改。C：管理组用于治理层级。D：服务主体是身份，不定义通知对象。",
+      "mnemonic": "“通知对象打包成操作组，多处复用。”",
+      "extension": "操作组可包含邮件、短信、语音、Webhook、Logic App、Automation Runbook、ITSM 等动作。以官方为准。"
+    },
+    "services": ["Azure Monitor", "Action Groups", "Alert rules"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"],
+    "flags": []
+  },
+  {
+    "id": "D1-219",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "企业既有本地 System Center Operations Manager（SCOM）又有 Azure 资源，希望把两者的监控与告警统一到 Azure 中查看。应如何设计？",
+    "stemEn": "An enterprise has both on-premises System Center Operations Manager (SCOM) and Azure resources and wants unified monitoring and alerting visible in Azure. How should you design this?",
+    "options": [
+      { "id": "A", "zh": "将 SCOM 管理组与 Azure Monitor 集成（如 SCOM Managed Instance / Azure Monitor 连接器），把告警汇聚到 Azure Monitor", "en": "Integrate the SCOM management group with Azure Monitor (e.g., SCOM Managed Instance / Azure Monitor connector) and surface alerts in Azure Monitor" },
+      { "id": "B", "zh": "完全关闭 SCOM，改用本地脚本巡检", "en": "Turn off SCOM entirely and use local scripts" },
+      { "id": "C", "zh": "各团队继续使用独立工具且不做集成", "en": "Let each team keep separate tools without integration" },
+      { "id": "D", "zh": "仅使用活动日志覆盖全部监控", "en": "Use the Activity Log alone to cover all monitoring" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "混合监控统一视图 + 保留现有 SCOM 投资。",
+      "framework": "卓越运营（统一可观测性）与可靠性（端到端监控）。",
+      "whyChosen": "Azure Monitor 提供与 SCOM 的集成能力，可将本地 SCOM 的告警与 Azure 资源告警汇聚到统一平台查看，避免替换既有投资。",
+      "whyNotOthers": "B：直接废弃 SCOM 破坏既有本地监控覆盖。C：不集成则无统一视图。D：活动日志覆盖面窄，无法替代 SCOM 的应用/服务器监控。",
+      "mnemonic": "“本地 SCOM + 云 Azure Monitor，通过集成汇到一处。”",
+      "extension": "也可用 Azure Monitor 的混合监控代理统一采集，逐步迁移。具体集成形态与可用性以官方文档为准。"
+    },
+    "services": ["Azure Monitor", "System Center Operations Manager", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/overview"],
+    "flags": ["待核对：SCOM 与 Azure Monitor 的具体集成形态/服务名称（以官方文档为准）"]
+  },
+  {
+    "id": "D1-220",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "大型企业希望把策略与 RBAC 从总部向下继承到各业务订阅。应首先建立哪种结构？",
+    "stemEn": "A large enterprise wants policies and RBAC to be inherited from HQ down to each business subscription. Which structure should you establish first?",
+    "options": [
+      { "id": "A", "zh": "管理组（Management groups）层级", "en": "A management group hierarchy" },
+      { "id": "B", "zh": "把全部资源放入一个资源组", "en": "Put all resources into one resource group" },
+      { "id": "C", "zh": "只创建一个订阅", "en": "Create a single subscription only" },
+      { "id": "D", "zh": "仅依赖资源标记", "en": "Rely on resource tags only" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "集中治理并可向下继承的策略与访问边界。",
+      "framework": "治理（继承式策略与权限边界）。",
+      "whyChosen": "管理组提供跨订阅的策略与 RBAC 继承层级，是把总部治理规则下发到多订阅的标准机制。",
+      "whyNotOthers": "B/C：单资源组或单订阅无法承载多业务隔离与继承。D：标记用于分类与成本，不提供策略/RBAC 继承边界。",
+      "mnemonic": "“要继承先建管理组（Management groups）。”",
+      "extension": "管理组支持多层嵌套以映射组织架构；根管理组下的策略会继承到所有订阅。以官方层级限制为准。"
+    },
+    "services": ["Management groups", "Azure Policy", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-221",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "企业按环境（生产/预生产/开发）和业务单元组织，还需为不同业务单元隔离计费与配额。应如何设计结构？",
+    "stemEn": "An enterprise is organized by environment (prod/preprod/dev) and business unit, and must isolate billing and quotas per business unit. How should you design the structure?",
+    "options": [
+      { "id": "A", "zh": "管理组按业务单元/环境分层，订阅按需拆分以隔离计费与配额，策略在管理组继承", "en": "Layer management groups by business unit/environment, split subscriptions as needed to isolate billing and quotas, and inherit policies at management groups" },
+      { "id": "B", "zh": "所有资源放在一个订阅中", "en": "Place all resources in one subscription" },
+      { "id": "C", "zh": "每位工程师一个订阅且不设管理组", "en": "One subscription per engineer with no management groups" },
+      { "id": "D", "zh": "仅用资源组隔离计费", "en": "Isolate billing with resource groups only" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "计费与配额隔离（订阅边界）+ 集中治理（管理组继承）。",
+      "framework": "治理（层级与边界）与成本优化（计费隔离）。",
+      "whyChosen": "订阅是计费与管理隔离的边界，管理组提供跨订阅的继承式治理；按业务单元/环境分层可同时满足隔离与集中策略。",
+      "whyNotOthers": "B：单订阅无法隔离计费/配额。C：无管理组则治理无法集中继承。D：资源组不提供计费隔离。",
+      "mnemonic": "“隔离靠订阅，继承靠管理组。”",
+      "extension": "可用专用/共享服务订阅与中心订阅模式细化网络与安全边界。以官方建议为准。"
+    },
+    "services": ["Management groups", "Azure subscriptions", "Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-222",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "关于资源组（resource group）设计，下列哪项最符合 Azure 最佳实践？",
+    "stemEn": "Regarding resource group design, which statement best follows Azure best practices?",
+    "options": [
+      { "id": "A", "zh": "资源组是生命周期与 RBAC 的边界，应将生命周期一致、共同管理的资源放在同一资源组", "en": "A resource group is a lifecycle and RBAC boundary; place resources with the same lifecycle and shared management in the same resource group" },
+      { "id": "B", "zh": "把整个企业的所有资源放入一个资源组", "en": "Place all enterprise resources into one resource group" },
+      { "id": "C", "zh": "资源组可以限制资源部署到指定区域", "en": "A resource group restricts resources to a specific region" },
+      { "id": "D", "zh": "资源组可以嵌套其他资源组", "en": "Resource groups can be nested inside other resource groups" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "资源组的正确用途与边界认知。",
+      "framework": "治理（边界与生命周期管理）。",
+      "whyChosen": "资源组是部署、生命周期与 RBAC 的容器边界，最佳实践是按生命周期与管理归属组织资源，便于整体删除与授权。",
+      "whyNotOthers": "B：单资源组无法隔离生命周期与权限。C：资源组不限制资源区域，资源可跨区域。D：资源组不支持嵌套。",
+      "mnemonic": "“同生共死放一组；组不锁区域、不可嵌套。”",
+      "extension": "可通过 Azure Policy 在资源组范围强制标记与允许的位置。以官方为准。"
+    },
+    "services": ["Resource groups", "Azure RBAC", "Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-223",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "需要设计一套资源标记（tagging）策略以支持成本分摊与自动化。应包含哪些做法？（多选）",
+    "stemEn": "You need a resource tagging strategy to support cost allocation and automation. Which practices should it include? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "定义必填标签（如 CostCenter、Owner、Environment），并用 Azure Policy 强制或继承", "en": "Define required tags (e.g., CostCenter, Owner, Environment) and enforce or inherit them with Azure Policy" },
+      { "id": "B", "zh": "使用 Policy 的 modify 效果为缺失标签补全默认值", "en": "Use the Policy modify effect to fill in defaults for missing tags" },
+      { "id": "C", "zh": "依赖人工每月事后补标签", "en": "Rely on manual monthly tag back-filling" },
+      { "id": "D", "zh": "把标签用于成本管理做分摊报表", "en": "Use tags in cost management for allocation reports" }
+    ],
+    "answer": ["A", "B", "D"],
+    "analysis": {
+      "requirement": "可强制、可继承、可用于成本分摊的标记体系。",
+      "framework": "治理（策略强制）与成本优化（成本归集）。",
+      "whyChosen": "Azure Policy 的 deny/audit 可强制必填标签，modify 可补默认值并继承；标签在成本管理中用于分摊与报表。",
+      "whyNotOthers": "C：人工补标签会漂移、遗漏且不可审计，不应作为主要机制。",
+      "mnemonic": "“标签要强制（deny）+补全（modify）+用起来（成本分摊）。”",
+      "extension": "标记继承行为与资源类型有关，需验证；可用 Policy 修正任务处理存量资源。以官方为准。"
+    },
+    "services": ["Azure Policy", "Resource tags", "Azure Cost Management"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources", "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effects"],
+    "flags": []
+  },
+  {
+    "id": "D1-224",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某策略在管理组级别分配，但个别订阅需要临时例外且必须可记录、可审计。最合适的做法是？",
+    "stemEn": "A policy is assigned at a management group level, but a specific subscription needs a temporary exception that must be recorded and auditable. What is the most appropriate approach?",
+    "options": [
+      { "id": "A", "zh": "在相应范围创建策略豁免（exemption），设置到期时间并可审计", "en": "Create a policy exemption at the appropriate scope with an expiry and auditability" },
+      { "id": "B", "zh": "直接删除该策略", "en": "Delete the policy entirely" },
+      { "id": "C", "zh": "把订阅移出管理组", "en": "Move the subscription out of the management group" },
+      { "id": "D", "zh": "给相关用户分配 Owner 权限", "en": "Assign Owner permission to relevant users" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "临时、可记录、可审计的策略例外。",
+      "framework": "治理（有控制的例外）。",
+      "whyChosen": "策略豁免（exemption）可在指定范围对一项或多项策略分配提供受控例外，支持到期时间和理由，便于审计与自动到期。",
+      "whyNotOthers": "B：删除策略会影响所有资源。C：移动订阅破坏整体治理结构。D：Owner 权限与策略例外无关且扩大风险。",
+      "mnemonic": "“例外用豁免（exemption），带到期、可审计。”",
+      "extension": "豁免可为 waiver（放弃）或 mitigated（已缓解），并支持到期时间。以官方豁免结构为准。"
+    },
+    "services": ["Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure"],
+    "flags": []
+  },
+  {
+    "id": "D1-225",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "企业要为新业务团队快速交付“已含治理基线”的订阅（网络、策略、日志、RBAC 均已就绪），并保证一致性。应如何实现？",
+    "stemEn": "An enterprise must rapidly deliver subscriptions that already include a governance baseline (network, policy, logging, RBAC ready) with consistency. How should you implement this?",
+    "options": [
+      { "id": "A", "zh": "采用订阅 vending / Landing Zone 加速器，结合管理组、策略与基础设施即代码模板自动化交付", "en": "Adopt subscription vending / Landing Zone accelerators, automating delivery with management groups, policies, and infrastructure-as-code templates" },
+      { "id": "B", "zh": "手工逐项配置每个订阅", "en": "Manually configure each subscription item by item" },
+      { "id": "C", "zh": "仅创建空白订阅", "en": "Create empty subscriptions only" },
+      { "id": "D", "zh": "用共享管理员账号批量登录配置", "en": "Use a shared admin account to log in and configure in bulk" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "标准化、可重复、快速交付带治理基线的订阅。",
+      "framework": "治理（基线一致性）与卓越运营（自动化）。",
+      "whyChosen": "订阅 vending/Landing Zone 加速器把管理组、策略、网络、日志与 RBAC 基线以基础设施即代码方式自动化，保证新订阅一致落地。",
+      "whyNotOthers": "B：手工配置易漂移、慢。C：空白订阅无基线。D：共享账号破坏审计与最小权限。",
+      "mnemonic": "“新订阅一键交付 = Landing Zone/订阅 vending + IaC。”",
+      "extension": "底层可用 Bicep/ARM 模板、Template Specs 与 Policy 组合实现。以官方加速器与模板为准。"
+    },
+    "services": ["Management groups", "Azure Policy", "Bicep", "Template Specs"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/"],
+    "flags": []
+  },
+  {
+    "id": "D1-226",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要持续评估多订阅对内置监管标准（如 PCI DSS、ISO 27001）的合规状态并查看评分。应使用？",
+    "stemEn": "You need to continuously assess multiple subscriptions against built-in regulatory standards (e.g., PCI DSS, ISO 27001) and view a score. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Defender for Cloud 的法规合规仪表板", "en": "The Microsoft Defender for Cloud regulatory compliance dashboard" },
+      { "id": "B", "zh": "Azure Advisor", "en": "Azure Advisor" },
+      { "id": "C", "zh": "Azure Cost Management", "en": "Azure Cost Management" },
+      { "id": "D", "zh": "资源锁（Resource locks）", "en": "Resource locks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "持续合规评估 + 针对监管标准的评分与视图。",
+      "framework": "安全/治理（合规可验证）。",
+      "whyChosen": "Defender for Cloud 的法规合规基于 Azure Policy 计划持续评估所选标准，并提供合规评分与控制项视图。",
+      "whyNotOthers": "B：Advisor 面向成本/可靠性建议。C：成本管理面向费用。D：资源锁只防误删，不评估合规。",
+      "mnemonic": "“看合规评分 = Defender for Cloud 法规合规。”",
+      "extension": "可加入自定义标准并组合内置计划。以官方支持的合规标准列表为准。"
+    },
+    "services": ["Microsoft Defender for Cloud", "Regulatory compliance", "Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/defender-for-cloud/regulatory-compliance-dashboard"],
+    "flags": []
+  },
+  {
+    "id": "D1-227",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求部署不合规资源时直接被阻止。应在 Azure Policy 中使用哪种效果（effect）？",
+    "stemEn": "Deployments of non-compliant resources must be blocked outright. Which Azure Policy effect should you use?",
+    "options": [
+      { "id": "A", "zh": "Deny", "en": "Deny" },
+      { "id": "B", "zh": "Audit", "en": "Audit" },
+      { "id": "C", "zh": "Append", "en": "Append" },
+      { "id": "D", "zh": "Disabled", "en": "Disabled" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "在部署阶段阻止不合规请求。",
+      "framework": "治理（预防性控制）。",
+      "whyChosen": "Deny 效果会在请求不符合规则时直接阻止创建/更新，是最强的预防性控制。",
+      "whyNotOthers": "B：Audit 只记录不合规但不阻断。C：Append 向请求添加字段，不阻断。D：Disabled 关闭该策略。",
+      "mnemonic": "“要拦就在部署前 → Deny。”",
+      "extension": "Deny 不能满足时可用 Audit 检测，或用 deployIfNotExists 自动修正。以官方为准。"
+    },
+    "services": ["Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effects"],
+    "flags": []
+  },
+  {
+    "id": "D1-228",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Policy 的效果（effects），下列描述正确的有哪些？（多选）",
+    "stemEn": "Regarding Azure Policy effects, which descriptions are correct? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "audit 记录不合规但不阻止部署", "en": "audit records non-compliance but does not block deployment" },
+      { "id": "B", "zh": "deny 阻止不合规的请求", "en": "deny blocks non-compliant requests" },
+      { "id": "C", "zh": "deployIfNotExists 可在缺失时自动部署相关资源", "en": "deployIfNotExists can automatically deploy related resources when missing" },
+      { "id": "D", "zh": "modify 可修改请求中的属性（如标签）", "en": "modify can change properties in the request (e.g., tags)" }
+    ],
+    "answer": ["A", "B", "C", "D"],
+    "analysis": {
+      "requirement": "理解常用 Policy 效果的语义。",
+      "framework": "治理（预防/检测/修正三类控制）。",
+      "whyChosen": "audit 用于检测；deny 用于预防；deployIfNotExists 与 modify 用于在部署时自动修正（补资源或补属性），四者描述均正确。",
+      "whyNotOthers": "无错误选项：四项均为 Azure Policy 的受支持效果。",
+      "mnemonic": "“audit 记录、deny 拦截、deployIfNotExists 补资源、modify 改属性。”",
+      "extension": "修正类效果（deployIfNotExists/modify）需要托管标识权限，且对存量资源需运行修正任务。以官方为准。"
+    },
+    "services": ["Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effects"],
+    "flags": []
+  },
+  {
+    "id": "D1-229",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要防止关键资源被误删，但仍允许修改其配置。应使用？",
+    "stemEn": "You need to prevent accidental deletion of a critical resource while still allowing configuration changes. What should you use?",
+    "options": [
+      { "id": "A", "zh": "资源锁 CanNotDelete", "en": "A CanNotDelete resource lock" },
+      { "id": "B", "zh": "资源锁 ReadOnly", "en": "A ReadOnly resource lock" },
+      { "id": "C", "zh": "Azure Policy 的 deny 效果", "en": "The Azure Policy deny effect" },
+      { "id": "D", "zh": "Azure RBAC 的 Reader 角色", "en": "The Azure RBAC Reader role" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "阻止删除 + 允许修改。",
+      "framework": "治理（保护性控制）。",
+      "whyChosen": "CanNotDelete 锁允许读取与修改，但阻止删除，正好满足“防误删但可改配置”。",
+      "whyNotOthers": "B：ReadOnly 会阻止修改，范围过大。C：deny 针对部署属性，不是通用的防删除锁。D：Reader 只读，无法修改。",
+      "mnemonic": "“不许删但仍可改 → CanNotDelete；只读 → ReadOnly。”",
+      "extension": "资源锁在资源组与订阅级可继承；需通过 Owner 或 User Access Administrator 移除锁。以官方为准。"
+    },
+    "services": ["Azure Resource Manager", "Resource locks"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"],
+    "flags": []
+  },
+  {
+    "id": "D1-230",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "分配合规策略后发现大量存量资源不合规。要把它们修正到合规状态（如补全标签、启用诊断），应如何做？",
+    "stemEn": "After assigning compliance policies, many existing resources are non-compliant. How should you bring them into compliance (e.g., add tags, enable diagnostics)?",
+    "options": [
+      { "id": "A", "zh": "创建修正任务（remediation task），并配置托管标识执行 deployIfNotExists/modify", "en": "Create a remediation task and configure a managed identity to run deployIfNotExists/modify" },
+      { "id": "B", "zh": "删除所有不合规资源", "en": "Delete all non-compliant resources" },
+      { "id": "C", "zh": "关闭该策略", "en": "Turn off the policy" },
+      { "id": "D", "zh": "提高订阅配额", "en": "Increase the subscription quota" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "把存量不合规资源自动修正到合规。",
+      "framework": "治理（修正控制）与卓越运营（自动化）。",
+      "whyChosen": "使用 deployIfNotExists/modify 效果的策略可通过修正任务对存量资源执行修正，任务使用配置的托管标识获得所需权限。",
+      "whyNotOthers": "B：删除资源破坏业务且不必要。C：关闭策略放弃合规目标。D：配额与修正无关。",
+      "mnemonic": "“存量不合规 → 修正任务（remediation）+ 托管标识。”",
+      "extension": "修正任务只对支持修正的效果生效。以官方对可修正效果与权限的说明为准。"
+    },
+    "services": ["Azure Policy", "Managed Identity"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effects"],
+    "flags": []
+  },
+  {
+    "id": "D1-231",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "企业需要对 Azure 与本地数据资产做数据发现、分类、血缘和数据使用治理，以满足隐私法规。应使用？",
+    "stemEn": "An enterprise needs data discovery, classification, lineage, and data-use governance across Azure and on-premises data assets to satisfy privacy regulations. What should it use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Purview", "en": "Microsoft Purview" },
+      { "id": "B", "zh": "Azure Policy", "en": "Azure Policy" },
+      { "id": "C", "zh": "Log Analytics", "en": "Log Analytics" },
+      { "id": "D", "zh": "Azure Bastion", "en": "Azure Bastion" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "数据资产发现/分类/血缘/使用治理。",
+      "framework": "治理（数据治理与隐私合规）。",
+      "whyChosen": "Microsoft Purview 提供统一数据目录、自动分类、血缘与数据使用策略，覆盖多云与本地数据资产的治理。",
+      "whyNotOthers": "B：Policy 治理的是资源部署属性，不是数据内容分类。C：Log Analytics 面向运行日志。D：Bastion 是安全远程访问，与数据治理无关。",
+      "mnemonic": "“数据要分类/血缘/治理 → Microsoft Purview。”",
+      "extension": "Purview 可对存储中的敏感数据打分类标签并生成数据地图。以官方支持的源与功能为准。"
+    },
+    "services": ["Microsoft Purview"],
+    "learn": ["https://learn.microsoft.com/en-us/purview/purview"],
+    "flags": []
+  },
+  {
+    "id": "D1-232",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某策略需要对一个具体资源组下的一类资源临时排除评估，同时保留对其他资源的合规评估。最合适的做法是？",
+    "stemEn": "A policy must temporarily exclude a specific type of resource in one resource group from evaluation while still evaluating all other resources. What is the most appropriate approach?",
+    "options": [
+      { "id": "A", "zh": "在该范围创建排除项（exclusion）或策略豁免（exemption）", "en": "Create an exclusion or policy exemption at that scope" },
+      { "id": "B", "zh": "从整个订阅删除该策略", "en": "Delete the policy from the entire subscription" },
+      { "id": "C", "zh": "关闭 Defender for Cloud", "en": "Turn off Microsoft Defender for Cloud" },
+      { "id": "D", "zh": "移除该资源组所有者的权限", "en": "Remove the resource group owner's permissions" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "精细、临时地排除特定资源的评估而不影响整体。",
+      "framework": "治理（有范围的例外）。",
+      "whyChosen": "策略分配支持排除项，且可在更细粒度创建豁免；两者都能限定排除范围并（豁免可）设定到期，从而不影响其他资源的评估。",
+      "whyNotOthers": "B：删除策略影响全订阅。C：与 Defender 开关无关。D：移除权限不解决策略评估排除。",
+      "mnemonic": "“局部例外用排除项/豁免，不动全局策略。”",
+      "extension": "排除项直接在分配作用域内排除；豁免可带到期与理由，审计更友好。以官方为准。"
+    },
+    "services": ["Azure Policy"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/assignment-structure", "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure"],
+    "flags": []
+  },
+  {
+    "id": "D1-233",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要定期复核用户和来宾对应用与组的访问权限，并自动回收不再需要的访问。应使用？",
+    "stemEn": "You need to periodically review users' and guests' access to apps and groups and automatically remove access that is no longer needed. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Entra ID Governance 的访问评审（access reviews）", "en": "Access reviews in Microsoft Entra ID Governance" },
+      { "id": "B", "zh": "条件访问（Conditional Access）", "en": "Conditional Access" },
+      { "id": "C", "zh": "Azure RBAC", "en": "Azure RBAC" },
+      { "id": "D", "zh": "资源锁（Resource locks）", "en": "Resource locks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "定期复核访问 + 自动回收。",
+      "framework": "治理（访问复核与最小权限）。",
+      "whyChosen": "访问评审按周期让评审人（用户本人/经理/组所有者）复核成员资格与访问，并可自动移除被拒绝的访问，适合来宾与特权访问治理。",
+      "whyNotOthers": "B：条件访问控制登录条件，不做权限复核回收。C：Azure RBAC 管理 Azure 资源权限，不覆盖应用/组的成员复核。D：资源锁与访问复核无关。",
+      "mnemonic": "“定期复核并回收 = 访问评审（access reviews）。”",
+      "extension": "访问评审可针对组、应用、Entra 角色与访问包。需要相应许可，以官方为准。"
+    },
+    "services": ["Entra ID Governance", "Access reviews", "Microsoft Entra ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-234",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要让管理员角色按需激活、限时有效，激活时要求多因素认证与审批，避免常驻高权限。应使用？",
+    "stemEn": "Admin roles must be activated on demand for a limited time, with MFA and approval required on activation, avoiding standing high privileges. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Privileged Identity Management（PIM）", "en": "Privileged Identity Management (PIM)" },
+      { "id": "B", "zh": "访问评审（access reviews）", "en": "Access reviews" },
+      { "id": "C", "zh": "生命周期工作流（Lifecycle Workflows）", "en": "Lifecycle Workflows" },
+      { "id": "D", "zh": "权限管理（Entitlement Management）", "en": "Entitlement Management" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "即时（JIT）、限时、带 MFA/审批的特权激活。",
+      "framework": "安全（即时访问/最小权限）。",
+      "whyChosen": "PIM 使角色以“合格（eligible）”方式分配，用户按需激活为“活动”且限时，激活时可要求 MFA、审批与理由，消除常驻特权。",
+      "whyNotOthers": "B：访问评审用于定期复核回收，不提供限时激活。C：生命周期工作流面向入离职自动化。D：权限管理面向资源访问包自助，不是特权角色 JIT。",
+      "mnemonic": "“高权限不常驻 = PIM 限时激活 + 审批 + MFA。”",
+      "extension": "PIM 覆盖 Entra 角色、Azure 资源角色与组。需要相应许可，以官方为准。"
+    },
+    "services": ["Microsoft Entra PIM", "Entra ID Governance"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"],
+    "flags": []
+  },
+  {
+    "id": "D1-235",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "合作伙伴员工需要自助申请并经审批获得一揽子资源（应用、组、SharePoint 站点），到期自动失效。应使用？",
+    "stemEn": "Partner employees need to self-request and, after approval, obtain a bundle of resources (apps, groups, SharePoint sites) that expires automatically. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Entitlement Management 的访问包（access packages）", "en": "Access packages in Entitlement Management" },
+      { "id": "B", "zh": "手工分发账号密码", "en": "Hand out account passwords manually" },
+      { "id": "C", "zh": "共享管理员账号", "en": "Share an admin account" },
+      { "id": "D", "zh": "Azure Policy 的 deny 效果", "en": "The Azure Policy deny effect" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "自助申请 + 审批 + 打包资源 + 到期失效。",
+      "framework": "治理（自助准入与生命周期）与安全（外部身份治理）。",
+      "whyChosen": "访问包把资源打包，配合审批策略实现自助申请与授权，并可设置到期与复核，让访问自动失效。",
+      "whyNotOthers": "B/C：手工分发密码与共享账号破坏审计与最小权限。D：Policy 管理资源部署，不管理访问包自助。",
+      "mnemonic": "“自助拿一揽子资源 = 访问包（access packages）。”",
+      "extension": "访问包可面向内部与外部（B2B）用户，并支持连接组织与到期策略。以官方为准。"
+    },
+    "services": ["Entra ID Governance", "Entitlement Management", "Entra B2B"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-236",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "希望在新员工入职、调岗、离职时自动执行账号创建、组成员变更、权限回收等流程。应使用？",
+    "stemEn": "You want automation of account creation, group membership changes, and access removal on joiners, movers, and leavers. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Entra ID Governance 的生命周期工作流（Lifecycle Workflows）", "en": "Lifecycle Workflows in Microsoft Entra ID Governance" },
+      { "id": "B", "zh": "条件访问（Conditional Access）", "en": "Conditional Access" },
+      { "id": "C", "zh": "Azure Monitor 告警", "en": "Azure Monitor alerts" },
+      { "id": "D", "zh": "资源标记（Resource tags）", "en": "Resource tags" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "入/调/离场景的自动化身份生命周期。",
+      "framework": "治理（自动化生命周期）与卓越运营。",
+      "whyChosen": "生命周期工作流针对 joiner/mover/leaver 场景，在触发条件（如属性变化、日期）满足时自动执行任务，实现账号准备与权限回收自动化。",
+      "whyNotOthers": "B：条件访问控制登录条件。C：监控告警不执行身份生命周期任务。D：标签用于资源分类。",
+      "mnemonic": "“入/调/离自动化 = 生命周期工作流。”",
+      "extension": "工作流任务包括启用/禁用账号、分配/移除组、发送邮件等，可与访问包、访问评审配合。以官方为准。"
+    },
+    "services": ["Entra ID Governance", "Lifecycle Workflows", "Microsoft Entra ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows"],
+    "flags": []
+  },
+  {
+    "id": "D1-237",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "审计要求降低长期高权限风险。应采用哪些与身份治理相关的措施？（多选）",
+    "stemEn": "An audit requires reducing standing high-privilege risk. Which identity governance measures should you take? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "用 PIM 对特权角色做限时激活并要求审批/多因素认证", "en": "Use PIM for time-bound activation of privileged roles with approval/MFA" },
+      { "id": "B", "zh": "用访问评审定期复核并回收访问", "en": "Use access reviews to periodically review and remove access" },
+      { "id": "C", "zh": "给所有管理员保留长期 Global Administrator", "en": "Keep permanent Global Administrator for all admins" },
+      { "id": "D", "zh": "用权限管理（Entitlement Management）约束资源访问并设到期", "en": "Use Entitlement Management to constrain resource access with expiry" }
+    ],
+    "answer": ["A", "B", "D"],
+    "analysis": {
+      "requirement": "消除常驻高权限 + 定期复核 + 访问到期。",
+      "framework": "安全（最小权限/即时访问）与治理（复核与生命周期）。",
+      "whyChosen": "PIM 让特权按需限时；访问评审定期清理多余访问；权限管理以访问包约束资源并自动到期，三者共同降低长期高权限风险。",
+      "whyNotOthers": "C：长期 Global Administrator 正是审计要消除的风险，违背最小权限与即时访问。",
+      "mnemonic": "“不常驻（PIM）+ 常复核（评审）+ 会到期（访问包）。”",
+      "extension": "可叠加紧急访问（break-glass）账号并严格监控。相关功能需 Entra ID Governance 许可，以官方为准。"
+    },
+    "services": ["Entra ID Governance", "Microsoft Entra PIM", "Access reviews", "Entitlement Management"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/identity-governance-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-238",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "需要把多个特权角色打包，让用户通过一次可审批、限时的激活获得，同时便于管理。应使用？",
+    "stemEn": "You need to bundle multiple privileged roles so a user can obtain them through a single approvable, time-bound activation that is easy to manage. What should you use?",
+    "options": [
+      { "id": "A", "zh": "特权访问组（Privileged Access Groups，PIM for Groups）", "en": "Privileged Access Groups (PIM for Groups)" },
+      { "id": "B", "zh": "资源锁（Resource locks）", "en": "Resource locks" },
+      { "id": "C", "zh": "管理组（Management groups）", "en": "Management groups" },
+      { "id": "D", "zh": "服务终结点（Service endpoints）", "en": "Service endpoints" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "把多个角色打包 + 单次限时可审批激活。",
+      "framework": "安全（即时特权访问）与卓越运营（可管理性）。",
+      "whyChosen": "PIM for Groups 让角色（含 Azure 资源与 Entra 角色）通过组成员资格授予，用户对组做一次限时激活即可获得打包权限，并支持审批。",
+      "whyNotOthers": "B：资源锁防误删。C：管理组是治理层级。D：服务终结点用于网络/存储访问，与特权激活无关。",
+      "mnemonic": "“多角色打包一次激活 = PIM for Groups（特权访问组）。”",
+      "extension": "适合需要同时激活一组角色且授权不变的场景。以官方对 PIM for Groups 的支持范围为准。"
+    },
+    "services": ["Microsoft Entra PIM", "Entra ID Governance"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"],
+    "flags": []
+  },
+  {
+    "id": "D1-239",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要为外部协作者设置访问，使其凭据由其组织管理，且访问需经审批、定期复核并可随时撤销。应使用？",
+    "stemEn": "You need to grant access to external collaborators whose credentials are managed by their own organization, with approval-required access that can be periodically reviewed and revoked at any time. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Entra 权限管理（Entitlement Management）配合 B2B 外部身份", "en": "Entitlement Management with B2B external identities" },
+      { "id": "B", "zh": "与外部共享本地账号密码", "en": "Share local account passwords with externals" },
+      { "id": "C", "zh": "在每个应用中为外部用户单独建账号", "en": "Create separate accounts for external users in each app" },
+      { "id": "D", "zh": "关闭条件访问以便外部访问", "en": "Disable Conditional Access to allow external access" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "外部用户自带凭据 + 审批/复核/可撤销的治理访问。",
+      "framework": "治理（外部身份治理）与安全（身份边界）。",
+      "whyChosen": "B2B 让外部用户以其组织凭据以访客身份被治理；权限管理的访问包提供审批、到期与复核，实现可控可撤的外部访问。",
+      "whyNotOthers": "B：共享密码破坏审计与责任。C：逐应用建号无法统一治理、易产生孤儿账号。D：关闭条件访问削弱安全而非治理。",
+      "mnemonic": "“外部访问要治理 = B2B 身份 + 访问包（审批/复核/到期）。”",
+      "extension": "可结合连接组织（connected organizations）与多阶段审批。以官方为准。"
+    },
+    "services": ["Entitlement Management", "Entra B2B", "Entra ID Governance"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b", "https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"],
+    "flags": []
+  }
+]

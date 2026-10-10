@@ -1,0 +1,866 @@
+[
+  {
+    "id": "D1-401",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "公司希望员工在 Windows 设备上登录 Microsoft Entra ID 时无需输入密码，并用生物识别或 PIN 完成认证，同时降低密码钓鱼风险。最优方案是？",
+    "stemEn": "A company wants employees to sign in to Microsoft Entra ID on Windows devices without entering a password, using biometrics or a PIN, and reduce password phishing risk. Best solution?",
+    "options": [
+      { "id": "A", "zh": "为员工部署 Windows Hello for Business（无密码）", "en": "Deploy Windows Hello for Business (passwordless) for employees" },
+      { "id": "B", "zh": "缩短密码长度上限并强制每 30 天改密", "en": "Cap password length and force a password change every 30 days" },
+      { "id": "C", "zh": "启用短信验证码作为唯一第二因素", "en": "Enable SMS codes as the only second factor" },
+      { "id": "D", "zh": "允许员工共享一个服务账号登录", "en": "Let employees share a single service account to sign in" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "免密码登录 + 生物识别/PIN + 抗钓鱼。",
+      "framework": "安全（消除可钓鱼的密码凭据）与卓越运营（提升登录体验）。",
+      "whyChosen": "Windows Hello for Business 使用绑定设备的非对称密钥（公钥基础设施），凭据不离开设备，支持指纹/人脸/PIN，天然抗钓鱼，实现无密码登录 Entra ID。",
+      "whyNotOthers": "B：频繁改密已被验证收益低且增加负担，仍是密码认证。C：短信验证码可被拦截/钓鱼，非抗钓鱼方法，且不是无密码。D：共享账号破坏可审计性和最小权限。",
+      "mnemonic": "“要免密又要抗钓鱼 → 设备绑定密钥（Windows Hello / FIDO2）。”",
+      "extension": "若设备非 Windows 或需跨平台，可叠加 FIDO2 安全密钥与 Microsoft Authenticator 无密码登录；具体支持矩阵以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Windows Hello for Business", "Passwordless authentication"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passwordless"],
+    "flags": []
+  },
+  {
+    "id": "D1-402",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "安全团队希望通过 Conditional Access 强制所有用户使用 MFA 并阻止旧式身份验证协议。应配置哪些元素？（多选）",
+    "stemEn": "Security wants to use Conditional Access to require MFA for all users and block legacy authentication protocols. Which elements should you configure? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "授予控制中要求“需要多重身份验证”", "en": "In grant controls, require multi-factor authentication" },
+      { "id": "B", "zh": "条件中把“客户端应用”设为“旧式身份验证客户端”并结合阻止访问", "en": "In conditions, set client apps to legacy authentication clients and block access" },
+      { "id": "C", "zh": "条件中把“所有用户”和“所有云应用”作为适用对象", "en": "Target all users and all cloud apps in the policy scope" },
+      { "id": "D", "zh": "在“会话”中把登录频率设为“从不”", "en": "In session controls, set sign-in frequency to never" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "全面强制 MFA + 封堵旧式认证协议。",
+      "framework": "安全（身份为边界，纵深防御）与治理（统一策略）。",
+      "whyChosen": "把范围设为所有用户与所有云应用、在授予控制中要求 MFA，可全面覆盖；单独一条策略把客户端应用限定为旧式身份验证客户端并阻止访问，即可封堵不支持现代认证的协议。",
+      "whyNotOthers": "D：登录频率设为“从不”会削弱会话安全，与强制 MFA 的加固目标相反。",
+      "mnemonic": "“全员全应用要 MFA，旧式客户端直接 Block。”",
+      "extension": "应先以“仅报告”模式评估影响再启用，避免锁定管理员；并排除紧急访问账号。以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Conditional Access"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-403",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "公司要上线面向消费者的移动应用，需要支持用户用邮箱注册登录或以 Google 账号联合登录、自定义品牌登录页，并与内部员工目录隔离。应选择？",
+    "stemEn": "A company is launching a consumer mobile app needing email sign-up/sign-in or Google federation, a branded sign-in page, isolated from the internal employee directory. What should they choose?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra External ID（面向外部消费者身份）", "en": "Microsoft Entra External ID (for external consumer identities)" },
+      { "id": "B", "zh": "Microsoft Entra B2B 协作，把消费者作为访客邀请进员工租户", "en": "Microsoft Entra B2B collaboration, inviting consumers as guests into the employee tenant" },
+      { "id": "C", "zh": "在员工租户中为每个消费者创建成员账号", "en": "Create member accounts for each consumer in the employee tenant" },
+      { "id": "D", "zh": "使用本地 AD FS 直接对消费者认证", "en": "Use on-premises AD FS to authenticate consumers directly" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "面向消费者的自助注册/社交登录 + 品牌化 + 与员工目录隔离。",
+      "framework": "安全（身份域隔离）与卓越运营（托管 CIAM 降低自建负担）。",
+      "whyChosen": "Entra External ID 专为面向客户的身份（CIAM）设计，支持本地邮箱账号、社交联合、自定义品牌与用户流，且使用独立租户/配置，与员工目录隔离。",
+      "whyNotOthers": "B：B2B 面向合作伙伴访客协作，把海量消费者放进员工租户不合适且难治理。C：在员工目录创建消费者成员账号会污染目录并放大风险。D：AD FS 面向企业联合，不适配消费者自助场景且运维负担重。",
+      "mnemonic": "“员工走 Entra，合作伙伴走 B2B，消费者走 External ID。”",
+      "extension": "若需与企业内身份互通或调用 API 授权，可结合 Microsoft identity platform 与自定义策略；具体功能与区域可用性以官方文档为准。"
+    },
+    "services": ["Microsoft Entra External ID", "Microsoft identity platform"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/external-id/external-identities-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-404",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "公司使用多个 SaaS 应用（如支持 SAML 2.0 的第三方应用），希望员工用同一 Entra ID 凭据单点登录，并集中做访问分配和 MFA。最合适的方式是？",
+    "stemEn": "A company uses multiple SaaS apps (third-party apps supporting SAML 2.0) and wants SSO with the same Entra ID credentials plus centralized assignment and MFA. Best approach?",
+    "options": [
+      { "id": "A", "zh": "在 Entra ID 中把各 SaaS 应用注册为企业应用（Enterprise applications），配置基于 SAML 的 SSO 与用户/组分配", "en": "Register each SaaS app as an enterprise application in Entra ID, configure SAML-based SSO with user/group assignment" },
+      { "id": "B", "zh": "为每个 SaaS 单独保存一套独立密码，不接 SSO", "en": "Keep a separate password per SaaS with no SSO" },
+      { "id": "C", "zh": "仅通过邮件向员工分享应用登录地址", "en": "Only email app sign-in links to employees" },
+      { "id": "D", "zh": "把 SaaS 凭据放在共享的 Excel 表格", "en": "Store SaaS credentials in a shared Excel file" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "SaaS 单点登录 + 集中授权分配 + 统一 MFA 策略。",
+      "framework": "安全（集中身份与 MFA）与卓越运营（统一访问入口）。",
+      "whyChosen": "Entra 企业应用（含应用库中的预集成模板）支持 SAML/OIDC 单点登录，配合用户/组分配和 Conditional Access，可集中授权与强制 MFA。",
+      "whyNotOthers": "B：多套密码难治理且无法统一 MFA。C：只发链接不构成 SSO。D：明文共享凭据是严重安全风险。",
+      "mnemonic": "“SaaS 接 SSO → 注册为企业应用，靠分配 + 条件访问统一控。”",
+      "extension": "对不支持标准协议的应用可用密码库（Application Proxy/密码 SSO）；具体支持的应用与协议以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Enterprise applications", "SAML SSO", "Conditional Access"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on"],
+    "flags": []
+  },
+  {
+    "id": "D1-405",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "高价值账号需要抗钓鱼的多因素认证。以下哪些属于抗钓鱼（phishing-resistant）认证方法？（多选）",
+    "stemEn": "High-value accounts need phishing-resistant multi-factor authentication. Which of the following are phishing-resistant authentication methods? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "FIDO2 安全密钥", "en": "FIDO2 security keys" },
+      { "id": "B", "zh": "Windows Hello for Business", "en": "Windows Hello for Business" },
+      { "id": "C", "zh": "基于证书的认证（Certificate-based authentication）", "en": "Certificate-based authentication" },
+      { "id": "D", "zh": "短信一次性验证码（SMS OTP）", "en": "SMS one-time passcodes" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "抗钓鱼的强认证方法识别。",
+      "framework": "安全（抵抗实时钓鱼/中间人）。",
+      "whyChosen": "FIDO2 安全密钥、Windows Hello for Business 与基于证书的认证均基于绑定源的非对称密钥或证书，凭据不会在钓鱼站点被重放，属抗钓鱼方法。",
+      "whyNotOthers": "D：短信验证码可被实时钓鱼中继、SIM 交换或拦截，属较弱且非抗钓鱼的方法。",
+      "mnemonic": "“绑密钥或证书的才抗钓鱼；短信/语音不抗钓鱼。”",
+      "extension": "Entra ID 支持认证方法策略按用户组强制使用抗钓鱼方法；具体支持的方法与配置以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "FIDO2", "Windows Hello for Business", "Certificate-based authentication"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods"],
+    "flags": []
+  },
+  {
+    "id": "D1-406",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "公司希望员工访问 Microsoft 365 时，只有在设备为合规且在受信任位置时才授予访问，否则要求 MFA 或阻止。应采用哪项能力？",
+    "stemEn": "A company wants employees accessing Microsoft 365 to be granted access only when the device is compliant and in a trusted location; otherwise require MFA or block. Which capability should they use?",
+    "options": [
+      { "id": "A", "zh": "Conditional Access 策略，结合“设备合规”与“位置”条件及授予/会话控制", "en": "Conditional Access policies combining device compliance and location conditions with grant/session controls" },
+      { "id": "B", "zh": "仅靠用户感觉人工批准登录", "en": "Manually approve sign-ins on a best-effort basis" },
+      { "id": "C", "zh": "为所有设备永久授予无限制访问", "en": "Permanently grant unrestricted access to all devices" },
+      { "id": "D", "zh": "关闭设备注册并与条件访问脱钩", "en": "Disable device registration and decouple from Conditional Access" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "按设备合规状态与位置做条件化访问决策。",
+      "framework": "安全（零信任：显式验证）与治理（策略化控制）。",
+      "whyChosen": "Conditional Access 支持“设备状态/合规”与“命名位置”等条件，并可组合授予控制（要求 MFA、要求合规设备）与会话控制，实现按情境放行或阻断。",
+      "whyNotOthers": "B：人工批准不可扩展且非策略化。C：无限制访问违背零信任。D：关闭设备信号会失去合规判定所需的输入。",
+      "mnemonic": "“条件访问 = 谁 + 什么 + 哪(设备/位置) → 授予/会话控制。”",
+      "extension": "合规状态通常来自 Microsoft Intune 等 MDM；受信任位置需在 Entra 中定义命名位置。具体依赖与配置以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Conditional Access", "Microsoft Intune"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview", "https://learn.microsoft.com/en-us/entra/identity/devices/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-407",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "公司使用本地 AD，要求即使本地认证代理或网络短时故障，员工仍能登录 Microsoft 365，且可接受在云端保存密码哈希。应选择哪种混合身份方式？",
+    "stemEn": "A company uses on-prem AD and requires employees to keep signing in to Microsoft 365 even during brief on-prem proxy or network outages, and accepts password hashes in the cloud. Which hybrid identity method?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra Password Hash Synchronization (PHS)", "en": "Microsoft Entra Password Hash Synchronization (PHS)" },
+      { "id": "B", "zh": "Microsoft Entra Pass-through Authentication (PTA)", "en": "Microsoft Entra Pass-through Authentication (PTA)" },
+      { "id": "C", "zh": "仅使用 AD FS 联合身份验证", "en": "AD FS federation only" },
+      { "id": "D", "zh": "不使用任何同步，云端独立维护账号", "en": "No sync at all, maintain separate cloud accounts" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "本地故障时仍可登录（高可用）+ 允许云侧哈希。",
+      "framework": "可靠性（消除本地单点依赖）与卓越运营（简化基础设施）。",
+      "whyChosen": "PHS 将密码哈希同步到 Entra ID，认证完全在云端完成，不依赖本地代理或网络，因此本地短时故障不影响云登录，且无需额外本地基础设施。",
+      "whyNotOthers": "B：PTA 依赖本地代理与网络，故障时会中断云登录。C：AD FS 引入本地依赖与运维负担，故障影响更大。D：独立账号违背“单一身份”目标。",
+      "mnemonic": "“要抗本地断网 → PHS；要云不存哈希 → PTA。”",
+      "extension": "PHS 可与 PTA 共存作为过渡，并支持泄露凭据检测等能力；具体安全权衡以官方文档为准。"
+    },
+    "services": ["Microsoft Entra Connect", "Password Hash Sync"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn"],
+    "flags": []
+  },
+  {
+    "id": "D1-408",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "公司只希望把本地 AD 的一部分用户和特定 OU 同步到 Microsoft Entra ID，其余保持仅本地。可使用哪些方式实现范围限定？（多选）",
+    "stemEn": "A company wants only a subset of on-prem AD users and specific OUs synced to Microsoft Entra ID, keeping the rest on-prem only. Which approaches can scope the sync? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "配置 Entra Connect 的基于 OU 的筛选（OU filtering）", "en": "Configure Entra Connect OU-based filtering" },
+      { "id": "B", "zh": "为选择加入的对象设置特定属性并基于属性筛选", "en": "Use attribute-based filtering by setting a specific attribute on objects to opt in" },
+      { "id": "C", "zh": "在同步供应的连接器上使用声明式筛选规则", "en": "Apply declarative provisioning scoping rules on the sync connector" },
+      { "id": "D", "zh": "删除本地 AD 中不需要同步的用户", "en": "Delete the users from on-prem AD that should not be synced" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "精细控制哪些对象同步到云。",
+      "framework": "治理（范围边界的可维护界定）与卓越运营（非破坏性配置）。",
+      "whyChosen": "Entra Connect 支持 OU 筛选、基于属性（值）的筛选以及在同步服务管理器中定义声明式范围规则，均可在不破坏本地目录的前提下限定同步对象。",
+      "whyNotOthers": "D：删除本地账号会破坏本地业务，是破坏性且不可接受的做法。",
+      "mnemonic": "“限定同步用 OU / 属性 / 规则，别删本地账号。”",
+      "extension": "Entra Cloud Sync 同样支持基于 OU 与属性的范围限定，适合多林/多 Entra 场景；具体支持范围以官方文档为准。"
+    },
+    "services": ["Microsoft Entra Connect", "Entra Cloud Sync"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-whatis"],
+    "flags": []
+  },
+  {
+    "id": "D1-409",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "公司采用纯云身份（无本地 AD），希望根据用户所在部门（如“Sales”）自动把用户加入对应组，并避免手工维护组成员。应如何实现？",
+    "stemEn": "A cloud-only company (no on-prem AD) wants users automatically added to a group based on their department (e.g., \"Sales\") without manual group maintenance. How should this be done?",
+    "options": [
+      { "id": "A", "zh": "使用基于属性的动态成员身份（Dynamic group membership）规则", "en": "Use attribute-based dynamic group membership rules" },
+      { "id": "B", "zh": "每周人工导入一份组名单", "en": "Manually import a group roster weekly" },
+      { "id": "C", "zh": "为每个部门创建一个共享账号并手动加组", "en": "Create a shared account per department and add it manually" },
+      { "id": "D", "zh": "用资源锁强制组成员不变", "en": "Use resource locks to freeze group membership" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "按用户属性自动、动态维护组成员。",
+      "framework": "卓越运营（自动化、消除手工）与治理（基于属性的规则化）。",
+      "whyChosen": "Entra ID 动态组可按用户/设备属性（如 department）编写成员规则，用户属性变化时自动加入或移出，无需人工维护。",
+      "whyNotOthers": "B：人工导入易漂移、不可扩展。C：共享账号破坏审计与最小权限。D：资源锁作用于资源生命周期，与组成员维护无关。",
+      "mnemonic": "“属性一变，动态组自动调；纯云即可用。”",
+      "extension": "若需要“基于规则但含用户/组以手动调整并存”，可用可分配组（assigned）；动态用户组不依赖本地 AD。以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Dynamic groups"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership"],
+    "flags": []
+  },
+  {
+    "id": "D1-410",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "使用 Password Hash Sync 的混合环境中，用户希望能在云自助门户重设密码并立即用于本地 AD 登录。需要启用什么？",
+    "stemEn": "In a PHS hybrid environment, users should be able to reset their password from the cloud self-service portal and use it immediately for on-prem AD sign-in. What must be enabled?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra 自助服务密码重置（SSPR）并启用密码写回（Password writeback）", "en": "Microsoft Entra Self-Service Password Reset (SSPR) with password writeback enabled" },
+      { "id": "B", "zh": "仅启用 SSRP 但不启用写回", "en": "Enable SSPR only without writeback" },
+      { "id": "C", "zh": "在本地域控上关闭密码策略", "en": "Disable password policy on the on-prem domain controller" },
+      { "id": "D", "zh": "只通过帮助台手动改密", "en": "Only reset passwords manually via the help desk" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "云自助改密 + 变更回写到本地 AD。",
+      "framework": "卓越运营（降低帮助台负担）与安全（保持单一权威凭据）。",
+      "whyChosen": "SSPR 允许用户自助重置，密码写回功能将新密码同步回本地 AD，使同一新密码在本地与云一致可用。",
+      "whyNotOthers": "B：无写回时云改密不会反映到本地，本地登录仍用旧密码。C：关闭密码策略是安全反模式。D：仅帮助台方式无法自助且增加成本。",
+      "mnemonic": "“云改密要立即在本地生效 → SSPR + 写回。”",
+      "extension": "写回需 Entra Connect 相应版本与权限，且需考虑本地密码策略校验；具体许可与前提以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Self-Service Password Reset", "Entra Connect"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr-writeback"],
+    "flags": []
+  },
+  {
+    "id": "D1-411",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "公司希望外部合作伙伴可自助申请对特定资源的限时访问，且在批准后自动获得分配、到期自动回收。应使用哪些能力？（多选）",
+    "stemEn": "A company wants external partners to self-request time-bound access to specific resources, with automatic assignment on approval and automatic removal at expiry. Which capabilities should be used? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "Entitlement Management 访问包（Access packages）", "en": "Entitlement Management access packages" },
+      { "id": "B", "zh": "访问包中的到期与访问评审策略", "en": "Expiration and access review policies on the access package" },
+      { "id": "C", "zh": "配置连接的组织的审批工作流", "en": "Configure the connected organization and approval workflow" },
+      { "id": "D", "zh": "为合作伙伴分配永不过期的全局管理员角色", "en": "Assign partners permanent Global Administrator roles" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "外部自助申请 + 限时 + 审批 + 自动回收。",
+      "framework": "安全（最小权限、时限访问）与治理（自助与自动化治理）。",
+      "whyChosen": "Entitlement Management 的访问包可绑定外部连接组织、审批流程、到期设置与访问评审，实现合作伙伴自助申请、批准后自动分配、到期或评审后自动回收。",
+      "whyNotOthers": "D：给外部永久全局管理员是严重越权，违背最小权限与时限原则。",
+      "mnemonic": "“外部限时访问 → 访问包 + 审批 + 到期/评审。”",
+      "extension": "访问包可同时包含组、应用、SharePoint 站点等资源；需要 Entra ID Governance 许可，以官方文档为准。"
+    },
+    "services": ["Entra ID Governance", "Entitlement Management", "Access reviews"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-412",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "公司需要：内部员工使用企业目录登录内部应用；同时为外部供应商提供受控的跨组织协作访问公司 Teams 和 SharePoint。应如何组合选择标识方案？",
+    "stemEn": "A company needs internal employees to sign in to internal apps with the corporate directory, and controlled cross-org collaboration access for external vendors to its Teams and SharePoint. Which identity combination?",
+    "options": [
+      { "id": "A", "zh": "员工用 Microsoft Entra ID 工作账号；供应商用 Microsoft Entra B2B 协作以访客身份受邀，配合条件访问与访问评审", "en": "Employees use Microsoft Entra ID work accounts; vendors use Entra B2B collaboration as invited guests with Conditional Access and access reviews" },
+      { "id": "B", "zh": "给供应商创建内部员工成员账号", "en": "Create internal member accounts for vendors" },
+      { "id": "C", "zh": "允许供应商共享员工的账号密码", "en": "Let vendors share employee account passwords" },
+      { "id": "D", "zh": "让供应商把访问权公开给所有人", "en": "Make vendor access public to everyone" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "员工企业身份 + 外部受控协作（区分成员/访客）。",
+      "framework": "安全（外部身份治理）与卓越运营（自助且可审计的协作）。",
+      "whyChosen": "员工账号由 Entra ID 管理；B2B 让供应商以访客身份用其自有凭据被邀请访问特定资源，配合条件访问与访问评审实现受控协作。",
+      "whyNotOthers": "B：把供应商当员工成员会混淆身份边界、扩大权限与风险。C：共享账号破坏审计与最小权限。D：公开访问违背最小权限。",
+      "mnemonic": "“员工=成员，外部=访客（B2B），权限靠条件访问+评审收口。”",
+      "extension": "若需跨组织共享资源的集中治理，可用 Entitlement Management 连接组织；若需消费者场景则用 External ID。以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Entra B2B", "Conditional Access", "Access reviews"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b"],
+    "flags": []
+  },
+  {
+    "id": "D1-413",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "大型组织希望把“重置子部门用户密码、管理子部门组”等日常管理权限下放给各部门管理员，但不想给其全租户范围权限。应使用？",
+    "stemEn": "A large org wants to delegate day-to-day management (reset passwords, manage groups for a sub-department) to department admins without granting tenant-wide scope. What should they use?",
+    "options": [
+      { "id": "A", "zh": "管理单元（Administrative units）限定角色范围", "en": "Administrative units to scope a role's range" },
+      { "id": "B", "zh": "把每位部门管理员提升为全局管理员", "en": "Promote each department admin to Global Administrator" },
+      { "id": "C", "zh": "共享一个管理员账号给所有部门", "en": "Share one admin account across all departments" },
+      { "id": "D", "zh": "用 Azure 资源锁限制用户管理", "en": "Use Azure resource locks to restrict user management" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "委派管理但限定范围 + 最小权限。",
+      "framework": "治理（范围委派）与安全（最小权限）。",
+      "whyChosen": "管理单元允许把用户、组、设备等对象划入某个单元，并把管理员角色分配限定在该单元范围，实现部门级委派而无需租户全局权限。",
+      "whyNotOthers": "B：全局管理员范围过大，违背最小权限。C：共享账号破坏可审计性。D：资源锁作用于 Azure 资源生命周期，不能界定目录角色范围。",
+      "mnemonic": "“要委派又不想给全局 → 用管理单元圈范围。”",
+      "extension": "管理单元支持动态成员规则以自动纳入对象；不同角色对管理单元的兼容性不同，以官方文档为准。"
+    },
+    "services": ["Microsoft Entra ID", "Administrative units"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/administrative-units"],
+    "flags": []
+  },
+  {
+    "id": "D1-414",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "运行在 Azure VM 上的应用需要访问 Azure Key Vault，且不希望管理任何凭据（无密码、无密钥）。最合适的做法是？",
+    "stemEn": "An app running on an Azure VM needs to access Azure Key Vault without managing any credentials (no passwords, no keys). Best approach?",
+    "options": [
+      { "id": "A", "zh": "为 VM 启用系统分配的托管标识（System-assigned managed identity），并授予其 Key Vault 相应 RBAC 角色", "en": "Enable a system-assigned managed identity on the VM and grant it the appropriate Key Vault RBAC role" },
+      { "id": "B", "zh": "在 VM 上保存一个长期服务主体密钥", "en": "Store a long-lived service principal secret on the VM" },
+      { "id": "C", "zh": "把 Key Vault 访问密钥写入应用配置文件", "en": "Write the Key Vault access key into the app config file" },
+      { "id": "D", "zh": "关闭 Key Vault 的防火墙以便任意访问", "en": "Disable the Key Vault firewall to allow any access" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "免凭据访问 + 不落盘密钥 + 可审计。",
+      "framework": "安全（消除长期凭据）与卓越运营（托管标识免运维）。",
+      "whyChosen": "托管标识由 Entra ID 自动管理，应用通过它获取令牌访问 Key Vault，无需在代码或磁盘保存任何密码/密钥，且可审计、可撤销。",
+      "whyNotOthers": "B：长期密钥是泄露风险且需轮换。C：明文密钥硬编码不安全。D：开放防火墙扩大攻击面。",
+      "mnemonic": "“Azure 内访问 Azure 服务 → 托管标识，零凭据。”",
+      "extension": "虚拟机可用系统分配（随资源生命周期）或用户分配（独立可复用）托管标识；访问 Key Vault 推荐使用 Azure RBAC 而非访问策略。以官方文档为准。"
+    },
+    "services": ["Managed Identity", "Microsoft Entra ID", "Azure Key Vault"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-415",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "安全团队要创建一个自定义 Azure RBAC 角色，只允许对虚拟机执行启动/重启，并限定只能在该角色被分配的范围内使用。自定义角色定义包含哪些必需部分？（多选）",
+    "stemEn": "Security wants a custom Azure RBAC role that only allows starting/restarting VMs and is usable only within the scope where it is assigned. Which parts must the custom role definition include? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "Actions（允许的操作），如 Microsoft.Compute/virtualMachines/start/action", "en": "Actions (allowed operations), e.g., Microsoft.Compute/virtualMachines/start/action" },
+      { "id": "B", "zh": "AssignableScopes（可分配范围）", "en": "AssignableScopes" },
+      { "id": "C", "zh": "Name 与可选的 Description", "en": "Name and optional Description" },
+      { "id": "D", "zh": "Conditional Access 的授予控制条件", "en": "Conditional Access grant control conditions" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "定义最小权限的自定义角色并限定可分配范围。",
+      "framework": "安全（最小权限）与治理（范围约束）。",
+      "whyChosen": "自定义角色定义需要 Name（标识）、Actions（允许的操作，可用 NotActions 排除）与 AssignableScopes（限定该角色可在哪些范围被分配）；Description 为可选。",
+      "whyNotOthers": "D：Conditional Access 属于 Entra 身份登录策略，不是 Azure RBAC 角色定义的组成部分。",
+      "mnemonic": "“角色定义三件套：名字 + Actions + AssignableScopes。”",
+      "extension": "还可用 DataActions 控制数据面操作、NotActions 排除操作；具体可分配范围与操作命名以官方文档为准。"
+    },
+    "services": ["Azure RBAC", "Custom roles"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles"],
+    "flags": []
+  },
+  {
+    "id": "D1-416",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "组织在管理组层级授予了团队 Contributor 角色，但同时需要确保某些受保护资源无论如何都不能被删除。RBAC 的作用范围如何影响权限继承，最合适的做法是？",
+    "stemEn": "An org granted a team the Contributor role at a management group, but certain protected resources must never be deletable regardless. Given how RBAC scope inheritance works, what is the most appropriate approach?",
+    "options": [
+      { "id": "A", "zh": "在受保护资源上使用 CanNotDelete 资源锁，并可在订阅或资源组层级使用拒绝分配（deny assignment）", "en": "Use CanNotDelete resource locks on protected resources, and deny assignments at subscription or resource group scope" },
+      { "id": "B", "zh": "在管理组再分配一次 Contributor，靠重复分配阻断删除", "en": "Assign Contributor again at the management group, relying on duplicate assignment to block deletion" },
+      { "id": "C", "zh": "删除该团队的所有角色分配", "en": "Delete all role assignments for the team" },
+      { "id": "D", "zh": "把受保护资源移出订阅以便不受策略约束", "en": "Move protected resources out of the subscription to escape the policy" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "在高层级授权的同时，对特定资源实现不可删除的硬约束。",
+      "framework": "安全（防误删/防越权）与治理（层级继承与例外控制）。",
+      "whyChosen": "RBAC 权限沿管理组→订阅→资源组→资源继承；要在已授权基础上追加“不得删除”的硬约束，应使用 CanNotDelete 资源锁（独立于 RBAC，Owner 也需先解锁），并在需要时用 deny assignment 阻止特定主体对范围的访问。",
+      "whyNotOthers": "B：重复分配不会产生拒绝效果，Contributor 仍可删除。C：删除全部授权会使团队失去所需权限，过度。D：移出订阅会破坏治理边界且不能解决根本问题。",
+      "mnemonic": "“权限靠角色继承，硬约束靠资源锁/拒绝分配。”",
+      "extension": "deny assignment 通常由平台或托管应用创建；资源锁作用于删除/修改控制面操作。具体限制以官方文档为准。"
+    },
+    "services": ["Azure RBAC", "Resource locks", "Deny assignments"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments", "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"],
+    "flags": []
+  },
+  {
+    "id": "D1-417",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "公司希望管理员平时没有高权限，只有在需要时经过审批后才临时获得（限时）以完成运维任务。应如何配置？",
+    "stemEn": "A company wants admins to have no standing high privilege, and only obtain it temporarily after approval when needed for operations. How should this be configured?",
+    "options": [
+      { "id": "A", "zh": "在 Privileged Identity Management (PIM) 中为角色配置“符合条件（eligible）”分配并设置激活需审批与时限", "en": "In Privileged Identity Management (PIM), configure the role as eligible assignment with activation requiring approval and a time limit" },
+      { "id": "B", "zh": "为管理员永久分配 Owner 角色", "en": "Assign the Owner role permanently to admins" },
+      { "id": "C", "zh": "以共享密码方式发放管理员账号", "en": "Distribute admin accounts with a shared password" },
+      { "id": "D", "zh": "用资源锁代替角色激活", "en": "Use resource locks instead of role activation" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "无常驻高权限 + 按需审批 + 限时激活。",
+      "framework": "安全（即时访问 JIT）与治理（审批与时限可审计）。",
+      "whyChosen": "PIM 支持把角色设为 eligible，用户在需要时激活，激活可要求审批、MFA 与最长时长，从而实现按需的最小权限与可审计的临时提权。",
+      "whyNotOthers": "B：永久 Owner 是常驻高权限，正是要消除的风险。C：共享密码破坏审计。D：资源锁防误删，不能替代角色即时访问控制。",
+      "mnemonic": "“高权限不常驻 → PIM eligible，激活要审批+限时。”",
+      "extension": "可结合访问评审与激活通知强化治理；Azure 资源角色与 Entra 目录角色均可由 PIM 管理，以官方文档为准。"
+    },
+    "services": ["Microsoft Entra PIM", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"],
+    "flags": []
+  },
+  {
+    "id": "D1-418",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure 托管标识（Managed Identity）的说法，哪些正确？（多选）",
+    "stemEn": "Which statements about Azure managed identities are correct? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "系统分配托管标识与其所属资源生命周期绑定，资源删除则标识删除", "en": "A system-assigned managed identity is tied to the resource lifecycle; deleting the resource deletes the identity" },
+      { "id": "B", "zh": "用户分配托管标识可作为独立资源存在，并可被多个资源复用", "en": "A user-assigned managed identity exists as a standalone resource and can be shared across multiple resources" },
+      { "id": "C", "zh": "托管标识由 Microsoft Entra ID 自动管理，无需在代码中保存凭据", "en": "Managed identities are managed by Microsoft Entra ID automatically, with no credential stored in code" },
+      { "id": "D", "zh": "托管标识可用于为任何本地 AD 用户授予 Kerberos 登录", "en": "Managed identities can be used to grant Kerberos logon to any on-prem AD user" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "掌握托管标识的两种类型与凭据管理特性。",
+      "framework": "安全（免凭据）与卓越运营（生命周期随平台管理）。",
+      "whyChosen": "系统分配标识随资源生命周期创建删除；用户分配标识是独立资源可复用；两者都由 Entra ID 管理凭据，应用无需保存密钥。",
+      "whyNotOthers": "D：托管标识用于 Azure 资源向支持 Entra 认证的服务获取令牌，不是给本地 AD 用户授予 Kerberos 登录的机制。",
+      "mnemonic": "“系统分配跟资源走，用户分配可复用，凭据不落盘。”",
+      "extension": "托管标识支持的服务范围持续扩展；若目标服务不支持，可用服务主体作为替代。以官方文档为准。"
+    },
+    "services": ["Managed Identity", "Microsoft Entra ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-419",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "托管服务提供商（MSP）需要在不新建其自身订阅、也不复制客户资源的前提下，集中管理多个客户租户中的 Azure 资源。应使用？",
+    "stemEn": "A managed service provider (MSP) needs to manage Azure resources across multiple customer tenants centrally, without creating its own subscriptions or duplicating customer resources. What should it use?",
+    "options": [
+      { "id": "A", "zh": "Azure Lighthouse 委派资源管理，通过客户侧委派和角色分配实现跨租户集中管理", "en": "Azure Lighthouse delegated resource management, using customer-side delegation and role assignments for cross-tenant management" },
+      { "id": "B", "zh": "要求客户把全局管理员账号密码交给 MSP", "en": "Require customers to hand their Global Administrator passwords to the MSP" },
+      { "id": "C", "zh": "复制客户资源到 MSP 订阅后管理副本", "en": "Copy customer resources into the MSP subscription and manage the copies" },
+      { "id": "D", "zh": "为 MSP 在客户租户创建永久全局管理员成员账号", "en": "Create permanent Global Administrator member accounts for the MSP in each customer tenant" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨租户集中管理 + 不复制资源 + 不共享凭据。",
+      "framework": "安全（最小权限、客户可控的委派）与卓越运营（统一管理平面）。",
+      "whyChosen": "Azure Lighthouse 允许客户向 MSP 租户委派对订阅/资源组的访问并授予合适角色，MSP 可在其门户中集中管理跨租户资源，无需复制资源或共享凭据。",
+      "whyNotOthers": "B：共享管理员密码是反模式。C：复制资源造成双份成本与一致性风险。D：永久全局管理员越权且违背最小权限。",
+      "mnemonic": "“跨租户集中管 → Lighthouse 委派，权限留在客户侧。”",
+      "extension": "可通过 Lighthouse 服务目录发布标准化服务产品，并用合适的授权粒度控制范围；具体支持范围以官方文档为准。"
+    },
+    "services": ["Azure Lighthouse", "Azure RBAC", "Microsoft Entra ID"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/lighthouse/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-420",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "公司把一批需要传统域认证和 LDAP 的应用迁移到 Azure，但不想在云端部署和维护自己的域控制器，同时需要这些 VM 能域加入。应选择？",
+    "stemEn": "A company migrates apps needing traditional domain authentication and LDAP to Azure, but doesn't want to deploy and maintain its own domain controllers in the cloud, while VMs must domain-join. What should they choose?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra Domain Services（托管域），提供域加入、LDAP、Kerberos/NTLM 等", "en": "Microsoft Entra Domain Services (managed domain) providing domain join, LDAP, Kerberos/NTLM" },
+      { "id": "B", "zh": "仅使用 Microsoft Entra ID（原 Azure AD）控制云应用登录", "en": "Use Microsoft Entra ID only to control cloud app sign-in" },
+      { "id": "C", "zh": "在每台 VM 上创建本地 SAM 账户并共享密码", "en": "Create local SAM accounts on each VM and share passwords" },
+      { "id": "D", "zh": "完全移除域，改用明文共享文件夹", "en": "Remove the domain entirely and use plaintext shares" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "云侧需要传统域/ LDAP 能力 + 免自建 DC 运维 + 支持域加入。",
+      "framework": "卓越运营（托管服务减少运维）与安全（统一认证）。",
+      "whyChosen": "Entra Domain Services 提供托管的域服务（域加入、组策略、LDAP、Kerberos/NTLM），无需部署和维护自有域控制器，即可支持依赖传统域协议的应用。",
+      "whyNotOthers": "B：Entra ID 基于现代协议，不提供传统 LDAP 绑定/域加入能力。C：本地账户无法参与域认证，难治理。D：移除域破坏安全与兼容性。",
+      "mnemonic": "“要传统域/LDAP 又不想养 DC → Entra DS 托管域。”",
+      "extension": "Entra DS 有特定功能与限制；若需完整域控控制或特殊 OU/信任结构，可能需自建 DC（IaaS）。以官方文档为准。"
+    },
+    "services": ["Microsoft Entra Domain Services", "Microsoft Entra ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/domain-services/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-421",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "公司希望 Azure 中的工作负载访问本地文件共享并参与域授权。哪些方案可提供 Kerberos/NTLM 域认证能力？（多选）",
+    "stemEn": "A company wants Azure workloads to access on-prem file shares and participate in domain authorization. Which solutions can provide Kerberos/NTLM domain authentication? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra Domain Services 托管域（已与本地 AD 建立信任或同步）", "en": "Microsoft Entra Domain Services managed domain (trusted/synced with on-prem AD)" },
+      { "id": "B", "zh": "在 Azure 中自建域控制器（IaaS），扩展本地 AD 到云", "en": "Self-managed domain controllers (IaaS) in Azure extending on-prem AD to the cloud" },
+      { "id": "C", "zh": "本地 AD DS 通过站点到站点 VPN/ExpressRoute 供 Azure VM 使用", "en": "On-prem AD DS made available to Azure VMs over site-to-site VPN/ExpressRoute" },
+      { "id": "D", "zh": "仅使用 Microsoft Entra ID 的 OIDC 令牌直接访问 SMB 共享", "en": "Use Microsoft Entra ID OIDC tokens directly to access SMB shares" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "为 Azure 工作负载提供传统域认证（Kerberos/NTLM）以访问本地资源。",
+      "framework": "安全（统一域授权）与可靠性（选择合适的域覆盖方式）。",
+      "whyChosen": "Entra DS 托管域、自建 DC（IaaS）以及通过 VPN/ExpressRoute 复用本地 AD，均可让云侧工作负载参与 Kerberos/NTLM 域认证，从而访问本地域资源。",
+      "whyNotOthers": "D：Entra ID 的 OIDC 令牌面向现代应用/应用接口授权，并不直接用于传统 SMB 的 Kerberos/NTLM 认证。",
+      "mnemonic": "“传统域认证三条路：Entra DS、自建 DC、复用本地 AD。”",
+      "extension": "选择取决于所需控制粒度、延迟与运维能力；若只需应用级访问可通过 Azure Files 的 AD/Entra DS 身份验证。以官方文档为准。"
+    },
+    "services": ["Microsoft Entra Domain Services", "Active Directory Domain Services", "ExpressRoute"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/domain-services/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-422",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "公司需要完全控制域（自定义 OU 结构、扩展架构、域管理员权限）来支持一个迁往 Azure 的旧应用，且 Entra DS 无法满足其定制需求。应选择？",
+    "stemEn": "A company needs full control over the domain (custom OU structure, schema extensions, domain admin rights) for a legacy app moved to Azure, which Entra DS cannot satisfy. What should they choose?",
+    "options": [
+      { "id": "A", "zh": "在 Azure VM 上部署自建域控制器（IaaS）并扩展本地 AD", "en": "Deploy self-managed domain controllers on Azure VMs (IaaS) extending on-prem AD" },
+      { "id": "B", "zh": "只用 Entra DS 托管域，不接受任何限制", "en": "Use Entra DS managed domain only, ignoring its limits" },
+      { "id": "C", "zh": "为应用创建本地工作组成员账户", "en": "Create local workgroup member accounts for the app" },
+      { "id": "D", "zh": "把应用改成完全无认证的匿名访问", "en": "Convert the app to fully anonymous access" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "需要完整域管理控制（OU/架构/管理员权限）。",
+      "framework": "安全（保留既有域安全模型）与可靠性（满足应用定制依赖）。",
+      "whyChosen": "自建 DC（IaaS）提供完整域控制，包括自定义 OU、架构扩展与域管理员权限，满足 Entra DS 托管域不支持的定制需求。",
+      "whyNotOthers": "B：Entra DS 是托管域，无法提供完整域管理员控制与任意架构扩展。C：本地工作组账户无法满足域定制与集中授权。D：匿名访问违背安全要求。",
+      "mnemonic": "“要完整域控制 → 自建 DC；要托管省心 → Entra DS。”",
+      "extension": "自建 DC 需评估部署拓扑、复制与备份、补丁运维成本；可结合 Azure Site Recovery 保护 DC。以官方文档为准。"
+    },
+    "services": ["Active Directory Domain Services", "Azure Virtual Machines"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/domain-services/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-423",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "公司要把本地 Windows 文件服务器迁到 Azure Files，并要求继续使用现有本地 AD 的 Windows 用户/组做 SMB 授权。应选择？",
+    "stemEn": "A company migrates an on-prem Windows file server to Azure Files and must keep using existing on-prem AD Windows users/groups for SMB authorization. What should they choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Files 启用基于本地 AD DS 的身份验证（AD DS authentication over SMB）", "en": "Enable Azure Files on-prem AD DS authentication over SMB" },
+      { "id": "B", "zh": "使用存储账户访问密钥挂载共享供所有用户使用", "en": "Mount the share with the storage account access key for all users" },
+      { "id": "C", "zh": "改为匿名公共共享", "en": "Switch to an anonymous public share" },
+      { "id": "D", "zh": "只用 IP 白名单，不做身份验证", "en": "Use only IP allow-listing with no authentication" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "本地 AD 身份 + SMB 授权 + 保持现有用户/组。",
+      "framework": "安全（沿用既有身份与最小权限）与卓越运营（平滑迁移）。",
+      "whyChosen": "Azure Files 支持基于本地 AD DS 的身份验证（over SMB），让现有 AD 用户/组通过 Kerberos 访问，并可设置共享/目录级 NTFS ACL，与本地体验一致。",
+      "whyNotOthers": "B：共享密钥是无差别的高权限访问，无法按用户授权。C：匿名共享无访问控制。D：IP 白名单不提供身份级授权。",
+      "mnemonic": "“Azure Files 用本地 AD 授权 → AD DS authentication over SMB。”",
+      "extension": "Azure Files 也支持 Entra DS 或 Entra Kerberos 身份验证（视场景），需注意网络（域控可达）与加入域的要求。以官方文档为准。"
+    },
+    "services": ["Azure Files", "Active Directory Domain Services", "Kerberos"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-auth-active-directory-enable"],
+    "flags": []
+  },
+  {
+    "id": "D1-424",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于 Microsoft Entra Domain Services（托管域）的能力，哪些说法正确？（多选）",
+    "stemEn": "Which statements about Microsoft Entra Domain Services (managed domain) are correct? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "提供托管的域加入、组策略、Kerberos 与 NTLM 认证", "en": "Provides managed domain join, Group Policy, Kerberos, and NTLM authentication" },
+      { "id": "B", "zh": "它是托管服务，域控制器由平台维护和打补丁", "en": "It is a managed service; domain controllers are maintained and patched by the platform" },
+      { "id": "C", "zh": "可以与本地 AD 建立双向信任或从本地同步身份", "en": "It can establish a two-way trust with on-prem AD or sync identities from on-prem" },
+      { "id": "D", "zh": "允许你以域管理员身份登录到托管域控制器并扩展架构", "en": "It lets you log on to the managed domain controllers as domain admin and extend the schema" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "理解托管域的能力与边界。",
+      "framework": "卓越运营（托管降低运维）与治理（了解服务边界）。",
+      "whyChosen": "Entra DS 提供托管域加入、GPO、Kerberos/NTLM，域控制器由平台维护，并可通过信任/同步与本地 AD 集成。",
+      "whyNotOthers": "D：托管域不授予对域控制器的直接登录或架构扩展等完整域管理员权限，这类需求需自建 DC。",
+      "mnemonic": "“托管域能用传统协议，但你不能碰域控。”",
+      "extension": "Entra DS 存在部分与本地域不同的限制（如某些协议/工具支持）；具体限制清单以官方文档为准。"
+    },
+    "services": ["Microsoft Entra Domain Services"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/domain-services/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-425",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "某个在 Azure 域加入 VM 上运行的服务需要访问本地 SQL 服务，并希望在不让服务账号长期持有固定密码的前提下使用域身份。较合适的做法是？",
+    "stemEn": "A service running on a domain-joined Azure VM needs to access an on-prem SQL service, using a domain identity without the service account holding a standing password. Better approach?",
+    "options": [
+      { "id": "A", "zh": "使用组托管服务账号（gMSA）或为服务配置 Kerberos 约束委派", "en": "Use a Group Managed Service Account (gMSA), or configure Kerberos constrained delegation for the service" },
+      { "id": "B", "zh": "把域管理员用户名和密码硬编码在服务配置中", "en": "Hard-code the domain admin username and password in the service config" },
+      { "id": "C", "zh": "让该服务以本地系统账户跨域访问", "en": "Have the service run as local system and cross the domain boundary" },
+      { "id": "D", "zh": "为服务创建与域无关的本地 SQL 账户并共享密码", "en": "Create a domain-independent local SQL account and share its password" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "使用域身份访问本地服务 + 避免长期固定密码。",
+      "framework": "安全（凭据生命周期自动化、最小权限）与卓越运营（减少人工轮换）。",
+      "whyChosen": "gMSA 的密码由 AD 自动管理轮换，服务无需持有固定密码；Kerberos 约束委派则允许服务代表用户以受限方式访问后端，二者都避免硬编码长期凭据。",
+      "whyNotOthers": "B：硬编码域管理员凭据是高风险反模式。C：本地系统账户不能跨域进行 Kerberos 认证。D：共享密码的本地账户既不参与域授权也不安全。",
+      "mnemonic": "“服务账号不存固定密码 → gMSA 或 Kerberos 约束委派。”",
+      "extension": "gMSA 需要合适的 AD 域功能级别与 KDS 根密钥；委派需正确配置 SPN 与委派类型。具体前提以官方文档为准。"
+    },
+    "services": ["Active Directory Domain Services", "Kerberos", "Group Managed Service Accounts"],
+    "learn": ["https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-426",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个迁移到 Azure 的应用使用上游的 LDAP 目录进行认证。安全部门要求传输中的凭据加密且客户端校验证书。应确保什么？",
+    "stemEn": "An app moved to Azure authenticates against an upstream LDAP directory. Security requires credentials encrypted in transit and clients validating the certificate. What should you ensure?",
+    "options": [
+      { "id": "A", "zh": "启用 LDAPS（LDAP over TLS/SSL，通常端口 636）并让客户端信任相应证书", "en": "Enable LDAPS (LDAP over TLS/SSL, typically port 636) and have clients trust the certificate" },
+      { "id": "B", "zh": "使用明文 LDAP 端口 389 以简化排障", "en": "Use plaintext LDAP on port 389 to simplify troubleshooting" },
+      { "id": "C", "zh": "仅在网络层做 IP 白名单即可", "en": "Rely on network-layer IP allow-listing only" },
+      { "id": "D", "zh": "把目录绑定凭据通过电子邮件分发", "en": "Distribute directory bind credentials via email" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "LDAP 凭据传输加密 + 客户端证书校验。",
+      "framework": "安全（传输保密与身份校验）。",
+      "whyChosen": "LDAPS 通过 TLS/SSL 加密 LDAP 流量（通常端口 636），并可由客户端校验证书，满足凭据在传输中加密的要求。",
+      "whyNotOthers": "B：明文 LDAP 会暴露凭据。C：IP 白名单不提供加密与证书校验。D：邮件分发凭据不安全。",
+      "mnemonic": "“LDAP 要加密 → LDAPS(636) + 信任证书。”",
+      "extension": "若使用 Entra DS 托管域，可配置并导出安全 LDAP 证书；客户端需信任签发 CA。具体步骤以官方文档为准。"
+    },
+    "services": ["Microsoft Entra Domain Services", "LDAP", "TLS"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/domain-services/configure-ldap-over-tls"],
+    "flags": []
+  },
+  {
+    "id": "D1-427",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "团队希望统一用 Azure RBAC 对 Key Vault 机密进行细粒度授权，并支持范围限定到单个密钥/机密。应选择哪种访问控制模型？",
+    "stemEn": "A team wants to use Azure RBAC for fine-grained authorization of Key Vault secrets, with scope down to individual keys/secrets. Which access control model?",
+    "options": [
+      { "id": "A", "zh": "Key Vault 的 Azure RBAC 权限模型（使用数据面角色）", "en": "Azure RBAC permission model for Key Vault (using data-plane roles)" },
+      { "id": "B", "zh": "Key Vault 访问策略（access policies）", "en": "Key Vault access policies" },
+      { "id": "C", "zh": "在 VM 本地文件中保存访问权限", "en": "Store access permissions in a local file on the VM" },
+      { "id": "D", "zh": "用共享的主密钥对所有调用者放权", "en": "Grant all callers with a shared master key" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "RBAC 细粒度授权 + 可限定到单个对象范围。",
+      "framework": "安全（最小权限）与治理（统一的内置/自定义角色）。",
+      "whyChosen": "Key Vault 支持 Azure RBAC 权限模型，通过数据面角色（如 Key Vault Secrets User）在服务、资源组、乃至单个密钥/机密范围授权，便于集中治理。",
+      "whyNotOthers": "B：访问策略是传统模型，粒度较粗且不便统一用 RBAC 管理。C：本地文件不是授权来源。D：共享主密钥违背最小权限与可审计。",
+      "mnemonic": "“要细到单个对象并用 RBAC → Key Vault RBAC 模型。”",
+      "extension": "两种模型（RBAC 与访问策略）互斥于单个保管库；迁移前需评估兼容性。以官方文档为准。"
+    },
+    "services": ["Azure Key Vault", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"],
+    "flags": []
+  },
+  {
+    "id": "D1-428",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "为降低误删与恶意清除机密/密钥的风险，Key Vault 应启用哪些数据保护功能？（多选）",
+    "stemEn": "To reduce the risk of accidental deletion and malicious purging of secrets/keys, which data protection features should be enabled on Key Vault? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "软删除（soft delete）", "en": "Soft delete" },
+      { "id": "B", "zh": "清除保护（purge protection）", "en": "Purge protection" },
+      { "id": "C", "zh": "对保管库进行密钥/机密的备份（backup）", "en": "Backup of keys/secrets in the vault" },
+      { "id": "D", "zh": "关闭保管库的所有诊断日志以提升性能", "en": "Disable all diagnostic logging on the vault for performance" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "防止误删/恶意清除 + 可恢复。",
+      "framework": "安全（防篡改、可恢复）与可靠性（数据保护）。",
+      "whyChosen": "软删除让删除的对象可在一段保留期内恢复；清除保护可阻止在保留期结束前的永久清除；定期备份可在保险库级故障或误操作时恢复。",
+      "whyNotOthers": "D：关闭诊断日志会削弱审计与检测能力，与数据保护目标相悖。",
+      "mnemonic": "“防丢三件套：软删除 + 清除保护 + 备份。”",
+      "extension": "清除保护启用后不可关闭；保留期与具体限制以官方文档为准。审计可结合 Key Vault 日志与 Azure Monitor。"
+    },
+    "services": ["Azure Key Vault", "Azure Backup"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-429",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "监管要求对根密钥使用通过 FIPS 140-2 Level 3 认证、单租户专有的硬件安全模块进行保护。应选择？",
+    "stemEn": "A regulation requires root keys protected by a single-tenant, dedicated hardware security module certified to FIPS 140-2 Level 3. What should they choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Key Vault Managed HSM", "en": "Azure Key Vault Managed HSM" },
+      { "id": "B", "zh": "普通 Key Vault 保管库的标准层机密", "en": "Standard-tier secrets in a regular Key Vault vault" },
+      { "id": "C", "zh": "把根密钥明文存放在受 RBAC 保护的存储 Blob", "en": "Store root keys as plaintext in an RBAC-protected storage blob" },
+      { "id": "D", "zh": "将根密钥拆分成邮件发给多名管理员", "en": "Split root keys and email them to multiple admins" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "单租户专有 HSM + FIPS 140-2 Level 3 + 根密钥保护。",
+      "framework": "安全（硬件级密钥保护）与治理（合规可验证）。",
+      "whyChosen": "Azure Key Vault Managed HSM 提供单租户、专用的硬件安全模块，符合 FIPS 140-2 Level 3 认证，适用于要求专用 HSM 保护的根密钥等高价值密钥场景。",
+      "whyNotOthers": "B：普通保管库不满足“单租户专有 HSM”的要求。C：明文存储违背密钥保护要求。D：邮件拆分密钥不安全。",
+      "mnemonic": "“要专用单租户 HSM → Managed HSM。”",
+      "extension": "Managed HSM 支持密钥的导入/生成、备份与多管理员仲裁（quorum）；具体认证等级与功能以官方文档为准。"
+    },
+    "services": ["Azure Key Vault", "Managed HSM"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/overview"],
+    "flags": ["待核对：Managed HSM 具体 FIPS 认证等级与区域可用性（以官方文档为准）"]
+  },
+  {
+    "id": "D1-430",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个部署到 Azure App Service 的 Web 应用需要读取 Key Vault 中的机密，且不能在配置中保存任何 Key Vault 访问凭据。最推荐的做法是？",
+    "stemEn": "A web app deployed to Azure App Service needs to read secrets from Key Vault without storing any Key Vault access credentials in configuration. Most recommended approach?",
+    "options": [
+      { "id": "A", "zh": "为 App Service 启用托管标识，使用 Key Vault 引用（Key Vault references）解析应用设置", "en": "Enable a managed identity for the App Service and use Key Vault references to resolve app settings" },
+      { "id": "B", "zh": "把 Key Vault 机密直接粘贴到 App Service 应用设置中", "en": "Paste the Key Vault secret directly into App Service application settings" },
+      { "id": "C", "zh": "在代码中保存 Key Vault 的访问密钥", "en": "Store the Key Vault access key in the code" },
+      { "id": "D", "zh": "关闭 Key Vault 防火墙，任何来源都可读取", "en": "Disable the Key Vault firewall so any source can read it" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "应用读取 Key Vault 机密 + 配置中无访问凭据。",
+      "framework": "安全（免凭据访问）与卓越运营（配置与密钥分离）。",
+      "whyChosen": "App Service 托管标识可被授予 Key Vault 角色，Key Vault 引用让应用设置直接指向机密，由平台在运行时解析，配置中不出现任何 Key Vault 凭据。",
+      "whyNotOthers": "B：把机密复制到应用设置等于明文复制，且失去集中轮换。C：硬编码访问密钥不安全。D：开放防火墙扩大攻击面。",
+      "mnemonic": "“App Service 读 Key Vault → 托管标识 + Key Vault 引用。”",
+      "extension": "Secret 轮换后 Key Vault 引用会在一段时间内自动刷新（存在缓存），必要时重启应用以立即生效。以官方文档为准。"
+    },
+    "services": ["Azure Key Vault", "Azure App Service", "Managed Identity"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-references"],
+    "flags": []
+  },
+  {
+    "id": "D1-431",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "组织要自动化轮换用于访问数据库的机密。以下哪些做法符合安全与自动化要求？（多选）",
+    "stemEn": "An org wants to automate rotation of secrets used to access a database. Which practices meet security and automation requirements? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "在 Key Vault 中为机密设置过期时间并配置轮换策略/由事件触发轮换", "en": "Set an expiration on the secret in Key Vault and configure a rotation policy / event-triggered rotation" },
+      { "id": "B", "zh": "使用双凭据（active/inactive）模式，先更新非活动凭据再切换", "en": "Use a dual-credential (active/inactive) pattern, updating the inactive credential before switching" },
+      { "id": "C", "zh": "通过 Azure Functions 或逻辑应用自动执行轮换流程并记录审计", "en": "Automate the rotation workflow via Azure Functions or Logic Apps with audit logging" },
+      { "id": "D", "zh": "所有系统共用同一静态管理员密码且从不轮换", "en": "Share one static admin password across all systems and never rotate it" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "自动化 + 无中断切换 + 可审计的机密轮换。",
+      "framework": "安全（凭据生命周期）与卓越运营（自动化、零停机）。",
+      "whyChosen": "设置过期时间与轮换策略保证定期轮换；双凭据模式让新旧密码并存以实现无缝切换；用函数/逻辑应用自动化并记录审计，提高可靠性与可追溯性。",
+      "whyNotOthers": "D：静态共享密码从不轮换是重大风险，违背最小权限与轮换要求。",
+      "mnemonic": "“轮换要自动、要双凭据、要留审计。”",
+      "extension": "Key Vault 提供与部分服务的原生轮换集成；支持的事件与触发方式以官方文档为准。"
+    },
+    "services": ["Azure Key Vault", "Azure Functions", "Azure Logic Apps"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation-dual"],
+    "flags": []
+  },
+  {
+    "id": "D1-432",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "合规要求对存储账户使用客户自持密钥（Customer-Managed Keys, CMK）加密，并且能随时撤销对密钥的控制、由自己管理密钥生命周期。应如何设计？",
+    "stemEn": "Compliance requires Customer-Managed Keys (CMK) for a storage account, with the ability to revoke key control and manage the key lifecycle yourself. How to design?",
+    "options": [
+      { "id": "A", "zh": "在 Azure Key Vault 中创建/导入密钥，并把存储账户配置为使用该 Key Vault 中的 CMK，配合托管标识授权", "en": "Create/import a key in Azure Key Vault and configure the storage account to use that CMK, with managed identity authorization" },
+      { "id": "B", "zh": "使用平台管理的密钥并声明已满足 CMK 要求", "en": "Use platform-managed keys and claim CMK is satisfied" },
+      { "id": "C", "zh": "把加密密钥作为明文放进存储账户的元数据", "en": "Store the encryption key as plaintext in the storage account metadata" },
+      { "id": "D", "zh": "关闭静态加密以简化管理", "en": "Disable encryption at rest to simplify management" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "客户自持密钥 + 可撤销 + 自管密钥生命周期。",
+      "framework": "安全（密钥主权与可撤销）与治理（合规可控）。",
+      "whyChosen": "把密钥放在 Azure Key Vault 并由存储账户引用为 CMK，可实现密钥自持管理、随时撤销（禁用/删除密钥即失去访问），并用托管标识进行授权，避免落地凭据。",
+      "whyNotOthers": "B：平台管理密钥不满足“客户自持、可撤销控制”。C：明文密钥不安全。D：关闭加密严重违反合规。",
+      "mnemonic": "“CMK 主权在 Key Vault：你管密钥，撤销即失访问。”",
+      "extension": "可进一步使用 Managed HSM 承载 CMK 以满足专用 HSM 要求；密钥轮换与撤销的影响范围以官方文档为准。"
+    },
+    "services": ["Azure Key Vault", "Azure Storage", "Managed Identity"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview"],
+    "flags": []
+  }
+]

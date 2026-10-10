@@ -1,0 +1,3610 @@
+[
+  {
+    "id": "D4-201",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】一个面向内部的 ASP.NET Web 应用需要 7×24 稳定运行，开发团队不关心操作系统与补丁，希望获得部署槽用于预发布验证，并能按负载自动扩缩。最合适的计算组件是？",
+    "stemEn": "[Scenario] An internal ASP.NET web app must run 7x24, the team does not want to manage the OS or patches, and it needs deployment slots for pre-release validation plus autoscaling. Which compute component fits best?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure App Service（PaaS，含部署槽）",
+        "en": "Azure App Service (PaaS, with deployment slots)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure 虚拟机（自管 IIS）",
+        "en": "Azure Virtual Machines (self-managed IIS)"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Functions 消费计划",
+        "en": "Azure Functions Consumption plan"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Batch 计算池",
+        "en": "Azure Batch compute pool"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "常驻 Web 工作负载 + 免 OS 运维 + 部署槽 + 自动扩缩。",
+      "framework": "卓越运营（托管平台、内置部署能力）与性能效率（按负载扩缩）。",
+      "whyChosen": "App Service 是托管 Web 应用平台，平台负责 OS 与补丁，内置部署槽、自动扩缩与 CI/CD 集成，完全匹配常驻 Web 场景。",
+      "whyNotOthers": "B：IaaS 仍需自行维护 OS/IIS 与补丁。C：消费计划面向短时事件驱动函数，不适合常驻 Web 服务。D：Batch 面向批处理作业，不是在线 Web 服务。",
+      "mnemonic": "“常驻 Web → App Service；事件小任务 → Functions；批处理 → Batch。”",
+      "extension": "App Service 有多种定价层级与部署单元配置，选型时按吞吐与合规要求评估，以官方文档为准。"
+    },
+    "services": [
+      "Azure App Service",
+      "Deployment slots"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/app-service/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-202",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "团队要训练深度学习模型，需要 GPU 加速以及对操作系统和 root 权限的完全控制，单次作业可能连续运行数小时。应选择？",
+    "stemEn": "A team trains deep-learning models and needs GPU acceleration plus full OS and root control, with jobs running for hours. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "支持 GPU 的 Azure 虚拟机（N 系列）",
+        "en": "GPU-enabled Azure Virtual Machines (N series)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure App Service",
+        "en": "Azure App Service"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Functions 消费计划",
+        "en": "Azure Functions Consumption plan"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "GPU 计算 + 完整 OS/root 控制 + 长时间运行。",
+      "framework": "性能效率（硬件加速）与安全（自控权限边界）。",
+      "whyChosen": "Azure 提供面向图形与计算加速的 N 系列 GPU 虚拟机，用户拥有完整的 OS 控制权，可自行安装 CUDA、驱动与训练框架，适合长时训练作业。",
+      "whyNotOthers": "B：App Service 不提供 GPU，也无法完全控制 OS。C：消费计划无 GPU 且执行有时长限制，不适合长作业。D：DNS 只做域名解析，不提供计算能力。",
+      "mnemonic": "“要 GPU + 要 root → GPU VM；不要 OS → PaaS；短任务 → 无服务器。”",
+      "extension": "GPU 规格繁多，选型时按显存与互联需求匹配，并注意区域可用性；以官方尺寸文档为准。"
+    },
+    "services": [
+      "Azure Virtual Machines",
+      "N-series GPU VMs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-203",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "下列哪些 Azure 计算服务属于“免服务器管理、按实际用量付费”的选项？（多选）",
+    "stemEn": "Which of the following Azure compute services are serverless, pay-for-what-you-use options? (Choose two.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Functions 消费计划",
+        "en": "Azure Functions Consumption plan"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Container Apps",
+        "en": "Azure Container Apps"
+      },
+      {
+        "id": "C",
+        "zh": "Azure 虚拟机（按需定价）",
+        "en": "Azure Virtual Machines (pay-as-you-go)"
+      },
+      {
+        "id": "D",
+        "zh": "Azure App Service 的专用（常开）计划",
+        "en": "Azure App Service dedicated (always-on) plan"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": {
+      "requirement": "免服务器管理 + 空闲近零成本 + 按用量计费。",
+      "framework": "成本优化（按用量付费）与卓越运营（免运维）。",
+      "whyChosen": "Functions 消费计划按执行计费、空闲不计费；Container Apps 是无服务器容器平台，按资源使用量计费并可缩放到零，两者都无需管理底层节点。",
+      "whyNotOthers": "C：VM 只要处于运行状态就持续计费，且需管理 OS。D：专用计划是独占预置容量，常开状态下持续计费，不属于按用量付费的无服务器模式。",
+      "mnemonic": "“能缩到零、按执行/用量计费 → 无服务器；常开预置 → VM/专用计划。”",
+      "extension": "Container Apps 也提供预置（预缩放）容量以消除冷启动，具体计费维度以官方定价文档为准。"
+    },
+    "services": [
+      "Azure Functions",
+      "Azure Container Apps"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-204",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】企业有约 300 台服务器分布在本地数据中心、另一家公有云和 Azure，希望用统一控制面安装代理、盘点资产、下发策略与合规检查，而不是逐台登录。应选择？",
+    "stemEn": "[Scenario] An enterprise has about 300 servers across on-premises, another cloud, and Azure. It wants a single control plane to install agents, inventory assets, and apply policies and compliance checks instead of logging into each machine. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Arc（已启用服务器）",
+        "en": "Azure Arc (enabled servers)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Migrate",
+        "en": "Azure Migrate"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Stack HCI",
+        "en": "Azure Stack HCI"
+      },
+      {
+        "id": "D",
+        "zh": "Azure ExpressRoute",
+        "en": "Azure ExpressRoute"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "混合/多云机器的统一控制面、清单、策略与合规。",
+      "framework": "治理（统一策略与合规）与卓越运营（单一控制面）。",
+      "whyChosen": "Azure Arc 把本地与其他云的服务器纳入 Azure 的统一管理平面，可安装代理、做清单、应用策略与合规评估，与资源管理器模型一致。",
+      "whyNotOthers": "B：Azure Migrate 用于迁移前的发现与评估，不是常驻统一管控面。C：Stack HCI 是本地超融合基础设施产品，不解决跨云统一治理。D：ExpressRoute 只提供网络连接，不提供机器生命周期与策略管理。",
+      "mnemonic": "“跨云/本地统一管 → Azure Arc；搬家评估 → Azure Migrate；连线 → ExpressRoute。”",
+      "extension": "Arc 还可扩展到 Kubernetes、数据服务等工作负载；具体支持的资源类型以官方为准。"
+    },
+    "services": [
+      "Azure Arc",
+      "Azure Arc-enabled servers"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-arc/servers/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-205",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个批处理性质的计算负载可容忍中断、随时可重跑，希望显著降低计算成本并接受 Azure 回收空闲容量。应优先选择的虚拟机购买选项是？",
+    "stemEn": "A batch-style workload tolerates interruption and can be rerun anytime. You want much lower compute cost and accept Azure reclaiming idle capacity. Which VM purchasing option should you prefer?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Spot 虚拟机",
+        "en": "Spot virtual machines"
+      },
+      {
+        "id": "B",
+        "zh": "按需（Pay-as-you-go）虚拟机",
+        "en": "Pay-as-you-go virtual machines"
+      },
+      {
+        "id": "C",
+        "zh": "Azure 专用主机（Dedicated Host）",
+        "en": "Azure Dedicated Host"
+      },
+      {
+        "id": "D",
+        "zh": "预留实例（面向稳定负载）",
+        "en": "Reserved instances (for steady workloads)"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "可中断/可重跑 + 成本优先 + 接受容量回收。",
+      "framework": "成本优化（低价换取可中断性）。",
+      "whyChosen": "Spot 虚拟机利用 Azure 空闲容量，价格显著更低，代价是可能被回收，正适合可中断、可随时重跑的容错负载。",
+      "whyNotOthers": "B：按需价格高，未利用空闲容量优惠。C：专用主机面向合规与租户独占，成本更高。D：预留实例面向长期稳定、不可中断的负载，用于可中断任务反而浪费承诺折扣。",
+      "mnemonic": "“可中断容错 → Spot；稳定长跑 → 预留/节省计划；要独占合规 → Dedicated Host。”",
+      "extension": "混合策略常见：稳定基线用预留、峰值溢出用 Spot。具体回收与配额规则以官方为准。"
+    },
+    "services": [
+      "Spot virtual machines"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-206",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "下列哪些工作负载更适合采用无服务器（serverless）方式实现？（多选）",
+    "stemEn": "Which of the following workloads are better implemented with a serverless approach? (Choose two.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "空闲期很长、由 Webhook 事件触发的轻量处理",
+        "en": "Lightweight processing triggered by webhooks after long idle periods"
+      },
+      {
+        "id": "B",
+        "zh": "7×24 需要极低延迟、长连接的常驻游戏服务器",
+        "en": "Always-on game servers requiring low latency and long-lived connections 24/7"
+      },
+      {
+        "id": "C",
+        "zh": "由对象上传事件触发的图像缩略图生成",
+        "en": "Image thumbnail generation triggered by object upload events"
+      },
+      {
+        "id": "D",
+        "zh": "需要连续运行数小时且不可被中断的核心结算作业",
+        "en": "Core settlement jobs that must run continuously for hours without interruption"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "事件驱动、短时执行、空闲不计费；排除常驻与不可中断负载。",
+      "framework": "成本优化与卓越运营（按需、免运维）。",
+      "whyChosen": "A 与 C 都是间歇、事件驱动、执行短的负载，无服务器可自动扩缩、空闲归零，最省成本与运维。",
+      "whyNotOthers": "B：长连接常驻服务需要持续运行的实例与稳定网络，不适合按执行计费的无服务器。D：长时间不可中断作业需要常驻进程与执行保证，不适合消费型短执行模型。",
+      "mnemonic": "“短、事件驱动、可随时重来 → 无服务器；常驻、不可中断 → VM/容器/App Service。”",
+      "extension": "长工作流可用 Durable Functions 编排，但核心仍是短任务片段；以官方文档为准。"
+    },
+    "services": [
+      "Azure Functions",
+      "Serverless"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-207",
+    "domain": "d4",
+    "point": "d4.compute.components",
+    "type": "scenario",
+    "difficulty": 2,
+    "stem": "【场景】开发者要申请多台 Windows/Linux 虚拟机做实验，这些机器每天 20:00 之后不应再计费，并需要自动开关机、集中管理镜像与策略。应选择？",
+    "stemEn": "[Scenario] Developers need several Windows/Linux VMs for experiments. The machines must stop billing after 20:00 each day, with automatic start/stop and centralized image and policy management. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure DevTest Labs（自动启动/关闭计划）",
+        "en": "Azure DevTest Labs (auto start/stop schedules)"
+      },
+      {
+        "id": "B",
+        "zh": "常驻的生产级虚拟机",
+        "en": "Always-on production VMs"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Functions 消费计划",
+        "en": "Azure Functions Consumption plan"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Front Door",
+        "en": "Azure Front Door"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "开发测试用 VM + 定时开关机 + 镜像与策略集中管控。",
+      "framework": "成本优化（非工作时间停止计费）与卓越运营（自助与策略）。",
+      "whyChosen": "DevTest Labs 专为开发测试场景设计，支持自动启动/关闭计划、公式化配额、基线镜像与策略，能保证实验机定时停止计费。",
+      "whyNotOthers": "B：常驻 VM 全天计费，违背非工作时间不计费的要求。C：Functions 不运行 VM 类工作负载。D：Front Door 是全球入口与加速服务，与实验机管理无关。",
+      "mnemonic": "“实验机要定时停机省钱 → DevTest Labs。”",
+      "extension": "也可用自动化运行手册自行开关机，但 DevTest Labs 提供开箱即用的自助与策略能力；以官方为准。"
+    },
+    "services": [
+      "Azure DevTest Labs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/devtest-labs/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-208",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】出于低延迟与数据本地性要求，两台 Web 虚拟机必须位于同一数据中心，但要避免机架级电源/网络故障导致同时宕机，且需要在两台之间分发流量。应选择？",
+    "stemEn": "[Scenario] Due to low-latency and data-locality requirements, two web VMs must stay in the same datacenter, but they must survive rack-level power or network failure, and traffic must be distributed between them. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "可用性集（Availability Set）+ 内部负载均衡",
+        "en": "Availability Set + internal load balancer"
+      },
+      {
+        "id": "B",
+        "zh": "可用性区域（Availability Zones）+ 负载均衡",
+        "en": "Availability Zones + load balancer"
+      },
+      {
+        "id": "C",
+        "zh": "同一容错域中部署多台 VM",
+        "en": "Deploy multiple VMs in the same fault domain"
+      },
+      {
+        "id": "D",
+        "zh": "单台超大规格虚拟机",
+        "en": "A single extra-large VM"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "同数据中心 + 抵御机架级故障 + 两台分发流量。",
+      "framework": "可靠性（跨容错域分布）与性能效率（本地性）。",
+      "whyChosen": "可用性集把 VM 分布到不同的容错域（机架）与更新域，使机架故障不影响全部实例，同时保持在同一数据中心，满足本地性与冗余。",
+      "whyNotOthers": "B：可用性区域会把 VM 分散到不同数据中心，违反“同一数据中心”的约束。C：同一容错域意味着共享机架故障域，无法抵御机架级故障。D：单台 VM 没有任何冗余。",
+      "mnemonic": "“机房内冗余 → 可用性集；跨机房冗余 → 可用性区域。”",
+      "extension": "可用性集与可用性区域通常二选一；应用层还需配合负载均衡与健康探测。以官方文档为准。"
+    },
+    "services": [
+      "Azure availability sets",
+      "Azure Load Balancer"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-sets-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-209",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "关键业务的多台虚拟机需要抵御整栋数据中心（机房）级别的故障，应使用？",
+    "stemEn": "Several VMs for a mission-critical application must survive an entire datacenter-level failure. What should you use?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "可用性区域（Availability Zones）",
+        "en": "Availability Zones"
+      },
+      {
+        "id": "B",
+        "zh": "可用性集（Availability Set）",
+        "en": "Availability Set"
+      },
+      {
+        "id": "C",
+        "zh": "同一容错域内堆叠多台 VM",
+        "en": "Stack multiple VMs in one fault domain"
+      },
+      {
+        "id": "D",
+        "zh": "单台超大规格虚拟机",
+        "en": "A single extra-large VM"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "抵御数据中心/机房级故障。",
+      "framework": "可靠性（跨故障域物理隔离）。",
+      "whyChosen": "可用性区域把实例分布到同一区域内相互隔离的物理数据中心，可抵御单个机房级故障，是区域内容错的最高层级。",
+      "whyNotOthers": "B：可用性集只跨机架/更新域，仍在同一数据中心内，抵御不了机房级故障。C：同一容错域反而集中了风险。D：单点无冗余。",
+      "mnemonic": "“机架级 → 可用性集；机房级 → 可用性区域；跨区域 → 多区域部署/复制。”",
+      "extension": "区域级（整个 Azure 区域不可用）需要跨区域复制或多区域主动部署；以官方可靠性文档为准。"
+    },
+    "services": [
+      "Azure availability zones"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-zones"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-210",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个内存数据库类应用的工作集很大而 CPU 使用率较低，虚拟机选型应优先考虑哪类规格？",
+    "stemEn": "An in-memory database workload has a large working set but low CPU utilization. Which VM size family should you prioritize?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "内存优化型（E 系列）",
+        "en": "Memory-optimized (E series)"
+      },
+      {
+        "id": "B",
+        "zh": "计算优化型（F 系列）",
+        "en": "Compute-optimized (F series)"
+      },
+      {
+        "id": "C",
+        "zh": "通用型（D 系列）",
+        "en": "General-purpose (D series)"
+      },
+      {
+        "id": "D",
+        "zh": "仅按最低价格选择最小规格",
+        "en": "Pick the smallest size purely by lowest price"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "大内存工作集、低 CPU → 内存/核心比高。",
+      "framework": "性能效率（匹配工作负载特征）与成本优化（避免为无用 CPU 付费）。",
+      "whyChosen": "内存优化型（E 系列）提供更高的内存/核心比，正好匹配内存数据库这种吃内存不吃 CPU 的负载，避免为闲置 CPU 付费。",
+      "whyNotOthers": "B：计算优化型核心多内存相对少，不符合需求。C：通用型比例均衡，内存密度不足，可能频繁换页。D：最小规格易成瓶颈，导致性能问题反而增加成本。",
+      "mnemonic": "“吃内存选 E，吃主频选 F，均衡选 D，要高 IOPS 存储选 L。”",
+      "extension": "最终尺寸应基于监控数据与压测结果迭代，官方提供了各系列的内存/核心比对照；以官方为准。"
+    },
+    "services": [
+      "Azure Virtual Machines",
+      "VM size families"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-211",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于 Azure Compute Gallery（自定义镜像管理）的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about Azure Compute Gallery (custom image management) are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "可以把自定义镜像复制到多个区域，用于就近快速创建 VM",
+        "en": "You can replicate custom images to multiple regions for fast, local VM creation"
+      },
+      {
+        "id": "B",
+        "zh": "支持镜像版本管理，可同时保留并使用多个版本",
+        "en": "It supports image versioning so multiple versions can coexist and be used"
+      },
+      {
+        "id": "C",
+        "zh": "只能使用 Azure Marketplace 映像，无法创建自有镜像",
+        "en": "You can only use Azure Marketplace images; you cannot create your own"
+      },
+      {
+        "id": "D",
+        "zh": "可通过 RBAC 把镜像共享给其他订阅使用",
+        "en": "Images can be shared with other subscriptions via RBAC"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "跨区域分发自有镜像 + 版本化 + 跨订阅共享。",
+      "framework": "卓越运营（标准化、可复制的镜像交付）。",
+      "whyChosen": "Compute Gallery 支持把镜像复制到多区域、按版本管理，并通过 RBAC 授权跨订阅共享，是企业级镜像交付的推荐做法。",
+      "whyNotOthers": "C：说法错误——Gallery 正是用来管理自有镜像与版本的，Marketplace 只是镜像来源之一。",
+      "mnemonic": "“镜像当制品管：复制多区、留版本、按 RBAC 共享。”",
+      "extension": "自定义镜像也可通过 generalize/ specialized 流程创建；具体复制与共享限制以官方为准。"
+    },
+    "services": [
+      "Azure Compute Gallery"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/shared-images/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-212",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "合规要求规定，该工作负载必须运行在为其独占的物理服务器上，不允许与其他租户共享硬件，并且客户希望自主决定放置与维护时机。应选择？",
+    "stemEn": "Compliance requires the workload to run on a physically dedicated server with no hardware sharing across tenants, and the customer wants control over placement and maintenance timing. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure 专用主机（Dedicated Host）",
+        "en": "Azure Dedicated Host"
+      },
+      {
+        "id": "B",
+        "zh": "标准共享宿主上的虚拟机",
+        "en": "VMs on shared standard hosts"
+      },
+      {
+        "id": "C",
+        "zh": "Spot 虚拟机",
+        "en": "Spot virtual machines"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Container Instances",
+        "en": "Azure Container Instances"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "租户独占物理硬件 + 合规 + 自主维护时机。",
+      "framework": "安全与合规（物理隔离）。",
+      "whyChosen": "专用主机在数据中心内为客户独占一台物理服务器，提供硬件级隔离，并支持对主机维护时机的控制，满足此类合规要求。",
+      "whyNotOthers": "B：共享宿主无法保证硬件独占。C：Spot 是可中断的共享容量，无法承诺独占且随时可能被回收。D：容器实例是共享的托管运行时，不提供独占物理机。",
+      "mnemonic": "“要独占物理机/合规 → Dedicated Host；要隔离但灵活 → 可用性区域内的常规 VM。”",
+      "extension": "专用主机通常需按主机规格与数量规划容量，价格与配额以官方定价文档为准。"
+    },
+    "services": [
+      "Azure Dedicated Host"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/dedicated-hosts"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-213",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一台核心数据库虚拟机需要 7×24 连续运行至少三年，负载平稳几乎不会闲置，希望显著降低计算成本。最优的采购方式是？",
+    "stemEn": "[Scenario] A core database VM must run 24/7 for at least three years with steady load and almost no idle time, and you want significantly lower compute cost. What is the best purchasing option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "预留实例或计算节省计划（承诺使用期限）",
+        "en": "Reserved instances or a compute savings plan (term commitment)"
+      },
+      {
+        "id": "B",
+        "zh": "Spot 虚拟机",
+        "en": "Spot virtual machines"
+      },
+      {
+        "id": "C",
+        "zh": "始终按需付费，不做任何承诺",
+        "en": "Always pay-as-you-go with no commitment"
+      },
+      {
+        "id": "D",
+        "zh": "夜间关闭虚拟机",
+        "en": "Shut down the VM at night"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "长期稳定、不可中断、几乎无闲置 → 承诺折扣最优。",
+      "framework": "成本优化（用使用承诺换取折扣）。",
+      "whyChosen": "预留实例/计算节省计划通过对长期稳定使用承诺提供低于按需的价格，正好匹配 7×24 三年不变的负载，成本最优。",
+      "whyNotOthers": "B：Spot 可能被回收，不适合核心数据库。C：按需单价最高，长期稳定负载不划算。D：核心业务夜间也要服务，关机会导致不可用。",
+      "mnemonic": "“稳定长跑 → 预留/节省计划；可中断 → Spot；短期弹性 → 按需。”",
+      "extension": "预留与节省计划的适用范围、期限与折扣率随定价策略变化；以官方定价与成本管理文档为准。"
+    },
+    "services": [
+      "Azure reservations",
+      "Azure savings plan for compute"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations"
+    ],
+    "flags": [
+      "待核对：预留实例与计算节省计划的期限及折扣（以官方定价文档为准）"
+    ]
+  },
+  {
+    "id": "D4-214",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】团队把微服务打包为容器，希望按请求量自动扩缩（可缩至零）、支持修订版本与流量拆分，同时不想管理 Kubernetes 节点和 Ingress。应选择？",
+    "stemEn": "[Scenario] A team packages microservices as containers, wants request-driven autoscaling down to zero, revision versions and traffic splitting, without managing Kubernetes nodes or ingress. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Container Apps",
+        "en": "Azure Container Apps"
+      },
+      {
+        "id": "B",
+        "zh": "自行搭建并维护 Kubernetes 群集",
+        "en": "Self-built and self-managed Kubernetes cluster"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Batch 计算池",
+        "en": "Azure Batch compute pool"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Virtual Machines",
+        "en": "Azure Virtual Machines"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "容器 + 按请求扩缩到零 + 修订/流量拆分 + 免编排运维。",
+      "framework": "卓越运营（免节点运维）与性能效率（事件驱动扩缩）。",
+      "whyChosen": "Container Apps 是无服务器容器平台，内置基于事件（如 KEDA）的自动扩缩、修订版本与流量拆分，用户不管理节点与 Ingress 配置。",
+      "whyNotOthers": "B：自建 K8s 要维护节点、升级与入口，运维重。C：Batch 面向批处理任务调度，不是在线服务容器平台。D：VM 需自行部署容器运行时与扩缩逻辑。",
+      "mnemonic": "“要容器但不想碰 K8s → Container Apps；要完整 K8s API → AKS。”",
+      "extension": "需要完整 Kubernetes API、CRD 与自定义入口时选 AKS；具体扩缩与修订行为以官方为准。"
+    },
+    "services": [
+      "Azure Container Apps"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/container-apps/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-215",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "平台团队需要运行自定义 Operator、CRD、StatefulSet，并希望自定义 CNI 与入口控制器，要求完整的 Kubernetes API 控制能力。应选择？",
+    "stemEn": "A platform team must run custom operators, CRDs, and StatefulSets, and wants custom CNI and ingress controllers, requiring full Kubernetes API control. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Kubernetes Service (AKS)",
+        "en": "Azure Kubernetes Service (AKS)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Container Instances",
+        "en": "Azure Container Instances"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Container Apps",
+        "en": "Azure Container Apps"
+      },
+      {
+        "id": "D",
+        "zh": "Azure App Service",
+        "en": "Azure App Service"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "完整 K8s API + 自定义 Operator/CRD/网络入口。",
+      "framework": "性能效率（生态能力）与卓越运营（托管控制平面）。",
+      "whyChosen": "AKS 提供完整的 Kubernetes 集群与 API，支持有状态负载、自定义资源与扩展，同时由 Azure 托管控制平面，兼顾能力与运维成本。",
+      "whyNotOthers": "B：ACI 只是单容器实例，没有编排与 K8s API。C：Container Apps 抽象掉 K8s 细节，不暴露 CRD/Operator 等原生能力。D：App Service 不是容器编排平台。",
+      "mnemonic": "“要原生 K8s 能力 → AKS；要省心的容器 → Container Apps；单容器临时跑 → ACI。”",
+      "extension": "AKS 也支持托管与自管控制平面的取舍、附加组件与准入策略；以官方文档为准。"
+    },
+    "services": [
+      "Azure Kubernetes Service"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/aks/what-is-aks"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-216",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "开发者只想临时运行一个容器来验证镜像：几秒内启动、用完即删、不需要编排与集群。最佳选择是？",
+    "stemEn": "A developer just wants to run one container temporarily to validate an image: start in seconds, delete when done, no orchestration or cluster. Best choice?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Container Instances (ACI)",
+        "en": "Azure Container Instances (ACI)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Kubernetes Service",
+        "en": "Azure Kubernetes Service"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Batch 计算池",
+        "en": "Azure Batch compute pool"
+      },
+      {
+        "id": "D",
+        "zh": "Azure App Service 计划",
+        "en": "Azure App Service plan"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "单容器、快速启动、无需编排、用完即弃。",
+      "framework": "成本优化（按容器运行时间计费）与卓越运营（零集群管理）。",
+      "whyChosen": "ACI 让用户直接指定镜像启动单个容器，无需集群或编排，秒级启动、按运行时间计费，最适合临时验证与一次性任务。",
+      "whyNotOthers": "B：AKS 需要集群与节点，为单个容器搭建集群属于过度设计。C：Batch 面向大规模任务调度。D：App Service 面向长期运行的 Web 应用，启动粒度和用途不匹配。",
+      "mnemonic": "“单容器临时跑 → ACI；要编排 → AKS；事件驱动容器 → Container Apps。”",
+      "extension": "ACI 也支持虚拟网络集成与 GPU 等能力；具体能力与区域可用性以官方为准。"
+    },
+    "services": [
+      "Azure Container Instances"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-217",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 AKS 的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about AKS are correct? (Choose two.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Kubernetes 控制平面由 Azure 托管",
+        "en": "The Kubernetes control plane is managed by Azure"
+      },
+      {
+        "id": "B",
+        "zh": "用户需要自行维护和修补所有 master 节点",
+        "en": "Users must maintain and patch all master nodes themselves"
+      },
+      {
+        "id": "C",
+        "zh": "支持基于 HPA/KEDA 的工作负载自动伸缩",
+        "en": "It supports workload autoscaling based on HPA/KEDA"
+      },
+      {
+        "id": "D",
+        "zh": "AKS 只支持 Windows 容器，不支持 Linux 容器",
+        "en": "AKS supports only Windows containers, not Linux containers"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "理解 AKS 的托管边界与伸缩能力。",
+      "framework": "卓越运营（托管控制平面）与性能效率（自动伸缩）。",
+      "whyChosen": "AKS 由 Azure 托管控制平面（含 master 节点的修补与高可用），并支持 HPA 与 KEDA 按指标/事件自动伸缩工作负载。",
+      "whyNotOthers": "B：与事实相反，控制平面由 Azure 托管，用户只管工作负载节点。D：AKS 同时支持 Linux 与 Windows 容器池。",
+      "mnemonic": "“控制平面 Azure 管，节点池自己管；HPA 管 CPU，KEDA 管事件。”",
+      "extension": "AKS 还提供自动伸缩节点池（cluster autoscaler）；具体版本与伸缩能力以官方为准。"
+    },
+    "services": [
+      "Azure Kubernetes Service",
+      "KEDA"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/aks/what-is-aks"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-218",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】企业在 Azure、其他云与本地各运行了多个 Kubernetes 集群，要求用统一入口做清单部署、策略与配置管理（GitOps），并把这些集群纳入 Azure 治理。应选择？",
+    "stemEn": "[Scenario] An enterprise runs multiple Kubernetes clusters across Azure, another cloud, and on-premises, and wants one control point for manifest delivery, policy, configuration management (GitOps), and Azure governance. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Arc（已启用 Kubernetes 的群集）",
+        "en": "Azure Arc (enabled Kubernetes clusters)"
+      },
+      {
+        "id": "B",
+        "zh": "在每台笔记本上安装 kubectl 并手工执行",
+        "en": "Run kubectl manually from each laptop"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Container Registry",
+        "en": "Azure Container Registry"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Front Door",
+        "en": "Azure Front Door"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多集群/跨云统一治理 + GitOps + 策略下发。",
+      "framework": "治理（统一策略）与卓越运营（声明式交付）。",
+      "whyChosen": "Arc 把任意 Kubernetes 集群接入 Azure 统一管理面，配合 Flux 实现 GitOps 部署、策略与配置下发，纳入 Azure 治理体系。",
+      "whyNotOthers": "B：手工 kubectl 无统一治理、易漂移、权限分散。C：ACR 只存储镜像，不管理集群。D：Front Door 是流量入口，与集群治理无关。",
+      "mnemonic": "“多集群统一管 → Arc for Kubernetes + GitOps（Flux）。”",
+      "extension": "Arc 还可对集群做配置与策略下发（如 Azure Policy）；具体组件能力以官方为准。"
+    },
+    "services": [
+      "Azure Arc",
+      "Azure Arc-enabled Kubernetes",
+      "Flux (GitOps)"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-219",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "AKS 需要从私有仓库拉取镜像。希望集中存储镜像、按角色控制推送/拉取权限，并对镜像做漏洞评估。应选择？",
+    "stemEn": "AKS must pull images from a private registry. You want centralized image storage, role-based push/pull control, and vulnerability assessment. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Container Registry (ACR)",
+        "en": "Azure Container Registry (ACR)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Blob Storage（当普通文件存镜像）",
+        "en": "Azure Blob Storage (storing images as plain files)"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "D",
+        "zh": "公共 Docker Hub 仓库",
+        "en": "Public Docker Hub registry"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "私有镜像仓库 + 细粒度权限 + 漏洞评估。",
+      "framework": "安全（供应链与访问控制）与卓越运营（集中管理）。",
+      "whyChosen": "ACR 是 Azure 的托管私有镜像仓库，支持基于角色的推送/拉取授权、与 AKS 集成的免密拉取，并可配合镜像漏洞评估能力。",
+      "whyNotOthers": "B：Blob 无 OCI 镜像语义与仓库级权限、扫描能力，只能当文件存。C：Queue Storage 是消息队列，与镜像无关。D：公共仓库无私有权限控制与合规保证。",
+      "mnemonic": "“镜像仓库 → ACR；文件对象 → Blob；消息 → Queue。”",
+      "extension": "ACR 有多种层级与异地复制等能力，可配合内容信任与扫描策略；以官方文档为准。"
+    },
+    "services": [
+      "Azure Container Registry"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-220",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】需要对外提供一个轻量 REST API：按请求计费、自动扩缩、无需管理服务器，且单次执行只需几秒。应选择？",
+    "stemEn": "[Scenario] You need a lightweight REST API billed per request, autoscaling, no server management, with each execution taking only seconds. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Functions（HTTP 触发，消费计划）",
+        "en": "Azure Functions (HTTP trigger, Consumption plan)"
+      },
+      {
+        "id": "B",
+        "zh": "常驻的 Azure 虚拟机加 Web 服务器",
+        "en": "An always-on Azure VM with a web server"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Batch 计算池",
+        "en": "Azure Batch compute pool"
+      },
+      {
+        "id": "D",
+        "zh": "Azure SQL Database",
+        "en": "Azure SQL Database"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "HTTP 轻量 API + 按请求计费 + 自动扩缩 + 免运维 + 短执行。",
+      "framework": "成本优化（按执行计费）与卓越运营（免运维）。",
+      "whyChosen": "Functions 的 HTTP 触发器天然暴露 REST 端点，消费计划按执行计费并自动扩缩，秒级短任务的执行特征与其模型完全吻合。",
+      "whyNotOthers": "B：常驻 VM 持续计费且需运维。C：Batch 面向批处理调度，不适合低延迟在线 API。D：数据库不是 API 运行时（可用作后端存储）。",
+      "mnemonic": "“秒级 HTTP 逻辑 → Functions；常驻服务 → App Service/VM。”",
+      "extension": "对外 API 若需网关治理（限流/密钥），可配合 API Management 使用；以官方文档为准。"
+    },
+    "services": [
+      "Azure Functions"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-221",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个审批流程需要编排多个步骤，在中间等待人工审批与外部系统回调（可能长达数天），并保证状态不丢失。应选择？",
+    "stemEn": "An approval flow must orchestrate several steps, wait for human approval and external callbacks (possibly days), and never lose state. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Durable Functions（编排器/实体）",
+        "en": "Durable Functions (orchestrator/functions)"
+      },
+      {
+        "id": "B",
+        "zh": "普通的无状态 HTTP 触发函数",
+        "en": "A stateless HTTP-triggered function"
+      },
+      {
+        "id": "C",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      },
+      {
+        "id": "D",
+        "zh": "在 Web 服务器内存中保存会话状态",
+        "en": "Keeping orchestration state in web server memory"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多步骤编排 + 长时间等待 + 状态持久化 + 外部回调。",
+      "framework": "可靠性（状态不丢失、可重试）与卓越运营（无服务器编排）。",
+      "whyChosen": "Durable Functions 通过编排函数持久化执行状态，支持定时等待、外部事件（waiting for events）与人工任务，天然适合跨天的审批工作流。",
+      "whyNotOthers": "B：无状态 HTTP 函数执行结束即释放，无法跨天保存流程状态。C：DNS 与流程编排无关。D：内存状态在实例回收/故障时丢失，不可靠。",
+      "mnemonic": "“长流程有状态 → Durable；短小无状态 → 普通函数。”",
+      "extension": "低代码流程也可考虑 Azure Logic Apps，其同样支持人工审批与长时等待；以官方文档为准。"
+    },
+    "services": [
+      "Durable Functions"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-222",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Functions 的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about Azure Functions are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "支持 HTTP、Timer、Blob、Service Bus 等多种触发器",
+        "en": "It supports HTTP, timer, blob, Service Bus, and other triggers"
+      },
+      {
+        "id": "B",
+        "zh": "消费计划下没有执行时不产生计算费用",
+        "en": "On the Consumption plan, you are not charged when no executions occur"
+      },
+      {
+        "id": "C",
+        "zh": "消费计划能完全消除冷启动，首调用与常驻实例一样快",
+        "en": "The Consumption plan fully eliminates cold starts; the first call is as fast as a warm instance"
+      },
+      {
+        "id": "D",
+        "zh": "可用 Durable Functions 编排长时运行、有状态的工作流",
+        "en": "Durable Functions can orchestrate long-running, stateful workflows"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握 Functions 的触发器、计费与冷启动边界、编排能力。",
+      "framework": "成本优化（空闲不计费）与可靠性（有状态编排）。",
+      "whyChosen": "Functions 提供丰富的触发器；消费计划空闲不计费；Durable Functions 提供有状态长流程编排——三项均正确。",
+      "whyNotOthers": "C：说法错误。消费计划按需分配实例，闲置回收后存在冷启动，首个请求可能变慢；需要更低冷启动可选预热的 Premium 层。",
+      "mnemonic": "“触发器丰富、空闲不计费、Durable 管长流程；冷启动是消费计划的代价。”",
+      "extension": "冷启动可通过预热实例、连接预热与 Premium 计划缓解；具体行为以官方文档为准。"
+    },
+    "services": [
+      "Azure Functions",
+      "Durable Functions"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-223",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一个面向客户的 API 无法接受冷启动带来的首响应延迟，且必须通过虚拟网络私有终结点访问数据库。应选择？",
+    "stemEn": "[Scenario] A customer-facing API cannot tolerate cold-start latency on the first response and must reach the database through a private endpoint on a virtual network. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Functions Premium 计划（预热实例 + VNet 集成）",
+        "en": "Azure Functions Premium plan (prewarmed instances + VNet integration)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Functions 消费计划",
+        "en": "Azure Functions Consumption plan"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Batch",
+        "en": "Azure Batch"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Front Door",
+        "en": "Azure Front Door"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "消除冷启动 + VNet 集成访问私有数据源。",
+      "framework": "性能效率（稳定低延迟）与安全（私有网络访问）。",
+      "whyChosen": "Premium 计划提供常驻预热实例以消除冷启动，并支持 VNet 集成与实例预配，可安全访问专用终结点上的数据库。",
+      "whyNotOthers": "B：消费计划存在冷启动且网络能力受限，不满足硬性要求。C：Batch 是批处理调度，不是在线 API 运行时。D：Front Door 是边缘入口，不承载函数逻辑。",
+      "mnemonic": "“怕冷启动/要 VNet → Functions Premium；纯按需省钱 → 消费计划。”",
+      "extension": "预热数量与实例规格按预期峰值配置；具体计划差异以官方文档为准。"
+    },
+    "services": [
+      "Azure Functions Premium plan"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-224",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要每 5 分钟自动汇总一次报表数据并发往下游，不依赖任何外部事件。应使用的触发器是？",
+    "stemEn": "A report must be aggregated automatically every 5 minutes and sent downstream, with no dependency on external events. Which trigger should you use?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Timer 触发器",
+        "en": "Timer trigger"
+      },
+      {
+        "id": "B",
+        "zh": "Blob 触发器",
+        "en": "Blob trigger"
+      },
+      {
+        "id": "C",
+        "zh": "Event Grid 触发器",
+        "en": "Event Grid trigger"
+      },
+      {
+        "id": "D",
+        "zh": "Service Bus 队列触发器",
+        "en": "Service Bus queue trigger"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "按固定计划周期性执行，无外部事件依赖。",
+      "framework": "卓越运营（定时自动化）。",
+      "whyChosen": "Timer 触发器使用 Cron 表达式按计划自动运行函数，正是周期性汇总任务的正确选择。",
+      "whyNotOthers": "B：Blob 触发器由文件创建/更新事件驱动，不按时间。C：Event Grid 触发器由事件驱动。D：队列触发器由消息到达驱动，都非定时。",
+      "mnemonic": "“按时间 → Timer；按文件 → Blob；按消息 → 队列；按事件 → Event Grid。”",
+      "extension": "Timer 触发在无服务器场景需注意计划时区与并发；以官方文档为准。"
+    },
+    "services": [
+      "Azure Functions",
+      "Timer trigger"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-225",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "业务人员希望用可视化设计器搭建跨 SaaS 的集成流程，例如“审批通过后写入 SharePoint 并发送邮件”，尽量少写代码。应选择？",
+    "stemEn": "Business users want a visual designer to build cross-SaaS integration flows, such as 'after approval, write to SharePoint and send email', with minimal code. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Logic Apps",
+        "en": "Azure Logic Apps"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Batch",
+        "en": "Azure Batch"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Kubernetes Service",
+        "en": "Azure Kubernetes Service"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Load Balancer",
+        "en": "Azure Load Balancer"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "低代码可视化集成 + 丰富的 SaaS 连接器 + 人工审批。",
+      "framework": "卓越运营（低代码、快速集成）与成本优化（按执行计费）。",
+      "whyChosen": "Logic Apps 提供可视化工作流设计器与大量内置/自定义连接器，支持审批与条件分支，非开发者也能搭建跨系统集成流程。",
+      "whyNotOthers": "B：Batch 面向批量计算任务。C：AKS 面向容器编排，与低代码集成无关。D：负载均衡器与业务流程无关。",
+      "mnemonic": "“低代码集成/SaaS 连接器 → Logic Apps；纯代码函数 → Functions。”",
+      "extension": "复杂、以代码为中心的编排可选 Durable Functions；两者可结合使用。以官方为准。"
+    },
+    "services": [
+      "Azure Logic Apps"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-226",
+    "domain": "d4",
+    "point": "d4.compute.serverless",
+    "type": "multi",
+    "difficulty": 1,
+    "stem": "下列哪些是 Azure Functions 的原生触发器？（多选）",
+    "stemEn": "Which of the following are native Azure Functions triggers? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Timer 定时触发",
+        "en": "Timer trigger"
+      },
+      {
+        "id": "B",
+        "zh": "HTTP 触发",
+        "en": "HTTP trigger"
+      },
+      {
+        "id": "C",
+        "zh": "Blob 存储触发",
+        "en": "Blob storage trigger"
+      },
+      {
+        "id": "D",
+        "zh": "鼠标点击事件触发",
+        "en": "Mouse click event trigger"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "识别 Functions 支持的触发器类型。",
+      "framework": "卓越运营（事件驱动集成）。",
+      "whyChosen": "Timer、HTTP、Blob 都是官方支持的触发器，分别覆盖定时、请求与对象存储事件场景。",
+      "whyNotOthers": "D：Functions 没有“鼠标点击”这种触发器，属于拼凑选项。",
+      "mnemonic": "“时间、请求、消息、文件、事件 → 都是触发器；界面操作不是。”",
+      "extension": "Functions 还支持 Service Bus、Event Hubs、Cosmos DB、Queue 等触发器；完整列表以官方为准。"
+    },
+    "services": [
+      "Azure Functions"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-227",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】渲染农场把一个大作业拆成 20 万个子任务，子任务之间存在依赖（部分必须等其他任务完成后才能运行），失败的任务还需要自动重试。应选择？",
+    "stemEn": "[Scenario] A render farm splits one large job into 200,000 tasks with dependencies (some must wait for others), and failed tasks must be retried automatically. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Batch（作业/任务 + 任务依赖与重试）",
+        "en": "Azure Batch (jobs/tasks with task dependencies and retries)"
+      },
+      {
+        "id": "B",
+        "zh": "单台大规格 VM 串行执行",
+        "en": "Serial execution on one large VM"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Queue Storage 本身",
+        "en": "Azure Queue Storage alone"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Traffic Manager",
+        "en": "Azure Traffic Manager"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "海量子任务 + 任务依赖 + 失败重试 + 弹性伸缩。",
+      "framework": "性能效率（大规模并行）与可靠性（依赖与重试）。",
+      "whyChosen": "Batch 以作业和任务为模型，支持任务依赖、失败重试与自动缩放的节点池，专为这类大规模并行作业设计。",
+      "whyNotOthers": "B：单 VM 串行无法承载 20 万任务。C：队列只负责传递消息，不调度与执行计算。D：Traffic Manager 做 DNS 级流量路由，与作业调度无关。",
+      "mnemonic": "“海量并行 + 依赖 + 重试 → Azure Batch。”",
+      "extension": "可用起始任务/依赖关系构建 DAG；具体依赖类型与配额以官方文档为准。"
+    },
+    "services": [
+      "Azure Batch"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/batch/batch-technical-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-228",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "批处理任务可容忍中断并可随时重跑，希望在批处理计算上进一步降低成本。应优先使用？",
+    "stemEn": "Batch tasks tolerate interruption and can be rerun anytime. You want to further reduce batch compute cost. Which should you prefer?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Batch 计算池中的 Spot（低优先级）节点",
+        "en": "Spot (low-priority) nodes in the Batch pool"
+      },
+      {
+        "id": "B",
+        "zh": "全部使用按需专用节点",
+        "en": "All dedicated pay-as-you-go nodes"
+      },
+      {
+        "id": "C",
+        "zh": "Azure 专用主机",
+        "en": "Azure Dedicated Host"
+      },
+      {
+        "id": "D",
+        "zh": "公共入口负载均衡",
+        "en": "A public load balancer"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "可中断批处理 + 成本优先。",
+      "framework": "成本优化（用可中断容量换低价）。",
+      "whyChosen": "Batch 池可用 Spot/低优先级节点运行容错任务，价格更低；任务被抢占后按策略重排，符合可重跑特征。",
+      "whyNotOthers": "B：专用节点更贵，用于可中断任务浪费成本。C：专用主机面向合规独占，成本高。D：负载均衡与计算成本无关。",
+      "mnemonic": "“批处理省钱 → Spot 节点；关键任务 → 专用节点。”",
+      "extension": "常见做法是混合专用与 Spot 节点，配置抢占后任务重排策略；以官方文档为准。"
+    },
+    "services": [
+      "Azure Batch",
+      "Azure Spot"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/batch/batch-technical-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-229",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】团队已把批处理程序打包为容器镜像并推送到私有仓库，希望在 Azure 上弹性拉起成百上千个节点执行这些容器任务，用完即释放。应选择？",
+    "stemEn": "[Scenario] A team has packaged a batch program as a container image in a private registry and wants to elastically launch hundreds to thousands of nodes in Azure to run these container tasks, then release them. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Batch（使用容器镜像的计算池）",
+        "en": "Azure Batch (pool configured with the container image)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure App Service",
+        "en": "Azure App Service"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Front Door",
+        "en": "Azure Front Door"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "容器化批处理任务 + 大规模弹性节点 + 用完释放。",
+      "framework": "性能效率（弹性并行）与成本优化（按需创建/释放）。",
+      "whyChosen": "Batch 池可直接指定容器镜像（来自 ACR 等私有仓库）来运行任务，配合自动缩放按需拉起大量节点、作业完成后缩容释放。",
+      "whyNotOthers": "B：App Service 面向常驻 Web 应用，不是大规模一次性批处理。C/D：Front Door 与 DNS 与批处理执行无关。",
+      "mnemonic": "“容器化 + 海量一次性任务 → Batch 容器池。”",
+      "extension": "镜像拉取需配置仓库凭据或托管标识授权；具体容器配置项以官方为准。"
+    },
+    "services": [
+      "Azure Batch",
+      "Azure Container Registry"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/batch/batch-technical-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-230",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Batch 的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about Azure Batch are correct? (Choose two.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "可根据队列长度等指标自动缩放计算节点",
+        "en": "It can autoscale compute nodes based on metrics such as queue length"
+      },
+      {
+        "id": "B",
+        "zh": "支持任务依赖与失败重试",
+        "en": "It supports task dependencies and failure retries"
+      },
+      {
+        "id": "C",
+        "zh": "仅支持 Windows 工作负载",
+        "en": "It supports only Windows workloads"
+      },
+      {
+        "id": "D",
+        "zh": "必须一次性长期租用固定规模节点，不能按需伸缩",
+        "en": "You must rent a fixed set of nodes long-term; it cannot scale on demand"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": {
+      "requirement": "理解 Batch 的自动缩放与任务语义。",
+      "framework": "性能效率（弹性）与可靠性（依赖/重试）。",
+      "whyChosen": "Batch 支持自定义自动缩放公式（可按待处理任务数等指标扩缩），并支持任务依赖与失败重试。",
+      "whyNotOthers": "C：Batch 同时支持 Linux 与 Windows 节点。D：Batch 的核心价值正是按需创建/释放节点，而非长期固定租用。",
+      "mnemonic": "“Batch：弹性池 + 任务依赖 + 重试；Linux/Windows 都行。”",
+      "extension": "自动缩放可使用公式或配合 Application Insights；具体指标与限流以官方为准。"
+    },
+    "services": [
+      "Azure Batch"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/batch/batch-technical-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-231",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "Web 层收到请求后只需把任务入队，真正耗时的 CPU 密集型计算应剥离到后台，由平台负责大规模并行调度执行（类似经典 Worker 角色模式）。应选择承载计算的组件？",
+    "stemEn": "The web tier just enqueues work; the truly time-consuming CPU-intensive computation should be offloaded to the background, where the platform handles large-scale parallel scheduling (classic worker-role pattern). Which component should run the compute?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Batch",
+        "en": "Azure Batch"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Service Bus（仅负责消息传递）",
+        "en": "Azure Service Bus (message transport only)"
+      },
+      {
+        "id": "C",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      },
+      {
+        "id": "D",
+        "zh": "Azure CDN",
+        "en": "Azure CDN"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "后台大规模并行计算 + 平台调度 + 与消息解耦配合。",
+      "framework": "性能效率（并行调度）与卓越运营（关注点分离）。",
+      "whyChosen": "Azure Batch 负责后台计算池的调度与执行，可与队列配合实现“入队—异步执行”模式，正是 Worker 角色的托管实现。",
+      "whyNotOthers": "B：Service Bus 只负责传输消息，不执行计算——题目问的是承载计算的部分。C/D：DNS 与 CDN 均不提供后台计算能力。",
+      "mnemonic": "“消息归消息（Service Bus），算力归算力（Batch）。”",
+      "extension": "也可用 Container Apps/函数处理较轻后台任务；重计算并行场景优选 Batch。以官方为准。"
+    },
+    "services": [
+      "Azure Batch",
+      "Azure Service Bus"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/batch/batch-technical-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-232",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "科研机构希望在云上运行高性能计算（HPC）作业，以成熟的作业调度器管理大规模集群的自动伸缩与排队，并尽量复用现有运维习惯。应选择？",
+    "stemEn": "A research organization wants to run HPC jobs in the cloud, using a mature job scheduler to manage large cluster autoscaling and queuing while reusing existing operational habits. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure CycleCloud（自动伸缩的 HPC 集群管理）",
+        "en": "Azure CycleCloud (autoscaling HPC cluster management)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Traffic Manager",
+        "en": "Azure Traffic Manager"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Application Gateway",
+        "en": "Azure Application Gateway"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Key Vault",
+        "en": "Azure Key Vault"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "HPC 集群编排 + 成熟调度器 + 自动伸缩 + 复用运维习惯。",
+      "framework": "性能效率（HPC 弹性）与卓越运营（熟悉的调度器）。",
+      "whyChosen": "CycleCloud 用于在 Azure 上创建并管理 HPC 集群，支持常见 HPC 调度器并可按需缩放计算节点，帮助团队沿用既有 HPC 工作方式。",
+      "whyNotOthers": "B：Traffic Manager 是 DNS 级流量路由。C：Application Gateway 是 L7 负载均衡/WAF。D：Key Vault 管机密，与 HPC 调度无关。",
+      "mnemonic": "“HPC 集群编排 → CycleCloud；通用批处理 → Azure Batch。”",
+      "extension": "CycleCloud 与 Batch 面向不同调度范式，可按团队既有工具链选择；以官方文档为准。"
+    },
+    "services": [
+      "Azure CycleCloud",
+      "Azure Batch"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cyclecloud/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-233",
+    "domain": "d4",
+    "point": "d4.compute.batch",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "设计大规模批处理方案时，下列哪些做法是推荐的？（多选）",
+    "stemEn": "When designing a large-scale batch solution, which of the following practices are recommended? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "按任务队列深度配置自动缩放公式，在峰值自动扩容",
+        "en": "Configure an autoscale formula based on queue depth and scale out at peaks"
+      },
+      {
+        "id": "B",
+        "zh": "对可容错的短任务使用 Spot（低优先级）节点以降低成本",
+        "en": "Use Spot (low-priority) nodes for fault-tolerant short tasks to cut cost"
+      },
+      {
+        "id": "C",
+        "zh": "把所有任务都放到单台超大 VM 上串行执行",
+        "en": "Run all tasks serially on a single extra-large VM"
+      },
+      {
+        "id": "D",
+        "zh": "为任务配置依赖关系与失败重试，避免整批失败",
+        "en": "Configure task dependencies and retries to avoid failing the whole batch"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "弹性、成本与可靠性兼顾的批处理设计。",
+      "framework": "性能效率（自动伸缩）与成本优化（Spot）与可靠性（依赖/重试）。",
+      "whyChosen": "按队列深度自动缩放保证吞吐；Spot 节点降低成本；依赖与重试提升整体韧性——都是推荐做法。",
+      "whyNotOthers": "C：单机串行无法并行、成为瓶颈，既慢又无弹性，违背批处理设计目标。",
+      "mnemonic": "“批处理三件套：自动缩放 + Spot + 依赖重试。”",
+      "extension": "可用起始任务与任务依赖构建有向无环图（DAG）；具体缩放公式语法以官方为准。"
+    },
+    "services": [
+      "Azure Batch"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/batch/batch-technical-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-234",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "两个服务只需要简单的“生产者—消费者”解耦，允许重复投递，希望使用最简单、成本最低的队列。应选择？",
+    "stemEn": "Two services need simple producer-consumer decoupling, tolerate duplicate delivery, and want the simplest, lowest-cost queue. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Service Bus Premium",
+        "en": "Azure Service Bus Premium"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Event Grid",
+        "en": "Azure Event Grid"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "简单队列 + 低成本 + 至少一次投递可接受。",
+      "framework": "成本优化（简单低成本）与卓越运营（易用）。",
+      "whyChosen": "Queue Storage 是基于存储的简单消息队列，成本低、容量大，适合基础的生产者—消费者解耦，且其至少一次语义可容忍重复。",
+      "whyNotOthers": "B：Service Bus Premium 提供事务/会话等企业特性，用于简单场景成本偏高。C：Event Grid 是事件路由（发布/订阅），不提供队列语义。D：DNS 与消息无关。",
+      "mnemonic": "“简单省钱 → Queue Storage；企业消息语义 → Service Bus。”",
+      "extension": "注意单条消息大小与队列能力限制；如需更大消息或有序/事务，改用 Service Bus。以官方为准。"
+    },
+    "services": [
+      "Azure Queue Storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/queues/storage-queues-introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-235",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "同一条业务消息要发送给多个不同部门的处理器，各部门可按自己关心的消息类型做过滤订阅。应选择？",
+    "stemEn": "One business message must reach multiple departmental processors, and each department can filter which message types it subscribes to. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Service Bus 主题与订阅（含过滤规则）",
+        "en": "Azure Service Bus topics and subscriptions (with filter rules)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Queue Storage 队列",
+        "en": "Azure Queue Storage queue"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Blob Storage",
+        "en": "Azure Blob Storage"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Load Balancer",
+        "en": "Azure Load Balancer"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "一对多发布/订阅 + 按属性过滤。",
+      "framework": "卓越运营（松耦合、订阅过滤）。",
+      "whyChosen": "Service Bus 主题支持一对多发布/订阅，每个订阅可用过滤规则按消息属性筛选，天然满足“各自只关心某类消息”的需求。",
+      "whyNotOthers": "B：队列是点对点，一条消息只被一个消费者处理，不支持多订阅过滤。C：Blob 是对象存储。D：负载均衡与消息订阅无关。",
+      "mnemonic": "“一对多 + 过滤 → Service Bus 主题/订阅；点对点 → 队列。”",
+      "extension": "订阅过滤可用 SQL/相关过滤器；具体规则语法与语义以官方为准。"
+    },
+    "services": [
+      "Azure Service Bus"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-236",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "设备遥测事件以极高吞吐持续进入，消费者需要自行决定从哪个偏移量开始处理，并能重新处理历史数据。应选择？",
+    "stemEn": "Device telemetry streams in continuously at very high throughput; consumers must choose their own offset and be able to reprocess historical data. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Event Hubs（分区 + 保留与回放）",
+        "en": "Azure Event Hubs (partitions + retention and replay)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "C",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      },
+      {
+        "id": "D",
+        "zh": "Azure App Service",
+        "en": "Azure App Service"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "超高通量流式摄取 + 按偏移量消费 + 历史回放。",
+      "framework": "性能效率（高吞吐分区流）与卓越运营（可重放消费）。",
+      "whyChosen": "Event Hubs 是高吞吐事件流平台，按分区组织、消费者基于偏移量读取，可在保留期内回放历史数据，符合遥测流场景。",
+      "whyNotOthers": "B：Queue Storage 是点对点队列，消息消费后即移除，不支持偏移量与历史回放。C：DNS 无关。D：App Service 是应用托管，不是事件流平台。",
+      "mnemonic": "“高吞吐、可回放的事件流 → Event Hubs；点对点任务 → Queue。”",
+      "extension": "可用捕获（Capture）把事件自动归档到存储供长期分析；具体保留策略与限制以官方为准。"
+    },
+    "services": [
+      "Azure Event Hubs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-237",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Service Bus 的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about Azure Service Bus are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "支持死信队列（Dead-letter queue）处理无法投递的消息",
+        "en": "It supports a dead-letter queue for messages that cannot be delivered"
+      },
+      {
+        "id": "B",
+        "zh": "支持会话（Sessions）以保证同一会话内消息有序",
+        "en": "It supports sessions to guarantee ordered delivery within a session"
+      },
+      {
+        "id": "C",
+        "zh": "支持事务（Transactions）将多条操作原子提交",
+        "en": "It supports transactions to atomically commit multiple operations"
+      },
+      {
+        "id": "D",
+        "zh": "消息投递失败后不会再次投递，没有任何重试机制",
+        "en": "A failed delivery is never retried; there is no retry mechanism"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "掌握 Service Bus 的企业级消息能力。",
+      "framework": "可靠性（有序、投递保证、死信）与卓越运营（事务处理）。",
+      "whyChosen": "死信队列、会话有序与事务都是 Service Bus 的核心企业特性，三者均正确。",
+      "whyNotOthers": "D：说法错误。Service Bus 支持投递重试与最大投递计数，超过阈值后转入死信队列。",
+      "mnemonic": "“Service Bus 三板斧：会话管顺序、事务管原子、死信管兜底。”",
+      "extension": "会话、事务与死信的具体行为（如投递计数）可在队列/订阅级别配置；以官方为准。"
+    },
+    "services": [
+      "Azure Service Bus"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-238",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】金融客户使用 Service Bus Premium，要求主区域发生灾难时能把命名空间故障转移到配对的次要区域继续收发（主要复制元数据，不复制消息体）。应选择？",
+    "stemEn": "[Scenario] A financial customer uses Service Bus Premium and requires that, if the primary region fails, the namespace can fail over to the paired secondary region to keep operating (metadata is replicated, message bodies are not). What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Service Bus 的地理灾难恢复（Geo-Disaster Recovery）配对命名空间故障转移",
+        "en": "Service Bus Geo-Disaster Recovery with paired namespace failover"
+      },
+      {
+        "id": "B",
+        "zh": "在另一区域手工重建队列并修改所有应用的连接字符串",
+        "en": "Manually recreate queues in another region and rewrite all connection strings"
+      },
+      {
+        "id": "C",
+        "zh": "Azure CDN 缓存消息",
+        "en": "Cache messages with Azure CDN"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Front Door 转发消息",
+        "en": "Forward messages with Azure Front Door"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "主备命名空间故障转移 + 元数据复制 + 快速恢复。",
+      "framework": "可靠性（区域级容灾）与卓越运营（可编排的故障转移）。",
+      "whyChosen": "Service Bus 的地理灾难恢复通过主备命名空间别名复制元数据（队列、主题等定义，不含消息体），灾难时按计划执行故障转移，保持应用连接入口稳定。",
+      "whyNotOthers": "B：手工重建易错、停机时间长，且需改应用配置。C/D：CDN 与 Front Door 均不承载消息传递，无法实现消息层容灾。",
+      "mnemonic": "“Service Bus 区域容灾 → Geo-DR 别名 + 配对命名空间故障转移。”",
+      "extension": "故障转移是单向切换、需要计划与演练，数据（消息体）不会随元数据复制；具体层级与步骤以官方为准。"
+    },
+    "services": [
+      "Azure Service Bus"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-dr"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-239",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】多个工作进程同时监听同一个任务队列，要求每条消息只被其中一个进程处理（不并发处理同一条），并能通过增加进程横向扩展。应采用的模式与服务是？",
+    "stemEn": "[Scenario] Multiple workers listen to the same task queue; each message must be processed by only one worker at a time (no concurrent processing of the same message), and adding workers should scale throughput. Which pattern and service?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Service Bus 队列的竞争消费者（Competing Consumers）模式",
+        "en": "Service Bus queue with the Competing Consumers pattern"
+      },
+      {
+        "id": "B",
+        "zh": "每个消费者各自轮询同一个 Blob",
+        "en": "Each consumer polls the same blob independently"
+      },
+      {
+        "id": "C",
+        "zh": "Event Grid 广播给所有订阅者",
+        "en": "Event Grid broadcasting to all subscribers"
+      },
+      {
+        "id": "D",
+        "zh": "在数据库中用文件锁手工协调",
+        "en": "Manual coordination with a file lock in a database"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "队列点对点 + 单消费者处理 + 横向扩展。",
+      "framework": "性能效率（横向扩展）与可靠性（避免重复并发处理）。",
+      "whyChosen": "队列天然支持竞争消费者：每条消息被一个消费者获取并锁定，通过增加消费者实例即可提高吞吐，语义与需求一致。",
+      "whyNotOthers": "B：轮询 Blob 无锁定与可见性超时，易重复处理且效率低，是反模式。C：Event Grid 会向所有匹配订阅者投递，不保证单选消费者。D：数据库文件锁难以扩展、易死锁，不是消息处理模型。",
+      "mnemonic": "“一条消息一个消费者 → 队列 + 竞争消费者。”",
+      "extension": "可用会话实现按会话有序的竞争消费；具体锁定与可见性机制以官方为准。"
+    },
+    "services": [
+      "Azure Service Bus",
+      "Competing Consumers pattern"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-240",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "团队自建的应用要以发布/订阅方式发布业务事件（如 OrderCreated），供多个内部与外部订阅方接收并按事件类型过滤。应选择？",
+    "stemEn": "A team's own application wants to publish business events (e.g., OrderCreated) via pub/sub so multiple internal and external subscribers can receive and filter by event type. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Event Grid 自定义主题（Custom Topics）",
+        "en": "Azure Event Grid custom topics"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "C",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Firewall",
+        "en": "Azure Firewall"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "自定义事件源 + 发布/订阅 + 多订阅者 + 按类型过滤。",
+      "framework": "卓越运营（松耦合、事件路由）与性能效率（近实时推送）。",
+      "whyChosen": "Event Grid 自定义主题允许应用把自有事件发布到 Event Grid，再向多个订阅方推送并按事件类型/主题过滤，适合自定义业务事件。",
+      "whyNotOthers": "B：队列是点对点，不支持多订阅与按类型过滤。C：DNS 无关。D：Firewall 是网络安全设备。",
+      "mnemonic": "“自定义/业务事件对外发 → Event Grid 自定义主题。”",
+      "extension": "也可使用事件域（Event Domains）在多租户场景下管理大量主题；以官方为准。"
+    },
+    "services": [
+      "Azure Event Grid",
+      "Custom topics"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-grid/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-241",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】事件订阅方的 Webhook 经常返回 5xx。要求平台自动重试投递，重试耗尽后把事件转存，以便事后排查与重放。应选择？",
+    "stemEn": "[Scenario] An event subscriber's webhook frequently returns 5xx. You need the platform to retry delivery automatically and, after retries are exhausted, park the events for troubleshooting and replay. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Event Grid 的投递重试与死信（存入 Storage/Service Bus）",
+        "en": "Event Grid delivery retries and dead-lettering (to Storage/Service Bus)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Load Balancer",
+        "en": "Azure Load Balancer"
+      },
+      {
+        "id": "C",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      },
+      {
+        "id": "D",
+        "zh": "仅在发布者本地记录日志，不做重试",
+        "en": "Only log locally at the publisher, with no retries"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "自动重试 + 失败事件持久化 + 可人工排查重放。",
+      "framework": "可靠性（重试与死信兜底）与卓越运营（可观测/可重放）。",
+      "whyChosen": "Event Grid 对失败投递自动重试（指数退避），并支持把最终失败的事件死信到存储或 Service Bus，供排查与重放。",
+      "whyNotOthers": "B/C：与事件投递语义无关。D：不重试会丢失事件，且没有死信兜底，可靠性差。",
+      "mnemonic": "“事件投递失败 → Event Grid 重试 → 仍失败则死信存起来。”",
+      "extension": "死信目的地与重试参数可配置；具体重试策略与时间窗以官方为准。"
+    },
+    "services": [
+      "Azure Event Grid"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-grid/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-242",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于事件驱动架构的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about event-driven architecture are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "发布者与订阅者通过事件解耦，双方无需知道彼此",
+        "en": "Publishers and subscribers are decoupled via events and need not know each other"
+      },
+      {
+        "id": "B",
+        "zh": "事件由平台近实时推送给订阅方，而非订阅方轮询",
+        "en": "Events are pushed to subscribers near real time rather than polled by subscribers"
+      },
+      {
+        "id": "C",
+        "zh": "事件应携带足够上下文，使消费者无需回调发布者即可处理",
+        "en": "Events should carry enough context so consumers can process them without calling back the publisher"
+      },
+      {
+        "id": "D",
+        "zh": "发布者必须把事件持久保存，直到所有消费者确认后才能继续",
+        "en": "The publisher must persist events until every consumer acknowledges before proceeding"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "事件驱动的解耦、推送与自洽事件设计原则。",
+      "framework": "卓越运营（松耦合）与性能效率（近实时）。",
+      "whyChosen": "解耦、平台推送、事件自含上下文都是事件驱动架构的核心原则，能降低耦合、提升实时性并减少回调依赖。",
+      "whyNotOthers": "D：这属于要求发布者与消费者强同步耦合的做法，违背事件驱动的松耦合理念；可靠性应由平台的重试/死信与消费者幂等来保证。",
+      "mnemonic": "“事件三原则：解耦、推送、信息自足。”",
+      "extension": "消费者应实现幂等以应对至少一次投递；具体保证级别以官方文档为准。"
+    },
+    "services": [
+      "Azure Event Grid",
+      "Event-driven architecture"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-grid/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-243",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】数万台 IoT 设备持续上报遥测，峰值吞吐极高，需要在云端按分区摄取、保留一段时间，并支持消费者重新读取历史片段做批量分析。应选择？",
+    "stemEn": "[Scenario] Tens of thousands of IoT devices stream telemetry with very high peak throughput. You need partition-based ingestion in the cloud, retention for a period, and the ability for consumers to re-read historical slices for batch analysis. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Event Hubs",
+        "en": "Azure Event Hubs"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Blob Storage 静态网站",
+        "en": "Azure Blob Storage static website"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Application Gateway",
+        "en": "Azure Application Gateway"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "高吞吐遥测摄取 + 分区 + 保留与历史读取。",
+      "framework": "性能效率（分区吞吐）与卓越运营（可重放分析）。",
+      "whyChosen": "Event Hubs 面向大规模事件流，按分区横向扩展吞吐，支持保留与按偏移量重读，适合 IoT 遥测与后续流/批分析。",
+      "whyNotOthers": "B：队列消费即删，不适合高吞吐流与历史重读。C：静态网站只管静态内容。D：L7 负载均衡/网关不摄取设备遥测。",
+      "mnemonic": "“IoT/遥测高吞吐流 → Event Hubs；点对点任务 → Queue。”",
+      "extension": "可用 Capture 把事件流归档到存储或与流分析引擎集成；具体保留与吞吐单位以官方为准。"
+    },
+    "services": [
+      "Azure Event Hubs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-244",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于事件路由与消息传递的分工，下列说法正确的有？（多选）",
+    "stemEn": "Regarding the division of labor between event routing and messaging, which statements are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Event Grid 采用推送模型，适合近实时的事件通知",
+        "en": "Event Grid uses a push model and suits near-real-time event notification"
+      },
+      {
+        "id": "B",
+        "zh": "Service Bus 提供队列语义，适合需要顺序/事务的企业消息",
+        "en": "Service Bus provides queue semantics and suits enterprise messages needing ordering/transactions"
+      },
+      {
+        "id": "C",
+        "zh": "Event Grid 采用竞争消费者模式，同一事件只会投递给一个订阅者",
+        "en": "Event Grid uses competing consumers so each event is delivered to exactly one subscriber"
+      },
+      {
+        "id": "D",
+        "zh": "Event Grid 支持按事件类型与 subject 等字段进行过滤",
+        "en": "Event Grid supports filtering by event type and subject fields"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "区分事件路由（Event Grid）与消息传递（Service Bus）的定位。",
+      "framework": "卓越运营（选对服务）与可靠性（匹配语义）。",
+      "whyChosen": "Event Grid 是推送式事件路由并支持按类型/subject 过滤；Service Bus 提供队列语义与企业消息特性——三者均正确。",
+      "whyNotOthers": "C：错误。Event Grid 是发布/订阅广播式投递，每个订阅独立收到事件，并非“只投给一个订阅者”的竞争消费者模式（那是队列的语义）。",
+      "mnemonic": "“事件广播/过滤 → Event Grid；点对点队列/有序/事务 → Service Bus。”",
+      "extension": "需要事件顺序与事务时选 Service Bus；需要近实时多播通知时选 Event Grid。以官方为准。"
+    },
+    "services": [
+      "Azure Event Grid",
+      "Azure Service Bus"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-grid/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-245",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】治理团队要求：一旦某资源组内的资源被创建或删除，就自动触发合规检查脚本与工单，且不能靠定时轮询。应选择？",
+    "stemEn": "[Scenario] Governance requires that whenever a resource in a resource group is created or deleted, a compliance check script and a ticket are triggered automatically, without timed polling. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Event Grid 订阅资源事件并触发自动化/Logic Apps",
+        "en": "Subscribe to resource events with Event Grid and trigger automation/Logic Apps"
+      },
+      {
+        "id": "B",
+        "zh": "每天定时运行脚本扫描",
+        "en": "Run a script scan daily on a schedule"
+      },
+      {
+        "id": "C",
+        "zh": "每周人工登录门户检查",
+        "en": "Manually check the portal weekly"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Firewall",
+        "en": "Azure Firewall"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "资源生命周期事件驱动 + 近实时 + 无需轮询。",
+      "framework": "治理（即时合规）与卓越运营（事件驱动自动化）。",
+      "whyChosen": "Event Grid 原生集成 Azure 资源事件，可按订阅范围捕获资源创建/删除并触发自动化或 Logic Apps，实现近实时合规检查。",
+      "whyNotOthers": "B：定时扫描有延迟、可能漏事件且浪费资源。C：人工检查不可靠、不可扩展。D：Firewall 不提供资源生命周期事件。",
+      "mnemonic": "“资源变更 → 资源事件 → Event Grid 触发自动化。”",
+      "extension": "可结合 Azure Policy 做强制合规，Event Grid 负责事件触发的自动化响应；以官方为准。"
+    },
+    "services": [
+      "Azure Event Grid"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-grid/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-246",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】后端既有 SOAP 服务也有 REST 服务，需要统一对外暴露，并在网关层做协议/消息转换、请求校验与后端拓扑隐藏。应选择？",
+    "stemEn": "[Scenario] Backends include both SOAP and REST services that must be exposed uniformly, with protocol/message transformation, request validation, and backend topology hiding at the gateway. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure API Management（策略进行协议/消息转换）",
+        "en": "Azure API Management (policies for protocol/message transformation)"
+      },
+      {
+        "id": "B",
+        "zh": "把后端 SOAP/REST 直接暴露到公网",
+        "en": "Expose the SOAP/REST backends directly to the internet"
+      },
+      {
+        "id": "C",
+        "zh": "仅使用 Application Gateway",
+        "en": "Application Gateway only"
+      },
+      {
+        "id": "D",
+        "zh": "用 Azure Firewall 做 API 转换",
+        "en": "Use Azure Firewall for API transformation"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "统一 API 网关 + 协议/消息转换 + 校验 + 后端抽象。",
+      "framework": "安全（隐藏后端、统一入口）与卓越运营（可复用的策略）。",
+      "whyChosen": "APIM 通过策略引擎支持请求/响应改写、SOAP 到 REST 等协议转换与校验，并对外只暴露网关，隐藏后端服务拓扑。",
+      "whyNotOthers": "B：直接暴露后端存在安全与耦合风险。C：Application Gateway 是 L7 负载均衡/WAF，不做 API 协议转换与策略。D：Firewall 是网络安全设备，非 API 网关。",
+      "mnemonic": "“协议转换/策略校验 → APIM；纯 L7 负载/WAF → Application Gateway。”",
+      "extension": "转换复杂时可配合 Logic Apps/自定义策略；具体策略语法以官方为准。"
+    },
+    "services": [
+      "Azure API Management"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-247",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "全球用户访问同一组后端 API，要求把用户就近路由到延迟最低的健康后端，并在某区域后端故障时自动故障转移。应选择？",
+    "stemEn": "Global users access the same set of backend APIs. You need to route users to the lowest-latency healthy backend and fail over automatically when a regional backend fails. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Front Door",
+        "en": "Azure Front Door"
+      },
+      {
+        "id": "B",
+        "zh": "仅使用单区域的 Azure Load Balancer",
+        "en": "Azure Load Balancer in a single region only"
+      },
+      {
+        "id": "C",
+        "zh": "手工维护的 DNS 轮询记录",
+        "en": "Manually maintained DNS round-robin records"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "全球就近路由 + 健康探测 + 自动故障转移。",
+      "framework": "性能效率（全球低延迟）与可靠性（跨区故障转移）。",
+      "whyChosen": "Front Door 是全球化 L7 入口，基于延迟就近路由、带健康探测，可在后端区域故障时自动切换到健康后端。",
+      "whyNotOthers": "B：单区域负载均衡无法全球就近，区域故障即整体不可用。C：手工 DNS 轮询无健康探测与快速故障转移。D：队列与入口路由无关。",
+      "mnemonic": "“全球就近 + 健康探测 → Front Door；区域 L4 → Load Balancer。”",
+      "extension": "Front Door 也可叠加 WAF 与缓存；具体路由与探测机制以官方为准。"
+    },
+    "services": [
+      "Azure Front Door"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-248",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure API Management 的能力，下列说法正确的有？（多选）",
+    "stemEn": "Which of the following capabilities of Azure API Management are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "通过策略（policies）对请求/响应做转换与校验",
+        "en": "Transform and validate requests/responses via policies"
+      },
+      {
+        "id": "B",
+        "zh": "提供订阅密钥、限流与配额管理",
+        "en": "Provide subscription keys, rate limiting, and quota management"
+      },
+      {
+        "id": "C",
+        "zh": "提供开发者门户，供外部开发者调用与查看文档",
+        "en": "Provide a developer portal for external developers to call and read docs"
+      },
+      {
+        "id": "D",
+        "zh": "可以替代后端数据库承担数据持久化职责",
+        "en": "It can replace the backend database to persist data"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "掌握 APIM 的网关治理能力边界。",
+      "framework": "安全（认证/限流）与卓越运营（策略、门户、可观测）。",
+      "whyChosen": "策略转换/校验、订阅密钥与限流配额、开发者门户都是 APIM 的核心能力，三者均正确。",
+      "whyNotOthers": "D：错误。APIM 是 API 网关，不负责数据持久化；数据应由后端服务/数据库承担。",
+      "mnemonic": "“APIM 管入口与策略，数据持久化交给后端。”",
+      "extension": "APIM 的网关、开发者门户与管理平面能力随层级不同而不同；以官方为准。"
+    },
+    "services": [
+      "Azure API Management"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-249",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】企业内部 API 不允许出现在公网，网关必须部署在自有 VNet 内，通过私有 IP 提供入口，同时保留认证与限流能力。应选择？",
+    "stemEn": "[Scenario] Internal APIs must not be exposed on the public internet. The gateway must be deployed inside the corporate VNet with a private IP entry point while retaining auth and rate limiting. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "API Management 的内部（internal）VNet 部署模式",
+        "en": "API Management internal VNet deployment mode"
+      },
+      {
+        "id": "B",
+        "zh": "把后端服务直接暴露到公网",
+        "en": "Expose backend services directly to the internet"
+      },
+      {
+        "id": "C",
+        "zh": "Azure CDN",
+        "en": "Azure CDN"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "仅内网可达的网关 + 私有 IP + 保留 API 治理能力。",
+      "framework": "安全（不暴露公网）与卓越运营（保留网关能力）。",
+      "whyChosen": "APIM 的内部 VNet 模式只在虚拟网络内提供网关终结点，不分配公网入口，同时保留策略、认证与限流等全部治理能力。",
+      "whyNotOthers": "B：直接公网暴露违反内部 API 的安全要求。C：CDN 是内容分发，不提供内网 API 网关。D：DNS 与网关部署模式无关。",
+      "mnemonic": "“内部 API 不公网 → APIM internal VNet 模式。”",
+      "extension": "内部模式涉及子网、NSG 与 DNS 规划，需按官方网络设计指南配置。"
+    },
+    "services": [
+      "Azure API Management",
+      "Virtual network integration"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-250",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "集团既有 Azure 上的服务，也有本地机房与其他云的 API，希望用同一套网关策略统一管理所有出口调用，并把网关实例部署到本地与多云环境。应选择？",
+    "stemEn": "A group has services on Azure plus APIs on-premises and in other clouds; it wants a single gateway policy plane for all egress calls and to deploy gateway instances on-prem and in multiple clouds. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "API Management 自托管网关（self-hosted gateway）",
+        "en": "API Management self-hosted gateway"
+      },
+      {
+        "id": "B",
+        "zh": "只能在 Azure 云端使用的公共 APIM 实例",
+        "en": "A public APIM instance usable only in the Azure cloud"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Firewall",
+        "en": "Azure Firewall"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Load Balancer",
+        "en": "Azure Load Balancer"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "统一策略面 + 网关可部署到本地/多云。",
+      "framework": "卓越运营（统一策略复用）与性能效率（就近部署）。",
+      "whyChosen": "APIM 自托管网关把同一套策略与 API 定义延伸到本地与多云环境，网关以容器形式就近运行，同时由云端的 APIM 实例集中管理。",
+      "whyNotOthers": "B：云端专用实例无法部署到本地/多云。C：Firewall 是网络安全设备，不做 API 策略。D：负载均衡器与 API 策略管理无关。",
+      "mnemonic": "“策略面在云端集中、网关跑在任意位置 → 自托管网关。”",
+      "extension": "自托管网关适合混合/多云的 API 治理与内网就近接入；具体部署方式以官方为准。"
+    },
+    "services": [
+      "Azure API Management",
+      "Self-hosted gateway"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/api-management/self-hosted-gateway"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-251",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于对外 API 设计与集成的推荐做法，正确的有？（多选）",
+    "stemEn": "Which of the following are recommended practices for external API design and integration? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "通过 API 网关集中实现认证、限流与日志",
+        "en": "Implement auth, rate limiting, and logging centrally at the API gateway"
+      },
+      {
+        "id": "B",
+        "zh": "让每个移动端客户端直连后端数据库以降低延迟",
+        "en": "Let each mobile client connect directly to the backend database to reduce latency"
+      },
+      {
+        "id": "C",
+        "zh": "对 API 进行版本管理，避免破坏性变更影响旧客户端",
+        "en": "Version the API to avoid breaking changes affecting old clients"
+      },
+      {
+        "id": "D",
+        "zh": "把耗时操作改为异步（事件/队列）处理，接口先返回受理结果",
+        "en": "Make long-running operations asynchronous (events/queue) and return acceptance immediately"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "API 治理、兼容性与异步化设计。",
+      "framework": "安全（集中网关）与可靠性（版本兼容、异步解耦）。",
+      "whyChosen": "网关集中治理、版本管理避免破坏性变更、耗时操作异步化都是业界推荐的 API 设计实践。",
+      "whyNotOthers": "B：让客户端直连数据库是严重反模式，暴露数据层、难以治理且不安全。",
+      "mnemonic": "“API 三招：网关集中管、版本保兼容、耗时走异步。”",
+      "extension": "异步接口常用“受理 + 状态查询/回调”模式（如 202 + 轮询）；以官方为准。"
+    },
+    "services": [
+      "Azure API Management",
+      "API gateway pattern"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-252",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】门户站点的图片、CSS、JS 等静态内容被全球用户高频访问，要求就近缓存、可设置长缓存并显著减少回源压力。应选择？",
+    "stemEn": "[Scenario] A portal's static assets (images, CSS, JS) are heavily accessed worldwide. You need edge caching, long cache lifetimes, and significantly less origin traffic. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Front Door / CDN 的边缘缓存",
+        "en": "Azure Front Door / CDN edge caching"
+      },
+      {
+        "id": "B",
+        "zh": "把静态内容只放在一台 VM 的本地磁盘",
+        "en": "Keep static content only on one VM's local disk"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "静态内容就近缓存 + 长缓存 + 减少回源。",
+      "framework": "性能效率（边缘缓存）与成本优化（降低源站出口）。",
+      "whyChosen": "Front Door/CDN 通过全球边缘节点缓存静态资源并就近响应，可配置缓存规则与 TTL，大幅降低回源流量与用户延迟。",
+      "whyNotOthers": "B：单机托管无法全球就近，成为瓶颈与单点。C：队列与内容分发无关。D：DNS 只做解析，不缓存内容。",
+      "mnemonic": "“静态资源全球加速 → Front Door/CDN 边缘缓存。”",
+      "extension": "常用版本化文件名或查询串做缓存失效；动态内容可配合动态加速与规则引擎。以官方为准。"
+    },
+    "services": [
+      "Azure Front Door",
+      "Azure CDN"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-253",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个读多写少的查询接口直接访问数据库，延迟波动大。希望在极低延迟下返回热点数据并减轻数据库压力。最合适的是？",
+    "stemEn": "A read-heavy query API talks directly to the database with fluctuating latency. You want extremely low-latency access to hot data and less database load. Best fit?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "分布式内存缓存（Azure Cache for Redis）",
+        "en": "Distributed in-memory cache (Azure Cache for Redis)"
+      },
+      {
+        "id": "B",
+        "zh": "每次从 Blob 存储读取结果",
+        "en": "Read results from Blob Storage each time"
+      },
+      {
+        "id": "C",
+        "zh": "继续让所有请求直连数据库",
+        "en": "Keep sending all requests directly to the database"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Data Lake Storage",
+        "en": "Azure Data Lake Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "极低延迟热点读取 + 减轻数据库压力。",
+      "framework": "性能效率（内存级低延迟）与成本优化（降低数据库负载）。",
+      "whyChosen": "内存缓存提供远低于磁盘/数据库的读取延迟，把热点数据放入缓存可显著降低数据库压力与响应抖动。",
+      "whyNotOthers": "B：Blob 是持久对象存储，延迟高，不适合热点缓存。C：全部直连无法缓解压力。D：Data Lake 面向大数据分析，不是低延迟缓存。",
+      "mnemonic": "“热点数据要快 → 内存缓存（Redis）；持久对象 → Blob。”",
+      "extension": "需设计缓存失效、TTL 与一致性策略；缓存层级与高可用选项以官方为准。"
+    },
+    "services": [
+      "Azure Cache for Redis"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-254",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Cache for Redis 的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about Azure Cache for Redis are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "高级层可启用数据持久化，降低故障时的数据丢失风险",
+        "en": "Higher tiers can enable data persistence to reduce data loss risk on failure"
+      },
+      {
+        "id": "B",
+        "zh": "支持分片（clustering）以扩展吞吐与容量",
+        "en": "It supports sharding (clustering) to scale throughput and capacity"
+      },
+      {
+        "id": "C",
+        "zh": "只能作为只读缓存，不能用于共享会话状态",
+        "en": "It can only be a read-only cache and cannot be used for shared session state"
+      },
+      {
+        "id": "D",
+        "zh": "支持为键设置 TTL 过期时间以控制缓存生命周期",
+        "en": "It supports per-key TTL to control cache lifetime"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握 Redis 的持久化、扩展与生命周期能力。",
+      "framework": "可靠性（持久化）与性能效率（分片扩展）。",
+      "whyChosen": "持久化、分片与 TTL 都是 Azure Cache for Redis 的真实能力，三者均正确。",
+      "whyNotOthers": "C：错误。Redis 是通用的内存数据存储，既可用作只读缓存，也常用于跨实例共享会话状态。",
+      "mnemonic": "“Redis：可持久化、可分片、可设 TTL，还能存会话。”",
+      "extension": "不同层级支持的持久化/分片能力不同，选层时按需求评估；以官方文档为准。"
+    },
+    "services": [
+      "Azure Cache for Redis"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-255",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】多个 Web 实例要并发处理订单，为避免同一订单被重复扣减，需要一个跨实例的分布式锁（带超时），且要求低延迟。应选择？",
+    "stemEn": "[Scenario] Multiple web instances process orders concurrently. To avoid double-charging the same order, you need a cross-instance distributed lock (with timeout) at low latency. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Cache for Redis（利用原子操作实现分布式锁）",
+        "en": "Azure Cache for Redis (atomic operations for a distributed lock)"
+      },
+      {
+        "id": "B",
+        "zh": "各实例使用各自的进程内锁",
+        "en": "Each instance uses its own in-process lock"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Blob Storage 文件锁",
+        "en": "A file lock on Azure Blob Storage"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "跨实例互斥 + 超时避免死锁 + 低延迟。",
+      "framework": "可靠性（防重复处理）与性能效率（低延迟协调）。",
+      "whyChosen": "Redis 提供原子命令与过期时间，可在多实例间实现带超时的分布式锁，延迟低且被广泛用于此类互斥协调。",
+      "whyNotOthers": "B：进程内锁跨实例无效，无法互斥。C：Blob 租约/锁可行但延迟高、语义与性能不如内存锁。D：DNS 无法充当锁服务。",
+      "mnemonic": "“跨实例互斥 → Redis 分布式锁（原子 + TTL 防死锁）。”",
+      "extension": "分布式锁需考虑锁续期、时钟漂移与一致性取舍，可参考行业锁实现最佳实践；以官方为准。"
+    },
+    "services": [
+      "Azure Cache for Redis"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-256",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "采用 cache-aside 的接口遭遇“缓存穿透”：攻击者持续用不存在的 key 查询，导致请求全部落到数据库。最有效的缓解组合是？",
+    "stemEn": "A cache-aside API suffers from cache penetration: attackers keep querying non-existent keys, so all requests hit the database. Which mitigation combo is most effective?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "缓存“空值”并设置较短 TTL，同时用布隆过滤器拦截无效 key",
+        "en": "Cache null results with a short TTL and use a Bloom filter to reject invalid keys"
+      },
+      {
+        "id": "B",
+        "zh": "把所有缓存 TTL 设为永不过期",
+        "en": "Set all cache TTLs to never expire"
+      },
+      {
+        "id": "C",
+        "zh": "关闭缓存以保证强一致",
+        "en": "Disable caching to ensure strong consistency"
+      },
+      {
+        "id": "D",
+        "zh": "无限提高数据库的最大连接数",
+        "en": "Unlimitedly increase the database max connections"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "拦截无效查询 + 避免反复击穿到数据库。",
+      "framework": "性能效率（保护后端）与安全（抵御恶意查询）。",
+      "whyChosen": "缓存空结果并设置短 TTL 可让重复的无效查询命中缓存，布隆过滤器在入口即拦截不可能的 key，两者配合最有效地缓解缓存穿透。",
+      "whyNotOthers": "B：永不过期会累积过期数据并占用内存，不解决穿透。C：禁用缓存加剧数据库压力。D：扩大连接数只是提高承受上限，不能遏制攻击。",
+      "mnemonic": "“穿透防护：缓存空值（短 TTL）+ 布隆过滤器前置过滤。”",
+      "extension": "布隆过滤器存在假阳性但无假阴性，适合入口拦截；具体实现以官方与业界实践为准。"
+    },
+    "services": [
+      "Azure Cache for Redis",
+      "Bloom filter"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-257",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于缓存读写策略，下列说法正确的有？（多选）",
+    "stemEn": "Which of the following statements about cache read/write strategies are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "write-through：写缓存的同时同步写数据库，一致性较好但写延迟更高",
+        "en": "write-through writes to cache and database synchronously, giving better consistency but higher write latency"
+      },
+      {
+        "id": "B",
+        "zh": "cache-aside：由应用代码负责读缓存，未命中再回源并回填",
+        "en": "cache-aside: the app reads the cache and, on a miss, fetches from the source and backfills"
+      },
+      {
+        "id": "C",
+        "zh": "write-behind：先写缓存、异步批量落库，吞吐高但有丢失风险",
+        "en": "write-behind writes to cache first and persists asynchronously in batches, giving high throughput but data-loss risk"
+      },
+      {
+        "id": "D",
+        "zh": "缓存一旦启用就不需要任何失效与一致性策略",
+        "en": "Once caching is enabled, no invalidation or consistency strategy is needed"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "理解常见缓存读写策略的权衡。",
+      "framework": "性能效率（吞吐/延迟）与可靠性（一致性/丢失）。",
+      "whyChosen": "write-through、cache-aside、write-behind 都是标准缓存策略，其一致性与性能权衡描述均正确。",
+      "whyNotOthers": "D：错误。缓存必须设计失效、过期与一致性策略，否则会出现脏数据与内存膨胀。",
+      "mnemonic": "“旁路（aside）灵活、直写（through）一致、回写（behind）快但怕丢。”",
+      "extension": "选择策略取决于一致性要求与写入吞吐；可对热点用 aside、对一致性敏感用 through。以官方为准。"
+    },
+    "services": [
+      "Azure Cache for Redis",
+      "Caching strategies"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-258",
+    "domain": "d4",
+    "point": "d4.app.caching",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】跨国电商在多个区域部署应用，要求各区域就近读取会话缓存、单个区域故障时其他区域仍能提供服务，并接受跨区域复制带来的少量延迟。应选择？",
+    "stemEn": "[Scenario] A multinational e-commerce app is deployed in multiple regions. It needs local session-cache reads in each region, continued service if one region fails, and accepts minor latency from cross-region replication. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "在各区域部署 Azure Cache for Redis 并配置跨区域复制",
+        "en": "Deploy Azure Cache for Redis in each region with cross-region replication"
+      },
+      {
+        "id": "B",
+        "zh": "所有区域共用一个区域内的单一缓存实例",
+        "en": "All regions share a single cache instance in one region"
+      },
+      {
+        "id": "C",
+        "zh": "把会话状态写回每台服务器的本地磁盘",
+        "en": "Write session state back to each server's local disk"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多区域就近会话缓存 + 区域故障不停服 + 接受复制延迟。",
+      "framework": "可靠性（区域容错）与性能效率（就近低延迟）。",
+      "whyChosen": "每个区域部署独立缓存并配置跨区域复制，可让各区域就近读取、降低延迟，并在单区域故障时由其他区域继续承担服务，符合最终一致的取舍。",
+      "whyNotOthers": "B：单实例跨区域访问延迟高，且单区域故障会导致全部区域会话丢失。C：本地磁盘无法跨实例共享，实例故障即丢失会话。D：队列不是会话缓存。",
+      "mnemonic": "“多区域就近 + 容灾 → 每区缓存 + 跨区域复制（接受最终一致）。”",
+      "extension": "跨区域复制存在复制延迟且对层级有要求，具体支持范围与限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Cache for Redis"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-active-geo-replication"
+    ],
+    "flags": [
+      "待核对：跨区域复制的层级要求与限制（以官方文档为准）"
+    ]
+  },
+  {
+    "id": "D4-259",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "应用的数据库连接串密码、API 密钥与证书需要集中保存、版本化、可轮换并细粒度授权访问，且不能写在代码里。应选择？",
+    "stemEn": "An app's DB connection-string passwords, API keys, and certificates must be stored centrally, versioned, rotatable, and access-controlled, and must not live in code. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Key Vault",
+        "en": "Azure Key Vault"
+      },
+      {
+        "id": "B",
+        "zh": "把机密明文写进 Azure App Configuration",
+        "en": "Store secrets in plaintext in Azure App Configuration"
+      },
+      {
+        "id": "C",
+        "zh": "提交到源码仓库的配置文件",
+        "en": "Commit them to a config file in the source repo"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Blob Storage（当普通文本）",
+        "en": "Azure Blob Storage (as plain text)"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "机密存储 + 版本化 + 轮换 + 细粒度授权 + 不落代码。",
+      "framework": "安全（密钥管理、最小权限）与卓越运营（集中与审计）。",
+      "whyChosen": "Key Vault 专为机密、密钥与证书设计，支持版本、轮换、访问控制与审计，是存放机密的正确位置。",
+      "whyNotOthers": "B：App Configuration 用于一般配置，机密应以 Key Vault 引用方式使用，而非明文存放。C：源码中存放机密会泄露。D：Blob 无密钥管理的版本/轮换/访问控制语义。",
+      "mnemonic": "“机密进 Key Vault，普通配置进 App Configuration，且配置里引用机密。”",
+      "extension": "可用托管标识免密访问 Key Vault，并配置软删除与清除保护；以官方为准。"
+    },
+    "services": [
+      "Azure Key Vault"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/key-vault/general/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-260",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "同一套配置要在 dev/test/prod 之间复用，只希望用“标签”区分环境，并在验证后把测试环境的配置提升到生产。应使用？",
+    "stemEn": "The same set of configuration should be reused across dev/test/prod; you want to distinguish environments with labels and promote validated config to production. What should you use?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure App Configuration 的键值标签（Labels）",
+        "en": "Azure App Configuration key-value labels"
+      },
+      {
+        "id": "B",
+        "zh": "每个环境各自维护一份 Excel",
+        "en": "A separate Excel sheet per environment"
+      },
+      {
+        "id": "C",
+        "zh": "把配置硬编码到源码",
+        "en": "Hard-code configuration in source"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "配置复用 + 环境区分（标签）+ 可提升复用。",
+      "framework": "卓越运营（集中配置治理）与可靠性（可审计的变更）。",
+      "whyChosen": "App Configuration 用标签区分不同环境下的同一键，无需复制整套配置，并可在验证后把标签值提升，简化环境间复用与提升流程。",
+      "whyNotOthers": "B：Excel 无法被应用直接消费、易错且无版本治理。C：硬编码无法按环境切换。D：DNS 与配置管理无关。",
+      "mnemonic": "“一套键、多标签（环境）→ App Configuration。”",
+      "extension": "可配合配置文件（导入/导出）与键筛选器简化环境部署；以官方为准。"
+    },
+    "services": [
+      "Azure App Configuration"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-261",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Key Vault 的下列说法，正确的有？（多选）",
+    "stemEn": "Which of the following statements about Azure Key Vault are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "支持软删除（soft delete），降低误删后无法恢复的风险",
+        "en": "It supports soft delete to reduce the risk of unrecoverable accidental deletion"
+      },
+      {
+        "id": "B",
+        "zh": "支持基于角色的访问控制（RBAC）来授权访问",
+        "en": "It supports role-based access control (RBAC) for authorization"
+      },
+      {
+        "id": "C",
+        "zh": "可与 Azure App Configuration 集成，在配置中引用机密",
+        "en": "It integrates with Azure App Configuration so configs can reference secrets"
+      },
+      {
+        "id": "D",
+        "zh": "适合存放大量非敏感的普通应用配置，以替代配置中心",
+        "en": "It is the ideal place for large volumes of non-sensitive app config, replacing a config store"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "掌握 Key Vault 的安全与集成能力边界。",
+      "framework": "安全（防误删、最小权限）与卓越运营（与配置中心集成）。",
+      "whyChosen": "软删除、RBAC 授权、与 App Configuration 的机密引用集成都是 Key Vault 的真实能力，三者均正确。",
+      "whyNotOthers": "D：Key Vault 面向机密/密钥/证书，不适合承载大量非敏感普通配置——那正是 App Configuration 的职责。",
+      "mnemonic": "“Key Vault 管机密（可软删、RBAC）；普通配置归 App Configuration。”",
+      "extension": "还可启用清除保护与专用终结点进一步加固；以官方为准。"
+    },
+    "services": [
+      "Azure Key Vault",
+      "Azure App Configuration"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/key-vault/general/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-262",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】.NET 应用需要按优先级合并多处配置（本地文件 → App Configuration 的键值 → Key Vault 中的机密引用），并且配置变更后无需重启即可生效。应选择？",
+    "stemEn": "[Scenario] A .NET app must merge configuration from multiple sources by priority (local files -> App Configuration key-values -> Key Vault secret references) and apply changes without a restart. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure App Configuration + 配置提供程序（含 Key Vault 引用）+ 动态刷新",
+        "en": "Azure App Configuration + configuration provider (with Key Vault references) + dynamic refresh"
+      },
+      {
+        "id": "B",
+        "zh": "每次发版时把配置编译进二进制",
+        "en": "Compile configuration into the binary on every release"
+      },
+      {
+        "id": "C",
+        "zh": "只用 Key Vault 存全部配置",
+        "en": "Store all configuration in Key Vault only"
+      },
+      {
+        "id": "D",
+        "zh": "手工登录每台服务器修改 web.config",
+        "en": "Manually edit web.config on every server"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多来源按优先级合并 + 机密引用 + 无需重启的动态刷新。",
+      "framework": "卓越运营（集中配置、动态生效）与安全（机密引用）。",
+      "whyChosen": "App Configuration 的配置提供程序支持多来源分层合并与 Key Vault 引用，并可在运行时动态刷新，无需重启即可应用改动。",
+      "whyNotOthers": "B：编译内置配置无法动态生效。C：Key Vault 面向机密，不适合承载全部普通配置。D：逐台手工改易漂移、不可扩展。",
+      "mnemonic": "“分层合并 + 机密引用 + 动态刷新 → App Configuration。”",
+      "extension": "可配置刷新哨兵键与轮询间隔控制刷新时机；具体 API 以官方为准。"
+    },
+    "services": [
+      "Azure App Configuration",
+      "Azure Key Vault"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-263",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "应用需要在不暴露任何密钥或密码的前提下读取 Key Vault 中的机密，希望使用平台托管的身份。应选择？",
+    "stemEn": "An app must read secrets from Key Vault without exposing any keys or passwords, using a platform-managed identity. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure 托管标识（Managed Identity）",
+        "en": "Managed identities for Azure resources"
+      },
+      {
+        "id": "B",
+        "zh": "在代码中硬编码服务主体密钥",
+        "en": "Hard-code a service principal secret in code"
+      },
+      {
+        "id": "C",
+        "zh": "把机密放在 URL 查询参数里传递",
+        "en": "Pass the secret in a URL query string"
+      },
+      {
+        "id": "D",
+        "zh": "共用开发人员的个人账户凭据",
+        "en": "Share a developer's personal account credentials"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "免凭证访问 + 平台托管身份 + 最小权限。",
+      "framework": "安全（消除长期机密）与卓越运营（简化凭据管理）。",
+      "whyChosen": "托管标识由平台为资源提供自动维护的身份，应用无需保存任何密码即可获取令牌访问 Key Vault，从根本上消除凭据泄露风险。",
+      "whyNotOthers": "B：硬编码密钥本身就是泄露点。C：查询参数会进入日志与历史，泄露风险高。D：共享个人账户无法审计且违反最小权限。",
+      "mnemonic": "“不存密码就能访问 → 托管标识 + RBAC 授权。”",
+      "extension": "可结合工作负载身份联合用于外部 CI/CD 场景；以官方为准。"
+    },
+    "services": [
+      "Managed identities for Azure resources",
+      "Azure Key Vault"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/active-directory/managed-identities-azure-resources/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-264",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于应用配置管理的最佳实践，正确的有？（多选）",
+    "stemEn": "Which of the following are best practices for application configuration management? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "机密统一存入 Key Vault，并在配置中以引用方式使用",
+        "en": "Store secrets in Key Vault and reference them from configuration"
+      },
+      {
+        "id": "B",
+        "zh": "非敏感配置集中管理并按环境打标签或分组",
+        "en": "Manage non-sensitive config centrally and tag or group it by environment"
+      },
+      {
+        "id": "C",
+        "zh": "把生产机密提交到代码仓库以便团队共享",
+        "en": "Commit production secrets to the code repository so the team can share them"
+      },
+      {
+        "id": "D",
+        "zh": "配置变更纳入版本管理与评审，可追溯、可回滚",
+        "en": "Put config changes under version control and review so they are traceable and reversible"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "配置与机密分离、集中治理、变更可审计。",
+      "framework": "安全（机密保护）与卓越运营（版本化、可回滚）。",
+      "whyChosen": "机密入 Key Vault 并引用、普通配置集中并按环境标签、变更纳入版本与评审，都是配置管理的推荐实践。",
+      "whyNotOthers": "C：把生产机密提交到仓库是最典型的错误做法，会导致机密泄露。",
+      "mnemonic": "“机密走 Key Vault、配置走中心、变更走评审。”",
+      "extension": "可对配置库也采用基础设施即代码的评审流程；以官方为准。"
+    },
+    "services": [
+      "Azure Key Vault",
+      "Azure App Configuration"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/key-vault/general/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-265",
+    "domain": "d4",
+    "point": "d4.app.config",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】产品要通过功能开关（Feature Flag）对新功能做灰度：先对内部员工开启，再逐步扩大受众，观察指标异常时立即关闭开关回滚，全程不发版。应选择？",
+    "stemEn": "[Scenario] A product wants to gray-release a new feature with a feature flag: enable it first for employees, then expand the audience, and instantly roll back by turning the flag off if metrics degrade, all without a release. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure App Configuration 的功能开关（含受众定向）+ 监控指标",
+        "en": "Azure App Configuration feature flags (with targeting) + monitoring metrics"
+      },
+      {
+        "id": "B",
+        "zh": "每次灰度都重新编译并部署一个新版本",
+        "en": "Recompile and deploy a new build for each gray-release step"
+      },
+      {
+        "id": "C",
+        "zh": "在代码里用 if/else 硬编码并发布",
+        "en": "Hard-code if/else logic and ship a release"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Front Door",
+        "en": "Azure Front Door"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "运行时功能开关 + 受众定向灰度 + 即时回滚 + 指标观测。",
+      "framework": "可靠性（可回滚）与卓越运营（动态发布控制）。",
+      "whyChosen": "App Configuration 的功能管理支持在运行时切换功能开关并按受众定向，无需发版即可逐步放量与回滚，配合监控指标评估效果。",
+      "whyNotOthers": "B：每次重编译部署成本高、回滚慢，违背开关式发布。C：硬编码无法动态切换。D：Front Door 是流量入口，不管理功能开关。",
+      "mnemonic": "“灰度/回滚不发版 → 功能开关（Feature Flag）。”",
+      "extension": "受众定向与实验能力的具体可用性随产品演进，使用前请核对官方文档。"
+    },
+    "services": [
+      "Azure App Configuration",
+      "Feature flags"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview"
+    ],
+    "flags": [
+      "待核对：功能开关受众定向/实验功能的可用性（以官方文档为准）"
+    ]
+  },
+  {
+    "id": "D4-266",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】团队要求所有 Azure 资源与应用配置都以代码形式存入仓库，任何变更必须走 Pull Request 评审，合并后自动做部署差异检测并应用。应选择？",
+    "stemEn": "[Scenario] A team requires all Azure resources and app configuration to live as code in a repository; any change must go through pull-request review, then automatically run a deployment diff and apply it after merge. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "基础设施即代码（Bicep/ARM 模板）+ PR 工作流 + what-if 差异检测的 CI/CD",
+        "en": "Infrastructure as Code (Bicep/ARM templates) + PR workflow + CI/CD with what-if diff"
+      },
+      {
+        "id": "B",
+        "zh": "手工在门户逐个点击创建资源",
+        "en": "Manually click through the portal to create resources"
+      },
+      {
+        "id": "C",
+        "zh": "用 FTP 上传配置文件",
+        "en": "Upload config files via FTP"
+      },
+      {
+        "id": "D",
+        "zh": "每月手动同步一次电子表格",
+        "en": "Manually sync a spreadsheet monthly"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "配置即代码 + PR 评审 + 部署前差异预览 + 自动化应用。",
+      "framework": "卓越运营（可重复、可审计）与可靠性（变更可控）。",
+      "whyChosen": "Bicep/ARM 把资源定义成代码，配合 PR 评审与 what-if（差异预览）实现变更可审、可预期、可自动化，完全匹配要求。",
+      "whyNotOthers": "B：手工点击不可重复、无评审、易漂移。C：FTP 上传无版本与差异检测。D：手工同步易错且不可审计。",
+      "mnemonic": "“资源即代码 + PR 评审 + what-if = 可信变更。”",
+      "extension": "Terraform 也可实现类似流程（plan 即差异预览）；以官方为准。"
+    },
+    "services": [
+      "Azure Pipelines",
+      "Bicep",
+      "Azure Resource Manager"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-267",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "AKS 集群希望以 Git 仓库为唯一事实源：推送 YAML/Helm 后由集群自动同步，并把漂移自动纠正回期望状态。应选择？",
+    "stemEn": "An AKS cluster should use a Git repository as the single source of truth: after pushing YAML/Helm, the cluster automatically syncs and reconciles drift back to the desired state. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "GitOps（Azure Arc + Flux 配置）",
+        "en": "GitOps (Azure Arc + Flux configuration)"
+      },
+      {
+        "id": "B",
+        "zh": "手工 kubectl apply 并记录在聊天记录里",
+        "en": "Manually run kubectl apply and log it in chat"
+      },
+      {
+        "id": "C",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Batch",
+        "en": "Azure Batch"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "Git 为唯一事实源 + 自动同步 + 漂移自动纠正。",
+      "framework": "卓越运营（声明式、可审计交付）与可靠性（持续校准到期望状态）。",
+      "whyChosen": "GitOps 使用 Flux 等控制器持续比对 Git 期望状态与集群实际状态并自动协调，实现自动同步与漂移纠正，Git 成为唯一事实源。",
+      "whyNotOthers": "B：手工 apply 无持续同步与漂移纠正，易漂移。C/D：DNS 与 Batch 均与集群交付无关。",
+      "mnemonic": "“Git 为源、控制器持续对齐 → GitOps（Flux）。”",
+      "extension": "Arc 可对任意合规 Kubernetes 集群启用 GitOps；具体支持范围以官方为准。"
+    },
+    "services": [
+      "Azure Arc",
+      "Flux (GitOps)"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/flux-configuration"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-268",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于基础设施即代码（IaC），下列说法正确的有？（多选）",
+    "stemEn": "Which of the following statements about Infrastructure as Code (IaC) are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "同一模板可重复部署，结果一致且可审计",
+        "en": "The same template can be redeployed repeatedly with consistent, auditable results"
+      },
+      {
+        "id": "B",
+        "zh": "部署前可先做差异（what-if/plan）检查，预览将要发生的变更",
+        "en": "You can run a diff (what-if/plan) before deploying to preview upcoming changes"
+      },
+      {
+        "id": "C",
+        "zh": "相比人工点击门户，能显著减少配置漂移",
+        "en": "It significantly reduces configuration drift compared with manual portal changes"
+      },
+      {
+        "id": "D",
+        "zh": "采用 IaC 后就不会再出现任何配置漂移",
+        "en": "After adopting IaC, no configuration drift can ever occur"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "理解 IaC 的可重复、可预览与减漂移价值。",
+      "framework": "卓越运营（可重复、可审计）与可靠性（变更可预期）。",
+      "whyChosen": "可重复一致、差异预览、减少人工漂移都是 IaC 的核心收益，三者均正确。",
+      "whyNotOthers": "D：绝对化的说法不成立。若有人绕过 IaC 在门户直接改动，仍会产生漂移，需要持续检测与纠正。",
+      "mnemonic": "“IaC：可重复、可预览、少漂移（但不等于零漂移）。”",
+      "extension": "可用漂移检测与策略强制未授权变更回滚；以官方为准。"
+    },
+    "services": [
+      "Bicep",
+      "Azure Resource Manager"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-269",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】生产环境部署必须经过指定审批人批准并限定在变更窗口内；部署完成后要自动运行冒烟测试，失败则回退到上一版本。应选择？",
+    "stemEn": "[Scenario] Production deployments must be approved by designated approvers within a change window; after deployment a smoke test runs automatically, and a failure rolls back to the previous version. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Pipelines 环境（审批/检查）+ 自动化测试与回滚（配合部署槽/蓝绿）",
+        "en": "Azure Pipelines environments (approvals/checks) + automated tests and rollback (with slots/blue-green)"
+      },
+      {
+        "id": "B",
+        "zh": "直接在生产机上手工覆盖文件",
+        "en": "Manually overwrite files on production servers"
+      },
+      {
+        "id": "C",
+        "zh": "跳过测试直接上线",
+        "en": "Skip testing and go live directly"
+      },
+      {
+        "id": "D",
+        "zh": "用邮件通知代替审批",
+        "en": "Email notification instead of approval"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "部署审批 + 变更窗口 + 部署后验证 + 自动回滚。",
+      "framework": "可靠性（可回滚/渐进）与卓越运营（审批与自动化验证）。",
+      "whyChosen": "Pipelines 环境提供审批与检查（含时间窗），配合部署槽/蓝绿与自动化冒烟测试实现部署后验证与快速回退。",
+      "whyNotOthers": "B：手工覆盖不可重复、无验证与回滚。C：跳过测试风险高。D：邮件通知不是审批控制点，无法强制门禁。",
+      "mnemonic": "“审批门 + 冒烟测试 + 交换/回滚 = 安全上线。”",
+      "extension": "审批可用流水线环境、服务连接或外部检查实现；以官方为准。"
+    },
+    "services": [
+      "Azure Pipelines",
+      "Deployment slots"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines",
+      "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-270",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "团队不想自建和维护构建代理机，希望 CI/CD 任务在云端按需获取干净的构建环境。应选择？",
+    "stemEn": "A team does not want to build and maintain its own build agents; it wants CI/CD tasks to get a clean build environment on demand in the cloud. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Pipelines 微软托管代理（Microsoft-hosted agents）",
+        "en": "Azure Pipelines Microsoft-hosted agents"
+      },
+      {
+        "id": "B",
+        "zh": "在每台开发机上手工搭建构建环境",
+        "en": "Manually set up a build environment on every dev machine"
+      },
+      {
+        "id": "C",
+        "zh": "搭建一台 FTP 服务器",
+        "en": "Set up an FTP server"
+      },
+      {
+        "id": "D",
+        "zh": "Azure DNS",
+        "en": "Azure DNS"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "免自建代理 + 按需、干净的构建环境。",
+      "framework": "卓越运营（托管构建环境）与成本优化（按用量计费）。",
+      "whyChosen": "Azure Pipelines 的微软托管代理为每次任务提供按需、全新干净的虚拟机环境，无需团队自建与维护构建机。",
+      "whyNotOthers": "B：逐机搭建不可重复、污染风险高、难维护。C：FTP 不是 CI/CD 计算环境。D：DNS 与构建无关。",
+      "mnemonic": "“不想管构建机 → 托管代理；特殊依赖 → 自托管代理。”",
+      "extension": "需要特定软件或内网访问时可使用自托管代理；以官方为准。"
+    },
+    "services": [
+      "Azure Pipelines"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-271",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】安全团队禁止流水线使用个人账号或长期密钥访问 Azure，要求部署身份权限最小、可自动轮换且可审计。应选择？",
+    "stemEn": "[Scenario] Security forbids pipelines from using personal accounts or long-lived secrets to access Azure. Deployment identities must follow least privilege, rotate automatically, and be auditable. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "服务主体/工作负载身份 + 最小权限 RBAC（如 OIDC 联合身份）",
+        "en": "Service principal/workload identity + least-privilege RBAC (e.g., OIDC federated identity)"
+      },
+      {
+        "id": "B",
+        "zh": "把订阅所有者凭据明文写入变量组",
+        "en": "Put subscription-owner credentials in plaintext variable groups"
+      },
+      {
+        "id": "C",
+        "zh": "使用管理员个人账号登录执行部署",
+        "en": "Log in with an administrator's personal account to deploy"
+      },
+      {
+        "id": "D",
+        "zh": "关闭 RBAC 以简化部署",
+        "en": "Disable RBAC to simplify deployment"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "无长期密钥 + 最小权限 + 自动轮换 + 可审计。",
+      "framework": "安全（最小权限、去长期密钥）与卓越运营（可审计的部署身份）。",
+      "whyChosen": "用服务主体/工作负载身份并授予最小权限 RBAC，结合 OIDC 联合身份（短期令牌、无存储密钥），满足去长期密钥、最小权限与可审计的要求。",
+      "whyNotOthers": "B：明文存高权限凭据是严重风险。C：个人账号不可审计且权限过大。D：关闭 RBAC 与最小权限原则背道而驰。",
+      "mnemonic": "“部署身份：服务主体 + 最小权限 + OIDC（无长期密钥）。”",
+      "extension": "可对生产资源单独授予只读/限定范围的部署角色并定期复核；以官方为准。"
+    },
+    "services": [
+      "Microsoft Entra ID workload identity federation",
+      "Azure RBAC"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/active-directory/develop/workload-identity-federation"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D4-272",
+    "domain": "d4",
+    "point": "d4.app.deploy",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于发布与部署策略，下列做法正确的有？（多选）",
+    "stemEn": "Which of the following release and deployment practices are correct? (Choose three.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "蓝绿部署可在新版本异常时快速切回旧版本",
+        "en": "Blue-green deployment can quickly switch back to the old version if the new one misbehaves"
+      },
+      {
+        "id": "B",
+        "zh": "金丝雀发布先放量小部分流量并观察指标，再逐步扩大",
+        "en": "Canary release sends a small share of traffic first, observes metrics, then expands gradually"
+      },
+      {
+        "id": "C",
+        "zh": "部署完成即视为成功，无需任何部署后验证",
+        "en": "Once deployment finishes it is considered successful with no post-deployment validation"
+      },
+      {
+        "id": "D",
+        "zh": "保留上一版本的制品/镜像，确保随时可回滚",
+        "en": "Keep the previous version artifacts/images so you can roll back at any time"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "可控、可回滚、渐进式的发布实践。",
+      "framework": "可靠性（可回滚/渐进放量）与卓越运营（可验证的发布）。",
+      "whyChosen": "蓝绿快速切回、金丝雀渐进放量、保留上一版本以支持回滚，都是降低发布风险的推荐做法。",
+      "whyNotOthers": "C：不经验证就判定成功会放大故障影响，违背渐进与可验证发布原则。",
+      "mnemonic": "“发布三保：蓝绿可切、金丝雀可放、旧版可回滚。”",
+      "extension": "可结合部署槽、特性开关与自动指标回滚实现自动化灰度；以官方为准。"
+    },
+    "services": [
+      "Azure Pipelines",
+      "Deployment slots"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines"
+    ],
+    "flags": []
+  }
+]

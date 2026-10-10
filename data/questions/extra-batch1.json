@@ -590,7 +590,7 @@
       "extension": "可用 Azure Migrate 的 Business Case 功能生成更完整报告（能力以官方为准）。"
     },
     "services": ["Azure Migrate", "TCO Calculator", "Azure Advisor", "Cost Management"],
-    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/strategy/cloud-migration-business-case", "https://azure.microsoft.com/pricing/tco/calculator/"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/strategy/cloud-migration-business-case", "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/decision-guides/"],
     "flags": ["待核对：Azure Migrate Business Case 功能的当前状态以官方文档为准"]
   },
   {

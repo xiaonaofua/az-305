@@ -386,13 +386,10 @@ async function renderDesign(view) {
     c.appendChild(el("div", "q-head", `<span class="pill point">${s.domain}</span><span class="pill type">设计推演</span>`));
     c.appendChild(el("h3", null, esc(s.title)));
     c.appendChild(el("div", "stem", esc(s.stem)));
-    c.appendChild(el("div", "hint", "思考要点："));
+    c.appendChild(el("div", "hint", "思考要点（先自己想，再展开参考设计思路）："));
     const ul = el("ul");
     s.tasks.forEach((t) => ul.appendChild(el("li", null, esc(t))));
     c.appendChild(ul);
-    const ta = el("textarea");
-    ta.placeholder = "先用你自己的话写出方案（做题前不要看参考）…";
-    c.appendChild(ta);
     const actions = el("div", "ds-actions");
     const reveal = el("button", "btn", "展示参考设计思路");
     const ref = el("div");
@@ -408,22 +405,14 @@ async function renderDesign(view) {
           <h4>口诀</h4><p class="mnemonic">${esc(r.mnemonic)}</p>
           <h4>延伸思考</h4><p>${esc(r.extension)}</p></div>`;
         ref.style.display = "block";
-        reveal.textContent = "收起参考";
+        reveal.textContent = "收起参考设计思路";
       } else {
         ref.style.display = "none";
         reveal.textContent = "展示参考设计思路";
       }
     };
-    const save = el("button", "btn secondary", "保存我的方案");
-    save.onclick = async () => {
-      await API("/api/design/record", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenarioId: s.id, answer: ta.value, selfRating: (c.querySelector("input[name=rt-" + idx + "]:checked") || {}).value }) });
-      alert("已保存到本地学习数据。");
-    };
     actions.appendChild(reveal);
-    actions.appendChild(save);
     c.appendChild(actions);
-    const rating = el("div", "rating hint", `自评：<label><input type="radio" name="rt-${idx}" value="good"> 设计合理</label><label><input type="radio" name="rt-${idx}" value="partial"> 部分到位</label><label><input type="radio" name="rt-${idx}" value="gap"> 有盲点</label>`);
-    c.appendChild(rating);
     c.appendChild(ref);
     view.appendChild(c);
   });

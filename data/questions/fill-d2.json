@@ -1,0 +1,3295 @@
+[
+  {
+    "id": "D2-201",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】某金融系统基于 SQL Server，依赖 SQL Server Agent 作业、跨数据库查询、Windows 身份验证（Active Directory）与 CLR 存储过程，计划迁移到 Azure 且尽量不改应用，同时希望平台承担补丁与高可用。推荐的关系数据存储方案是？",
+    "stemEn": "[Scenario] A finance system built on SQL Server relies on SQL Server Agent jobs, cross-database queries, Windows authentication (Active Directory), and CLR stored procedures. It must move to Azure with minimal app changes while the platform handles patching and HA. Recommended relational storage option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure SQL Managed Instance（接近 SQL Server 实例级兼容的 PaaS）",
+        "en": "Azure SQL Managed Instance (PaaS with near SQL Server instance-level compatibility)"
+      },
+      {
+        "id": "B",
+        "zh": "单个 Azure SQL Database 数据库",
+        "en": "A single Azure SQL Database database"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Database for PostgreSQL flexible server",
+        "en": "Azure Database for PostgreSQL flexible server"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "关系型数据 + SQL Server 实例级特性 + AD 身份验证 + 尽量少改应用 + 平台托管补丁与 HA。",
+      "framework": "卓越运营（降低运维负担）与可靠性（平台内建高可用）。",
+      "whyChosen": "Azure SQL Managed Instance 保留绝大多数 SQL Server 实例级功能（Agent 作业、跨库查询、AD 集成、CLR 等），同时提供接近 Azure SQL Database 的托管补丁、备份与内建高可用，应用改动最小。",
+      "whyNotOthers": "B：单个 Azure SQL Database 不提供实例级特性，Agent 作业与跨库查询不可用。C：PostgreSQL 引擎与 T-SQL 不兼容，需重写应用。D：Table Storage 是键值型 NoSQL，无法承载关系型事务负载。",
+      "mnemonic": "“实例级特性 → Managed Instance；纯 T-SQL 单库 → Azure SQL Database；要 OS 控制 → SQL VM。”",
+      "extension": "迁移可配合 Azure Database Migration Service；实例级功能的完整支持清单以官方兼容性文档为准。"
+    },
+    "services": [
+      "Azure SQL Managed Instance",
+      "Azure Database Migration Service"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/instance-features",
+      "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-202",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "团队要开发一个新应用，希望使用开源 PostgreSQL 兼容接口，由平台提供自动故障转移与备份，并能按需调整计算规格。应优先选择？",
+    "stemEn": "A team is building a new app and wants an open-source PostgreSQL-compatible interface with platform-managed failover and backup, plus the ability to resize compute on demand. Which should they prefer?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Database for PostgreSQL - flexible server",
+        "en": "Azure Database for PostgreSQL - flexible server"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Database",
+        "en": "Azure SQL Database"
+      },
+      {
+        "id": "C",
+        "zh": "在 Azure VM 上自行安装并维护 PostgreSQL",
+        "en": "Self-install and maintain PostgreSQL on an Azure VM"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "PostgreSQL 兼容 + 托管高可用与备份 + 计算可调。",
+      "framework": "卓越运营（托管运维）与成本优化（按需调整规格）。",
+      "whyChosen": "Azure Database for PostgreSQL - flexible server 提供 PostgreSQL 兼容接口、可选的同区域高可用（含自动故障转移）与平台托管备份，计算规格可纵向调整。",
+      "whyNotOthers": "B：Azure SQL Database 使用 T-SQL，与 PostgreSQL 生态不兼容。C：VM 自建需自行负责补丁、备份与故障转移。D：Queue Storage 是消息队列，不是关系数据库。",
+      "mnemonic": "“开源引擎选对应托管服务：PostgreSQL / MySQL → flexible server。”",
+      "extension": "若需要更细的维护窗口与网络隔离控制，flexible server 比旧的单服务器部署更合适；具体功能差异以官方文档为准。"
+    },
+    "services": [
+      "Azure Database for PostgreSQL - flexible server"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-203",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Database for PostgreSQL / MySQL 的灵活服务器（flexible server），下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Database for PostgreSQL / MySQL flexible server are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "可在同区域部署高可用配置（含备用节点与自动故障转移）",
+        "en": "Can be deployed with a high-availability configuration in the same region (standby node with automatic failover)"
+      },
+      {
+        "id": "B",
+        "zh": "支持自定义维护时段（maintenance window）以及计算规格的纵向调整",
+        "en": "Supports a custom maintenance window and vertical (scale up/down) compute resizing"
+      },
+      {
+        "id": "C",
+        "zh": "与 SQL Server 的 T-SQL 完全兼容，本地 SQL Server 数据库可零改动迁入",
+        "en": "Fully compatible with SQL Server T-SQL, so on-prem SQL Server databases migrate with zero changes"
+      },
+      {
+        "id": "D",
+        "zh": "可创建只读副本来分担读取负载",
+        "en": "Can create read replicas to offload read workloads"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "评估 flexible server 的高可用、可维护性、扩展与读负载分担能力，同时排除引擎不兼容的错误认知。",
+      "framework": "可靠性（内建 HA 与只读副本）、卓越运营（维护窗口）与性能效率（纵向扩展与读扩展）。",
+      "whyChosen": "flexible server 支持同区域高可用部署、自定义维护时段、计算纵向调整与只读副本，覆盖题目列出的三项能力。",
+      "whyNotOthers": "C：PostgreSQL / MySQL 与 SQL Server 是不同引擎，T-SQL 不兼容，本地 SQL Server 库迁入必须做兼容性改造。",
+      "mnemonic": "“flexible server = HA + 维护窗口 + 纵向伸缩 + 只读副本；引擎不同别硬套。”",
+      "extension": "只读副本的复制延迟、区域限制与故障转移行为以官方文档为准；跨区域读副本的可用性需单独确认。"
+    },
+    "services": [
+      "Azure Database for PostgreSQL - flexible server",
+      "Azure Database for MySQL - flexible server"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview",
+      "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-204",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一家 ISV 的 PostgreSQL 应用单库已接近单机能力上限，预计未来增长到数十 TB；团队希望保留 PostgreSQL 兼容性与现有驱动，通过水平分片继续扩展，同时保留托管运维。推荐？",
+    "stemEn": "[Scenario] An ISV's PostgreSQL single database is nearing the limits of one machine and may grow to tens of TB. The team wants to keep PostgreSQL compatibility and existing drivers while scaling out by sharding, keeping managed operations. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Cosmos DB for PostgreSQL（分布式 PostgreSQL，按分片横向扩展）",
+        "en": "Azure Cosmos DB for PostgreSQL (distributed PostgreSQL that scales out by shards)"
+      },
+      {
+        "id": "B",
+        "zh": "继续在单个 flexible server 实例上纵向扩容",
+        "en": "Keep scaling up a single flexible server instance"
+      },
+      {
+        "id": "C",
+        "zh": "Azure SQL Database 单库",
+        "en": "A single Azure SQL Database"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Blob Storage",
+        "en": "Azure Blob Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "PostgreSQL 兼容 + 水平分片扩展 + 托管运维 + 数据量持续增长。",
+      "framework": "性能效率（水平扩展容量与吞吐）与卓越运营（保留托管）。",
+      "whyChosen": "Azure Cosmos DB for PostgreSQL 基于分布式 PostgreSQL，可通过分片横向扩展到单机之外的规模，客户端仍使用 PostgreSQL 协议与驱动，改动较小且由平台托管。",
+      "whyNotOthers": "B：单实例纵向扩展存在上限，无法解决数十 TB 的长期增长。C：引擎换成 SQL Server 兼容栈，需重写数据访问层。D：Blob 是对象存储，不是关系数据库。",
+      "mnemonic": "“单机 PostgreSQL 到顶 → 分布式 PostgreSQL（分片）；要换引擎才选 SQL 系。”",
+      "extension": "分片会引入跨分片查询与分布式事务的复杂度，需按租户/主键设计分片键。产品命名与区域可用性以官方文档为准。"
+    },
+    "services": [
+      "Azure Cosmos DB for PostgreSQL",
+      "Azure Database for PostgreSQL - flexible server"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/postgresql/overview"
+    ],
+    "flags": [
+      "待核对：Azure Cosmos DB for PostgreSQL 的产品命名与区域可用性（以官方文档为准）"
+    ]
+  },
+  {
+    "id": "D2-205",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某企业要求完全控制操作系统与 SQL Server 实例配置，还要运行 SQL Server Reporting Services（SSRS）与操作系统级计划任务，并希望复用已有的 Windows Server / SQL Server 许可证以降低成本。应选择？",
+    "stemEn": "An enterprise requires full control of the OS and SQL Server instance configuration, must run SQL Server Reporting Services (SSRS) and OS-level scheduled tasks, and wants to reuse existing Windows Server / SQL Server licenses to cut cost. What to choose?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "SQL Server on Azure VMs（IaaS）",
+        "en": "SQL Server on Azure VMs (IaaS)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Database",
+        "en": "Azure SQL Database"
+      },
+      {
+        "id": "C",
+        "zh": "Azure SQL Managed Instance",
+        "en": "Azure SQL Managed Instance"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "OS 级控制 + 实例/服务组件（SSRS、计划任务）+ 许可证复用。",
+      "framework": "成本优化（许可证重用）与卓越运营（保留自管控制权）。",
+      "whyChosen": "SQL Server on Azure VMs 属于 IaaS，操作系统与 SQL Server 实例完全由客户控制，可运行 SSRS 等组件，并可通过自带许可证（BYOL）方式复用现有授权降低费用。",
+      "whyNotOthers": "B：Azure SQL Database 是受控 PaaS，不提供 OS 控制与 SSRS 宿主能力。C：Managed Instance 虽有实例级特性，但仍由平台管理 OS，且不面向 SSRS / 任意 OS 任务。D：Table Storage 不是关系数据库。",
+      "mnemonic": "“要 OS/组件 → SQL VM；要实例特性但托管 → MI；纯 T-SQL → Azure SQL Database。”",
+      "extension": "IaaS 意味着补丁、备份策略与高可用设计大多由客户负责；具体 BYOL 与混合权益规则以官方文档为准。"
+    },
+    "services": [
+      "SQL Server on Azure VMs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-206",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于关系型数据存储的选型与责任划分，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about choosing relational data storage and its responsibility model are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure SQL Database 属于 PaaS，补丁、备份与高可用主要由平台负责",
+        "en": "Azure SQL Database is PaaS, where the platform mainly handles patching, backups, and HA"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Managed Instance 保留多数 SQL Server 实例级功能，同时提供接近 PaaS 的托管体验",
+        "en": "Azure SQL Managed Instance keeps most SQL Server instance-level features while offering a near-PaaS managed experience"
+      },
+      {
+        "id": "C",
+        "zh": "Azure SQL Database 单库可以直接运行 SQL Server Agent 作业与跨实例 CLR 程序集",
+        "en": "A single Azure SQL Database can run SQL Server Agent jobs and cross-instance CLR assemblies directly"
+      },
+      {
+        "id": "D",
+        "zh": "SQL Server on Azure VMs 属于 IaaS，操作系统与引擎配置、补丁策略主要由客户负责",
+        "en": "SQL Server on Azure VMs is IaaS; the customer mainly owns OS/engine configuration and patching strategy"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "正确区分 IaaS / PaaS 产品定位与共享责任边界。",
+      "framework": "卓越运营（责任划分）与可靠性（谁负责 HA / 备份）。",
+      "whyChosen": "A、B、D 分别正确描述了 Azure SQL Database、Managed Instance 与 SQL on VM 的托管程度与责任归属。",
+      "whyNotOthers": "C：Agent 作业与跨实例 CLR 属于实例级能力，单个 Azure SQL Database 不支持，需要 Managed Instance。",
+      "mnemonic": "“PaaS 管到底（SQL DB），PaaS 带实例味（MI），IaaS 自己管（SQL VM）。”",
+      "extension": "共享责任模型中，即使是 PaaS，数据的架构设计、访问控制与查询优化仍由客户负责。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Azure SQL Managed Instance",
+      "SQL Server on Azure VMs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-207",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "关键 OLTP 工作负载要求极低的读写延迟、内置内存中缓存与最高等级的内建高可用，预算相对充足。应优先选择的服务层是？",
+    "stemEn": "A critical OLTP workload requires very low read/write latency, built-in in-memory caching, and the highest tier of built-in HA, with a generous budget. Which service tier should be preferred?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "业务关键层（Business Critical）",
+        "en": "Business Critical tier"
+      },
+      {
+        "id": "B",
+        "zh": "通用层（General Purpose）",
+        "en": "General Purpose tier"
+      },
+      {
+        "id": "C",
+        "zh": "超大规模（Hyperscale）",
+        "en": "Hyperscale"
+      },
+      {
+        "id": "D",
+        "zh": "无服务器（Serverless）计算层",
+        "en": "Serverless compute tier"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "低延迟 + 内存中缓存 + 最高等级 HA + 预算充足。",
+      "framework": "性能效率（延迟 / 缓存）与可靠性（最高可用性等级）。",
+      "whyChosen": "业务关键层面向关键 OLTP，提供同区域最高的可用性等级与内存中结构（内存优化、缓冲相关优化），延迟表现最好。",
+      "whyNotOthers": "B：通用层面向均衡性价比，延迟与可用性等级低于业务关键层。C：超大规模侧重弹性容量与快速恢复，不以内存缓存为主要卖点。D：无服务器侧重按用量计费与自动暂停，不适合延迟敏感的持续关键负载。",
+      "mnemonic": "“要快与稳 → Business Critical；要大与弹性 → Hyperscale；要省与间歇 → Serverless。”",
+      "extension": "业务关键层成本显著更高；若核心诉求是海量数据与快速恢复而非内存缓存，超大规模可能更合适。层间能力以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Business Critical tier"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-business-critical"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-208",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个小型内部应用负载可预测、数据量小，团队希望用最简单、直观的打包计费模型（计算、内存与 I/O 一起计价），不在意高级性能特性。推荐的购买模型是？",
+    "stemEn": "A small internal app has predictable load and a small data volume. The team wants the simplest bundled pricing model (compute, memory, and I/O priced together) and does not need advanced performance features. Recommended purchasing model?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "DTU 模型（服务层 + 数据库事务单位）",
+        "en": "DTU model (service tier + database transaction units)"
+      },
+      {
+        "id": "B",
+        "zh": "vCore 模型 + 三年预留",
+        "en": "vCore model with a three-year reservation"
+      },
+      {
+        "id": "C",
+        "zh": "无服务器（Serverless）vCore 层",
+        "en": "Serverless vCore tier"
+      },
+      {
+        "id": "D",
+        "zh": "超大规模（Hyperscale）专用层",
+        "en": "Hyperscale tier"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "小型 + 可预测 + 打包计价 + 不需要高级特性。",
+      "framework": "成本优化（简单可预测的定价）与卓越运营（低管理复杂度）。",
+      "whyChosen": "DTU 模型把计算、内存与 I/O 打包成单一单位，按服务层选择即可，价格直观，适合小型可预测负载。",
+      "whyNotOthers": "B：预留适合稳态长期负载，对小型间歇性应用是过度承诺。C：无服务器适合不可预测负载，此处无必要且可能更贵。D：超大规模面向海量数据与弹性，成本与复杂度都不匹配。",
+      "mnemonic": "“要简单打包价 → DTU；要细粒度/混合权益 → vCore。”",
+      "extension": "DTU 与 vCore 之间的迁移路径与限制以官方文档为准；长期稳态负载通常 vCore + 预留更省。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "DTU model"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-dtu",
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-209",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure SQL Database 的 DTU 与 vCore 两种购买模型，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about the DTU and vCore purchasing models for Azure SQL Database are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "DTU 模型把计算、内存与 I/O 打包为统一单位，价格直观易预测",
+        "en": "The DTU model bundles compute, memory, and I/O into a single unit with straightforward, predictable pricing"
+      },
+      {
+        "id": "B",
+        "zh": "vCore 模型可分别选择计算与存储，并可使用 Azure Hybrid Benefit 复用已有 SQL Server 许可证",
+        "en": "The vCore model lets you choose compute and storage separately and supports Azure Hybrid Benefit to reuse existing SQL Server licenses"
+      },
+      {
+        "id": "C",
+        "zh": "vCore 模型下一旦选定服务层与核心数，之后就永远无法调整",
+        "en": "Under the vCore model, once the service tier and core count are chosen they can never be changed"
+      },
+      {
+        "id": "D",
+        "zh": "对稳态负载可以购买 1 年或 3 年的预留 vCore（reservation）来降低计算费用",
+        "en": "For steady-state workloads you can buy one-year or three-year reserved vCores to reduce compute cost"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握两种购买模型的计价方式、许可复用与折扣手段。",
+      "framework": "成本优化（定价与折扣工具）与性能效率（按需选择计算/存储）。",
+      "whyChosen": "A、B、D 准确描述了 DTU 的打包计价、vCore 的分离选择与混合权益，以及预留折扣的适用场景。",
+      "whyNotOthers": "C：vCore 模型支持在线调整核心数与更改服务层，说法过于绝对，是错误项。",
+      "mnemonic": "“DTU 打包好算账，vCore 拆开算；许可走 AHB，稳态买预留。”",
+      "extension": "预留与混合权益可以叠加使用；具体折扣比例、期限与可取消规则以官方定价文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "DTU model",
+      "vCore model",
+      "Azure Hybrid Benefit"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models",
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-dtu"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-210",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】某系统 7×24 稳定运行，团队已完成三年容量规划，且持有带 Software Assurance 的 SQL Server 许可证。目标是把计算成本降到最低且不牺牲可靠性。推荐的购买策略是？",
+    "stemEn": "[Scenario] A system runs 7x24 with a three-year capacity plan, and the team holds SQL Server licenses with Software Assurance. The goal is to minimize compute cost without hurting reliability. Recommended purchasing strategy?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "vCore 模型 + 1/3 年预留（reservation）+ Azure Hybrid Benefit",
+        "en": "vCore model + one/three-year reservation + Azure Hybrid Benefit"
+      },
+      {
+        "id": "B",
+        "zh": "DTU 模型按峰值长期预置",
+        "en": "DTU model provisioned long-term at peak size"
+      },
+      {
+        "id": "C",
+        "zh": "无服务器计算层全时段运行且不做任何承诺",
+        "en": "Serverless compute running all the time with no commitment"
+      },
+      {
+        "id": "D",
+        "zh": "业务关键层按需付费，不做任何折扣安排",
+        "en": "Business Critical on pay-as-you-go with no discount arrangement"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "稳态可预测 + 三年规划 + 已有带 SA 的许可证 + 成本最小化 + 不牺牲可靠性。",
+      "framework": "成本优化（三重降本杠杆叠加）与可靠性（保持预置容量与可靠性等级）。",
+      "whyChosen": "vCore 模型同时允许用预留承诺换取计算折扣，用 Azure Hybrid Benefit 复用已有许可证省去许可费用，并保留按层选择的可靠性等级，三者叠加对稳态负载最省。",
+      "whyNotOthers": "B：DTU 模型不支持许可证复用与预留折扣，且按峰值预置浪费严重。C：无服务器适合不可预测负载，全时段稳态运行反而更贵。D：按需付费放弃了所有折扣机会。",
+      "mnemonic": "“稳态三连：vCore + 预留 + 混合权益。”",
+      "extension": "预留与混合权益的适用条件、期限与可转让性以官方文档为准；若负载会大幅波动，预留反而造成浪费。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "vCore model",
+      "Reserved capacity",
+      "Azure Hybrid Benefit"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models",
+      "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-211",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "数据库当前约数百 GB，预计增长到数十 TB；团队希望计算与存储解耦、能快速创建大量只读副本，并能快速完成时间点恢复，而不是反复做容量规划。最适合的计算/存储层是？",
+    "stemEn": "A database is a few hundred GB today and may grow to tens of TB. The team wants compute and storage decoupled, the ability to quickly add many read replicas, and fast point-in-time restore instead of repeated capacity planning. Best tier?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "超大规模（Hyperscale）",
+        "en": "Hyperscale"
+      },
+      {
+        "id": "B",
+        "zh": "通用层（General Purpose）固定上限",
+        "en": "General Purpose with a fixed upper limit"
+      },
+      {
+        "id": "C",
+        "zh": "Basic / DTU 层",
+        "en": "Basic / DTU tier"
+      },
+      {
+        "id": "D",
+        "zh": "业务关键（Business Critical）预置层",
+        "en": "Business Critical provisioned tier"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "数据量大幅增长 + 计算存储解耦 + 快速多副本 + 快速时间点恢复。",
+      "framework": "性能效率（弹性扩展与副本）与可靠性（快速恢复）。",
+      "whyChosen": "超大规模把计算与存储分离，存储按实际用量扩展，支持快速创建只读副本，并以备份/日志方式提供快速的时间点恢复，契合海量增长场景。",
+      "whyNotOthers": "B：通用层有相对固定的上限，长期增长需要反复迁移。C：Basic / DTU 面向小型低负载库，容量与功能都受限。D：业务关键层以内存缓存与高可靠性为卖点，成本高且扩展弹性不如超大规模。",
+      "mnemonic": "“海量 + 快速副本 + 快速恢复 → Hyperscale。”",
+      "extension": "超大规模的容量上限、副本数量、备份与恢复时间特性以官方文档为准，选型前应核对最新限制。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Hyperscale"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/hyperscale-overview"
+    ],
+    "flags": [
+      "待核对：Hyperscale 的容量上限、只读副本数与恢复时间特性（以官方文档为准）"
+    ]
+  },
+  {
+    "id": "D2-212",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于 Azure SQL Database 的无服务器（Serverless）计算层，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about the serverless compute tier of Azure SQL Database are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "按实际使用的计算资源计费，空闲达到阈值时可自动暂停",
+        "en": "Bills for the compute actually used and can auto-pause after an idle threshold"
+      },
+      {
+        "id": "B",
+        "zh": "适合负载不可预测、间歇性或开发/测试场景",
+        "en": "Fits unpredictable, intermittent, or dev/test workloads"
+      },
+      {
+        "id": "C",
+        "zh": "自动暂停后的恢复是瞬时的，因此不会给低频、延迟敏感的查询带来任何冷启动影响",
+        "en": "Resume after auto-pause is instantaneous, so low-frequency latency-sensitive queries are never affected by cold start"
+      },
+      {
+        "id": "D",
+        "zh": "可配置自动暂停前的最小空闲时长与最大 vCore 数上限",
+        "en": "The minimum idle time before auto-pause and the maximum vCore limit are configurable"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "正确理解无服务器层的计费、适用场景与配置项，并识别冷启动误区。",
+      "framework": "成本优化（按用量计费）与性能效率（自动扩缩）。",
+      "whyChosen": "无服务器层按使用的计算秒数计费、可配置自动暂停与最大 vCore，天然适合不可预测或间歇性负载。",
+      "whyNotOthers": "C：恢复到计算可用需要冷启动时间，对低频且延迟敏感的查询会有可感知的影响，因此说法错误。",
+      "mnemonic": "“无服务器：按秒计费、可暂停、可设上限；代价是冷启动。”",
+      "extension": "自动暂停延迟、vCore 与内存上下限、自动暂停对连接的影响以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Serverless tier"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-213",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】某 SaaS 平台托管 50 多个租户的小型数据库，各租户峰值出现在不同时区、彼此错开；平台希望共享计算资源、按整体使用付费，并为单个租户设置资源上限，避免“吵闹邻居”影响他人。推荐？",
+    "stemEn": "[Scenario] A SaaS platform hosts over 50 small tenant databases whose peaks fall in different time zones. It wants shared compute billed in aggregate plus per-tenant caps so a noisy neighbor cannot hurt others. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "把这些数据库放入同一个 Azure SQL Database 弹性池（elastic pool）并配置每库资源上限",
+        "en": "Put the databases in one Azure SQL Database elastic pool with per-database resource caps"
+      },
+      {
+        "id": "B",
+        "zh": "每个租户独立预置一个业务关键（Business Critical）数据库",
+        "en": "Provision a separate Business Critical database per tenant"
+      },
+      {
+        "id": "C",
+        "zh": "把所有租户合并进一个共享大表的单库（需重构应用）",
+        "en": "Merge all tenants into one shared-table database (requires app rewrite)"
+      },
+      {
+        "id": "D",
+        "zh": "为每个租户额外创建只读副本以隔离负载",
+        "en": "Create read replicas per tenant to isolate load"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多租户小库 + 峰值错峰 + 共享计费 + 单租户资源上限。",
+      "framework": "成本优化（资源共享摊薄成本）与可靠性（租户隔离）。",
+      "whyChosen": "弹性池让同池数据库共享计算资源、按池整体计费，并可为每个库设置资源上限，正好匹配错峰的多租户小库场景。",
+      "whyNotOthers": "B：每库独立预置会按峰值闲置付费，成本高且资源不能互补。C：合并单库需要重写多租户数据模型，改动与风险大。D：只读副本不解决写入与计算共享问题，只是增加成本。",
+      "mnemonic": "“租户小而错峰 → 弹性池；租户大而关键 → 独立库。”",
+      "extension": "池的定价、每库上下限与跨池迁移限制以官方文档为准；若租户负载高度同步，池的省成本优势会减弱。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Elastic pool"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-pool-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-214",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "单个数据库的负载持续增长，但数据量与并发仍处在单机能力范围内，应用也没有分片设计，希望用改动最小的方式立即提升性能。应优先采用？",
+    "stemEn": "A single database's load keeps growing, but volume and concurrency are still within one machine's capability, and the app has no sharding design. The team wants the smallest-change way to improve performance now. What to do first?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "向上扩展（scale up）：提高计算层规格与存储上限",
+        "en": "Scale up: raise the compute tier size and storage limit"
+      },
+      {
+        "id": "B",
+        "zh": "向外扩展（scale out）：立即把数据分片到多个库",
+        "en": "Scale out: shard the data across many databases immediately"
+      },
+      {
+        "id": "C",
+        "zh": "把数据迁移到归档存储",
+        "en": "Move the data to archive storage"
+      },
+      {
+        "id": "D",
+        "zh": "关闭备份与日志以释放资源",
+        "en": "Turn off backups and logging to free resources"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "负载增长但仍在单机上限内 + 改动最小 + 立即见效。",
+      "framework": "性能效率（快速扩容）与卓越运营（低改动风险）。",
+      "whyChosen": "向上扩展只需调整计算规格，应用无感知或改动极小，是单机能力范围内最直接的扩展方式。",
+      "whyNotOthers": "B：分片在单机能力未耗尽时属于过度设计，会带来路由与跨片查询复杂度。C：归档存储降低的是成本而不是性能。D：关闭备份破坏可靠性与合规，属于危险做法。",
+      "mnemonic": "“先向上，向上到顶再考虑向外。”",
+      "extension": "向上扩展有层级上限且扩容可能伴随短暂停顿；到达上限前应规划分片或读写分离。"
+    },
+    "services": [
+      "Azure SQL Database"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-sql-database-vcore"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-215",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一个多租户应用的核心表已超过单库的合理规模，各租户数据彼此隔离、查询几乎总是带租户 ID，写入吞吐仍在增长；团队愿意在应用层加入路由逻辑。推荐的扩展方案？",
+    "stemEn": "[Scenario] A multi-tenant app's core table has outgrown a single database, tenant data is isolated, queries almost always carry a tenant ID, and write throughput keeps growing. The team can add routing logic in the app. Recommended scalability approach?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "按租户 ID 水平分片到多个 Azure SQL 数据库，并在应用/路由层按分片键定位",
+        "en": "Shard across multiple Azure SQL databases by tenant ID and locate shards in the app/routing layer"
+      },
+      {
+        "id": "B",
+        "zh": "继续在单库上无限增加 vCore 数量",
+        "en": "Keep adding vCores to the single database without limit"
+      },
+      {
+        "id": "C",
+        "zh": "只给单库增加只读副本",
+        "en": "Only add read replicas to the single database"
+      },
+      {
+        "id": "D",
+        "zh": "删除历史数据以缩小规模",
+        "en": "Delete historical data to shrink the size"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "单表过大 + 租户天然隔离 + 写吞吐增长 + 可接受应用层路由。",
+      "framework": "性能效率（水平扩展写入与容量）与卓越运营（按分片键组织数据）。",
+      "whyChosen": "以租户 ID 作为分片键进行水平分片，把写入与容量分散到多个数据库；查询普遍带租户 ID 时路由成本低，正好利用了数据的天然隔离性。",
+      "whyNotOthers": "B：向上扩展有硬上限，无法长期解决持续增长的写吞吐。C：只读副本只分担读，不解决写入与单表容量。D：删数据牺牲业务价值，且不解决结构问题。",
+      "mnemonic": "“有天然分片键就分片；没有就先向上扩展撑住。”",
+      "extension": "分片后要面对跨分片聚合、分布式事务与再平衡问题；相关辅助工具与支持状态以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Elastic Database tools"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/sharding"
+    ],
+    "flags": [
+      "待核对：Azure SQL 弹性分片辅助工具（Elastic Database tools）的当前支持状态（以官方文档为准）"
+    ]
+  },
+  {
+    "id": "D2-216",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于关系型数据库扩展手段的特性，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about the characteristics of relational database scaling techniques are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "只读副本可以分担读取负载，但不会提升写入吞吐",
+        "en": "Read replicas offload read load but do not increase write throughput"
+      },
+      {
+        "id": "B",
+        "zh": "水平分片能提升写入与容量，但会引入跨分片查询、分布式事务与数据倾斜的复杂度",
+        "en": "Horizontal sharding raises write throughput and capacity but adds cross-shard queries, distributed transactions, and data skew"
+      },
+      {
+        "id": "C",
+        "zh": "只读副本与主库之间的复制是同步的，因此副本永远不会落后",
+        "en": "Replication to read replicas is synchronous, so replicas are never behind"
+      },
+      {
+        "id": "D",
+        "zh": "引入缓存可降低数据库读取压力，但需要处理缓存一致性问题",
+        "en": "Adding a cache reduces database read pressure but requires handling cache consistency"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "理解读副本、分片与缓存三类扩展手段的能力边界与代价。",
+      "framework": "性能效率（对症下药的扩展）与可靠性（不引入新的正确性风险）。",
+      "whyChosen": "A、B、D 分别准确描述了只读副本、分片与缓存的收益与代价，符合各手段的设计意图。",
+      "whyNotOthers": "C：副本复制通常是异步的，存在复制延迟，副本可能落后于主库，说法错误。",
+      "mnemonic": "“读多用副本，写多用分片，热点用缓存；三者都要付一致性代价。”",
+      "extension": "副本延迟的容忍度、分片键选择与缓存失效策略需按业务场景设计，具体能力以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Read replicas",
+      "Azure Cache for Redis"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out",
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-217",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "Web 应用的读取负载集中在少数热点数据上，数据库 CPU 居高不下；团队可接受秒级的陈旧读取，希望快速见效且不改动数据模型。最佳做法是？",
+    "stemEn": "A web app's read load concentrates on a few hot items and database CPU is maxed out. The team can tolerate seconds of stale reads, wants fast results, and does not want to change the data model. Best approach?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "在数据库前增加 Azure Cache for Redis 缓存热点读取",
+        "en": "Add Azure Cache for Redis in front of the database to cache hot reads"
+      },
+      {
+        "id": "B",
+        "zh": "只提高数据库的 vCore 数量",
+        "en": "Only raise the database vCore count"
+      },
+      {
+        "id": "C",
+        "zh": "把数据库迁移到归档层",
+        "en": "Move the database to an archive tier"
+      },
+      {
+        "id": "D",
+        "zh": "删除数据库索引以节省 CPU",
+        "en": "Drop database indexes to save CPU"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "热点读集中 + 可接受短暂陈旧 + 快速见效 + 不改数据模型。",
+      "framework": "性能效率（缓存命中减少数据库压力）与成本优化（用缓存替代加库）。",
+      "whyChosen": "Redis 缓存把热点读取从数据库卸载，命中后返回毫秒级结果，接受秒级陈旧正好对应缓存 TTL 的常见取舍，且对数据模型零改动。",
+      "whyNotOthers": "B：加 vCore 成本高且对缓存未命中的重复查询改善有限。C：归档层降低性能，方向相反。D：删索引会让查询更慢，是错误做法。",
+      "mnemonic": "“热点读先上缓存，写瓶颈才考虑加库/分片。”",
+      "extension": "需要设计缓存穿透、击穿与失效策略；分布式场景下缓存一致性与会话保持以官方文档为准。"
+    },
+    "services": [
+      "Azure Cache for Redis"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-218",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "跨国应用的用户集中在多个区域，读取延迟主要来自把查询都发往单一主区域；应用可接受异步复制带来的短暂数据延迟，希望用户就近读取。推荐？",
+    "stemEn": "A multinational app's users are spread across regions and read latency is dominated by sending every query to one primary region. The app can accept slight staleness from async replication and wants local reads. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "通过异地复制（active geo-replication）在各区域创建辅助库并就近路由读取",
+        "en": "Use active geo-replication to create secondary databases in each region and route reads locally"
+      },
+      {
+        "id": "B",
+        "zh": "把所有区域的流量集中到主区域并继续加大 vCore",
+        "en": "Keep all traffic centralized to the primary region and add more vCores"
+      },
+      {
+        "id": "C",
+        "zh": "把数据改存入归档层以降低延迟",
+        "en": "Move data into an archive tier to reduce latency"
+      },
+      {
+        "id": "D",
+        "zh": "只在单个区域内继续增加只读副本",
+        "en": "Only keep adding read replicas inside a single region"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多区域用户 + 就近读取 + 接受异步延迟 + 主库写入不变。",
+      "framework": "性能效率（降低区域间延迟）与可靠性（额外的区域级副本）。",
+      "whyChosen": "active geo-replication 会在指定区域创建异步复制的辅助库，配合应用的就近路由可以把读取留在用户所在区域，显著降低延迟。",
+      "whyNotOthers": "B：集中流量使跨洋延迟无法改善，加 vCore 也不解决网络往返。C：归档层会显著降低访问性能，方向相反。D：单区域副本无法缩短跨区域的网络距离。",
+      "mnemonic": "“跨区域就近读 → geo-replication；只为容灾 → 故障转移组。”",
+      "extension": "异地复制为异步，存在复制延迟；切换写入需要显式故障转移或故障转移组。具体延迟与拓扑以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Active geo-replication"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/geo-replication-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-219",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "multi",
+    "difficulty": 5,
+    "stem": "关于“向上扩展（scale up）”与“向外扩展（scale out）”的取舍，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about the trade-offs between scale up and scale out are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "向上扩展通常改动小、见效快，但受单实例上限与成本曲线限制",
+        "en": "Scale up is usually low-change and fast, but bounded by single-instance limits and a steep cost curve"
+      },
+      {
+        "id": "B",
+        "zh": "向外扩展可通过增加节点提升总体吞吐与容量，但要处理数据分片、一致性与路由",
+        "en": "Scale out raises total throughput and capacity by adding nodes, but requires sharding, consistency, and routing"
+      },
+      {
+        "id": "C",
+        "zh": "数据库的向上扩展在 Azure 中永远不会造成任何连接中断",
+        "en": "Scaling up a database in Azure never causes any connection interruption"
+      },
+      {
+        "id": "D",
+        "zh": "选型前应先判断瓶颈在读、写还是容量，再决定扩展方向",
+        "en": "Before choosing, determine whether the bottleneck is reads, writes, or capacity, then pick a direction"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "在扩展方向之间做出权衡，识别“零影响扩容”的错误假设。",
+      "framework": "性能效率（对症扩展）与卓越运营（控制变更风险与成本）。",
+      "whyChosen": "A、B、D 是扩展决策的基本原则：先定位瓶颈，再在改动小但有上限的向上扩展与复杂但可增长的向外扩展之间取舍。",
+      "whyNotOthers": "C：向上扩展通常涉及计算重启或故障转移，可能出现短连接中断，说“永远不会”过于绝对，是错误项。",
+      "mnemonic": "“先诊断瓶颈（读/写/容量），再选方向；向上简单有上限，向外无限但复杂。”",
+      "extension": "实际中断时长与在线扩容行为因服务与操作而异，具体以官方文档为准；常见组合是向上撑短期、向外谋长期。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "vCore model"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models",
+      "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/sharding"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-220",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "合规要求数据库的静态数据必须加密，且加密密钥需由企业自己在云中管理（可轮换、可吊销）。推荐的实现是？",
+    "stemEn": "Compliance requires database data at rest to be encrypted, with the encryption key managed by the enterprise itself in the cloud (rotatable and revocable). Recommended implementation?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "透明数据加密（TDE）+ 客户自管密钥（存于 Azure Key Vault）",
+        "en": "Transparent Data Encryption (TDE) with a customer-managed key in Azure Key Vault"
+      },
+      {
+        "id": "B",
+        "zh": "仅连接时使用 TLS，不加密静态数据",
+        "en": "Use TLS only for connections, without encrypting data at rest"
+      },
+      {
+        "id": "C",
+        "zh": "由应用逐列自行加密所有字段后再存入",
+        "en": "Have the app encrypt every column itself before storing"
+      },
+      {
+        "id": "D",
+        "zh": "不加密，仅限制网络访问",
+        "en": "Skip encryption and only restrict network access"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "静态数据加密 + 密钥由企业自管（轮换/吊销）。",
+      "framework": "安全（静态加密与密钥控制）与合规（可审计的密钥管理）。",
+      "whyChosen": "TDE 对整个数据库的静态数据加密，并支持使用 Azure Key Vault 中的客户自管密钥，满足企业对密钥生命周期的控制要求。",
+      "whyNotOthers": "B：只做传输加密无法保护静态数据（如备份与磁盘文件）。C：应用逐列加密改造量大、易出错，且缺乏统一密钥治理。D：仅靠网络限制无法防止存储层被直接读取。",
+      "mnemonic": "“静态加密用 TDE，密钥自管放 Key Vault。”",
+      "extension": "TDE 密钥轮换、双重加密与托管 HSM 密钥的细节以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Transparent Data Encryption",
+      "Azure Key Vault"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/security-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-221",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一名开发人员误删了生产 Azure SQL Database 中的表，业务要求把数据恢复到删除操作之前的状态，且不接受从数天前的导出文件恢复。平台侧可直接使用的恢复能力是？",
+    "stemEn": "[Scenario] A developer dropped a table in a production Azure SQL Database. The business needs the data restored to just before the drop, and restoring from an export file taken days ago is unacceptable. Which platform capability can be used directly?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "时间点恢复（PITR）：恢复到删除之前的时间点（必要时先恢复已删除的数据库）",
+        "en": "Point-in-time restore (PITR): restore to a moment before the drop (restoring the deleted database first if needed)"
+      },
+      {
+        "id": "B",
+        "zh": "等待只读副本自动回滚事务",
+        "en": "Wait for a read replica to roll back the transaction automatically"
+      },
+      {
+        "id": "C",
+        "zh": "从本地手工导出的 .bacpac 文件还原",
+        "en": "Restore from a locally exported .bacpac file"
+      },
+      {
+        "id": "D",
+        "zh": "在配对区域用异地冗余备份重建整库",
+        "en": "Rebuild the whole database in the paired region from geo-redundant backups"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "误删恢复到指定时间点 + 拒绝陈旧导出 + 平台原生能力。",
+      "framework": "可靠性（可恢复性）与卓越运营（自动化、无需手工备份）。",
+      "whyChosen": "PITR 基于平台自动维护的备份，可把数据库恢复到保留范围内的任意时间点，从而回到删除操作之前；若数据库本身被删除，也可先恢复已删除数据库再取时间点。",
+      "whyNotOthers": "B：复制副本不会自动“撤销”已提交的误删操作。C：数天前的导出文件无法覆盖刚发生的数据，且违背业务要求。D：异地冗余备份是为区域级灾难准备的，流程更重且同样受备份时间点限制。",
+      "mnemonic": "“改错了 → PITR 回到过去；整库没了 → 先恢复已删除库再 PITR。”",
+      "extension": "PITR 的可恢复时间范围、删除库的恢复窗口与长期保留的配合以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Point-in-time restore",
+      "Automated backups"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-222",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure SQL Database 的自动备份，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about automated backups of Azure SQL Database are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "完全备份、差异备份与事务日志备份由平台自动完成，无需维护计划",
+        "en": "Full, differential, and transaction log backups are performed automatically by the platform with no maintenance plans needed"
+      },
+      {
+        "id": "B",
+        "zh": "时间点恢复（PITR）可在保留范围内的任意时间点恢复数据库",
+        "en": "Point-in-time restore (PITR) can restore the database to any moment within the retention window"
+      },
+      {
+        "id": "C",
+        "zh": "备份必须先手工导出为文件才能用于恢复",
+        "en": "Backups must first be exported manually to files before they can be used for restore"
+      },
+      {
+        "id": "D",
+        "zh": "可配置长期保留（LTR）以满足更长周期的合规留存要求",
+        "en": "Long-term retention (LTR) can be configured to meet longer compliance retention requirements"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握自动备份的范围、时间点恢复能力与长期保留选项。",
+      "framework": "可靠性（可恢复性）与合规（留存周期）。",
+      "whyChosen": "平台自动完成各类备份并支持保留范围内的任意时间点恢复，LTR 可把备份额外保留更久以满足合规。",
+      "whyNotOthers": "C：备份由平台自动维护并直接可用于恢复，不需要手工导出；手工导出只是可选的迁移/归档手段。",
+      "mnemonic": "“自动备份别操心，回滚找 PITR，合规找 LTR。”",
+      "extension": "默认与可配置的保留范围、LTR 的保留频率与区域复制行为以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Automated backups",
+      "Long-Term Retention"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview",
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/long-term-retention-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-223",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "应用需要让客服人员查询客户表，但界面上不能显示完整的手机号与信用卡号，且不希望修改应用的 SQL 查询语句。推荐？",
+    "stemEn": "The app lets customer-service staff query a customer table, but the UI must not show full phone numbers or credit card numbers, and the team does not want to modify the app's SQL statements. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "动态数据掩码（Dynamic Data Masking）",
+        "en": "Dynamic Data Masking"
+      },
+      {
+        "id": "B",
+        "zh": "透明数据加密（TDE）",
+        "en": "Transparent Data Encryption (TDE)"
+      },
+      {
+        "id": "C",
+        "zh": "把敏感列从表中删除",
+        "en": "Drop the sensitive columns from the table"
+      },
+      {
+        "id": "D",
+        "zh": "为该查询创建只读副本",
+        "en": "Create a read replica for that query"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "限制敏感列展示 + 不改应用查询 + 保留数据用于业务。",
+      "framework": "安全（最小暴露与数据脱敏）与卓越运营（低改造成本）。",
+      "whyChosen": "动态数据掩码在查询返回时对指定列按策略遮蔽，特权用户可申请解密查看，无需修改应用 SQL，即可限制敏感数据暴露。",
+      "whyNotOthers": "B：TDE 保护静态数据不被存储层读取，不控制查询结果里看到什么。C：删列破坏业务数据完整性。D：只读副本不改变返回的数据内容。",
+      "mnemonic": "“看不看得到 → 掩码；存起来安不安全 → 加密；两者互补不互相替代。”",
+      "extension": "掩码是纵深防御的一环，仍需配合 RBAC 与审计；可与 Always Encrypted 等方案组合，具体以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Dynamic Data Masking"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/dynamic-data-masking-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-224",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】全球业务要求：主区域发生区域级故障时，可在另一区域快速恢复读写访问，且数据丢失窗口要尽可能小；团队希望故障切换尽量自动化。推荐的数据保护组合是？",
+    "stemEn": "[Scenario] A global business requires read-write access to be restored quickly in another region after a regional failure, with as small a data-loss window as possible, and wants failover to be as automated as possible. Recommended data protection combination?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "异地复制（geo-replication）+ 自动故障转移组（auto-failover group）",
+        "en": "Geo-replication plus an auto-failover group"
+      },
+      {
+        "id": "B",
+        "zh": "仅依赖默认的区域内备份",
+        "en": "Rely only on default in-region backups"
+      },
+      {
+        "id": "C",
+        "zh": "仅把备份设为异地冗余，并在故障时手动恢复",
+        "en": "Only make backups geo-redundant and restore manually during a failure"
+      },
+      {
+        "id": "D",
+        "zh": "只在同区域创建更多只读副本",
+        "en": "Only create more read replicas in the same region"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "区域级故障 + 读写快速恢复 + 数据丢失窗口小 + 自动切换。",
+      "framework": "可靠性（灾难恢复与自动故障转移）。",
+      "whyChosen": "自动故障转移组把主库与配对区域的辅助库组织起来，故障时自动把辅助库提升为新的主库并重定向客户端，配合异地复制把数据丢失窗口压到接近复制延迟的量级。",
+      "whyNotOthers": "B：区域内备份无法应对区域级故障。C：手动恢复的 RTO 通常是小时级，且不满足自动化要求。D：同区域副本对区域故障没有任何保护作用。",
+      "mnemonic": "“区域容灾 = 异地复制 + 故障转移组；同区副本只管性能。”",
+      "extension": "故障转移组的切换是单向的，回切需另行规划；RPO/RTO 与配对区域规则以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Active geo-replication",
+      "Auto-failover groups"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/auto-failover-group-overview",
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/geo-replication-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-225",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "multi",
+    "difficulty": 5,
+    "stem": "关于 Azure SQL Database 的加密与敏感数据保护，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about encryption and sensitive-data protection in Azure SQL Database are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "透明数据加密（TDE）对整个数据库的静态数据进行加密",
+        "en": "Transparent Data Encryption (TDE) encrypts the entire database's data at rest"
+      },
+      {
+        "id": "B",
+        "zh": "Always Encrypted 在客户端与数据库之间加密指定列，列加密密钥保存在客户端，数据库引擎看不到明文",
+        "en": "Always Encrypted encrypts selected columns between client and database, with column keys held on the client so the engine never sees plaintext"
+      },
+      {
+        "id": "C",
+        "zh": "Always Encrypted 与动态数据掩码（DDM）作用完全相同，可以互相替代",
+        "en": "Always Encrypted and Dynamic Data Masking do the same thing and are interchangeable"
+      },
+      {
+        "id": "D",
+        "zh": "连接可通过强制 TLS 加密以保护传输中的数据",
+        "en": "Connections can enforce TLS encryption to protect data in transit"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "区分静态、传输与列级加密以及脱敏的作用范围。",
+      "framework": "安全（静态/传输/列级加密与最小暴露）。",
+      "whyChosen": "TDE 覆盖静态数据，Always Encrypted 在客户端侧对指定列加密（DBA 也看不到明文），强制 TLS 保护传输链路，三者层次互补。",
+      "whyNotOthers": "C：动态数据掩码只在查询结果中遮蔽数据、不加密存储，Always Encrypted 则是列级加密，二者机制与目标完全不同，不能互换。",
+      "mnemonic": "“静态 TDE，传输 TLS，列级 Always Encrypted，展示要脱敏（DDM）。”",
+      "extension": "Always Encrypted 会限制可对加密列执行的查询类型，需客户端驱动支持；密钥托管（Key Vault/证书）以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Transparent Data Encryption",
+      "Always Encrypted",
+      "Dynamic Data Masking"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/security-overview",
+      "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-azure-key-vault-configure"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-226",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "审计要求记录“谁、何时、从哪里、访问了哪些对象”，且审计日志需集中保存到外部平台供长期检索与关联分析。Azure SQL Database 应如何实现？",
+    "stemEn": "Audit requirements call for recording who accessed what, when, and from where, with audit logs centrally retained in an external platform for long-term search and correlation. How should Azure SQL Database implement this?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "启用审计（Auditing），把日志输出到 Microsoft Log Analytics 或存储账户",
+        "en": "Enable Auditing and route logs to Microsoft Log Analytics or a storage account"
+      },
+      {
+        "id": "B",
+        "zh": "仅在应用代码里把日志打印到控制台",
+        "en": "Only print logs to the console in application code"
+      },
+      {
+        "id": "C",
+        "zh": "关闭一切连接日志以降低开销",
+        "en": "Disable all connection logging to reduce overhead"
+      },
+      {
+        "id": "D",
+        "zh": "依赖只读副本自动记录访问",
+        "en": "Rely on read replicas to record access automatically"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "数据库级访问审计 + 集中外部留存 + 可检索与关联。",
+      "framework": "安全（可审计性）与卓越运营（集中化日志分析）。",
+      "whyChosen": "Azure SQL Auditing 在数据库/服务器层面记录访问事件，并可输出到 Log Analytics、存储账户或事件中心，便于集中检索、告警与与其它日志关联。",
+      "whyNotOthers": "B：应用日志覆盖不到直接连接数据库的运维与攻击行为，且分散易丢。C：关闭日志直接违背审计合规。D：只读副本不产生访问审计记录。",
+      "mnemonic": "“数据库访问审计 → Auditing 出到 Log Analytics / Storage。”",
+      "extension": "审计事件的粒度、保留周期与 Defender for SQL 的威胁检测联动以官方文档为准。"
+    },
+    "services": [
+      "Azure SQL Database",
+      "Auditing",
+      "Microsoft Log Analytics"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-227",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "需要一个极低成本、可自动扩展的键值/属性存储，主要按主键做点查，不需要复杂查询与事务。最合适的是？",
+    "stemEn": "You need a very low-cost, auto-scaling key-value/attribute store used mainly for point lookups by primary key, with no complex queries or transactions. Best fit?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Database",
+        "en": "Azure SQL Database"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Blob Storage",
+        "en": "Azure Blob Storage"
+      },
+      {
+        "id": "D",
+        "zh": "Azure NetApp Files",
+        "en": "Azure NetApp Files"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "半结构化属性数据 + 主键点查 + 极低成本 + 自动扩展。",
+      "framework": "成本优化（低单价、免运维）与性能效率（横向自动扩展）。",
+      "whyChosen": "Table Storage 是无模式的键值/属性存储，按分区键/行键做高效点查，成本低且能自动扩展到极大规模。",
+      "whyNotOthers": "B：关系数据库的事务与查询能力这里用不上，成本更高。C：Blob 适合对象/文件而非按属性点查。D：NetApp Files 是高性能文件服务，成本与场景都不匹配。",
+      "mnemonic": "“属性点查要便宜 → Table Storage；文档灵活查询 → Cosmos DB。”",
+      "extension": "Table Storage 的查询能力有限（主要基于分区键/行键），复杂查询应考虑 Cosmos DB。"
+    },
+    "services": [
+      "Azure Table Storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/table/tables-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-228",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "现有应用基于 MongoDB 驱动与文档模型，希望迁到 Azure 后保留 MongoDB 协议与工具链，同时获得全球多区域分发能力。推荐？",
+    "stemEn": "An existing app is built on the MongoDB driver and document model. After moving to Azure, the team wants to keep the MongoDB protocol and tooling while gaining global multi-region distribution. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Cosmos DB（MongoDB API）",
+        "en": "Azure Cosmos DB (MongoDB API)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Database",
+        "en": "Azure SQL Database"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Files",
+        "en": "Azure Files"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "MongoDB 协议兼容 + 文档模型 + 全球多区域分发。",
+      "framework": "性能效率（全球分布低延迟）与卓越运营（保留既有工具链）。",
+      "whyChosen": "Cosmos DB 提供 MongoDB API，可用现有驱动与工具连接，同时具备全球分布与多区域写入能力，迁移改动小。",
+      "whyNotOthers": "B：Azure SQL Database 是关系型，不兼容 MongoDB 协议。C：Azure Files 是文件共享，不是文档数据库。D：Queue Storage 是消息队列。",
+      "mnemonic": "“MongoDB 应用上云 → Cosmos DB MongoDB API。”",
+      "extension": "API 兼容的 MongoDB 版本范围、RU 计费与一致性以官方文档为准；也可评估 Cosmos DB for MongoDB vCore 部署模型。"
+    },
+    "services": [
+      "Azure Cosmos DB"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-229",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于 Azure Cosmos DB 的能力，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Cosmos DB capabilities are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "一致性级别可在数据库或容器上选择，从强一致到最终一致共有多档",
+        "en": "Consistency levels can be chosen at database or container scope, ranging from strong to eventual consistency"
+      },
+      {
+        "id": "B",
+        "zh": "吞吐以请求单元（RU/s）计量，可预置、自动扩缩或在 Serverless 模式下按需使用",
+        "en": "Throughput is measured in request units (RU/s) and can be provisioned, autoscaled, or used on demand in Serverless mode"
+      },
+      {
+        "id": "C",
+        "zh": "使用强一致性级别后，写入在任何网络分区情况下都不会失败或被拒绝",
+        "en": "With strong consistency, writes can never fail or be rejected under any network partition"
+      },
+      {
+        "id": "D",
+        "zh": "合适的分区键可以避免热点并支撑水平扩展",
+        "en": "A good partition key avoids hotspots and enables horizontal scaling"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握 Cosmos DB 的一致性、吞吐计量与分区设计，并识别对强一致的误解。",
+      "framework": "性能效率（吞吐与分区扩展）与可靠性（一致性权衡）。",
+      "whyChosen": "A、B、D 分别对应一致性级别、RU 吞吐模型与分区键设计，都是 Cosmos DB 的核心机制。",
+      "whyNotOthers": "C：强一致性保证已提交读取的一致性视图，但不保证任何情况下写入都不会失败，分布式系统仍需处理分区与仲裁，说法错误。",
+      "mnemonic": "“一致性有档位，吞吐数 RU，扩展靠分区键。”",
+      "extension": "一致性级别的组合能力（如强一致 + 多区域写的限制）、RU 预置与自动扩缩的成本模型以官方文档为准。"
+    },
+    "services": [
+      "Azure Cosmos DB",
+      "Request Units",
+      "Consistency levels"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/request-units",
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-230",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "scenario",
+    "difficulty": 3,
+    "stem": "【场景】IoT 设备每隔数秒上报一条 JSON 遥测记录，服务端需要按“设备 ID + 时间”快速检索最近记录，写入量大且设备数量会持续增长。推荐的存储与分区设计？",
+    "stemEn": "[Scenario] IoT devices report a JSON telemetry record every few seconds. The service must quickly retrieve the latest records by device ID and time, write volume is high, and device count keeps growing. Recommended storage and partitioning design?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Cosmos DB（Core/SQL API），分区键选择设备 ID",
+        "en": "Azure Cosmos DB (Core/SQL API) with device ID as the partition key"
+      },
+      {
+        "id": "B",
+        "zh": "在单个 Azure SQL 数据库中使用一张无分区的大表",
+        "en": "One unpartitioned big table in a single Azure SQL Database"
+      },
+      {
+        "id": "C",
+        "zh": "把每条记录写成一个独立的 Azure Blob 文件",
+        "en": "Write each record as its own Azure Blob file"
+      },
+      {
+        "id": "D",
+        "zh": "用 Azure Queue Storage 只保留最新消息",
+        "en": "Keep only the latest message in Azure Queue Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "半结构化 JSON + 高写入 + 按设备与时间检索 + 设备持续增长。",
+      "framework": "性能效率（分区并行与低延迟查询）与可扩展性。",
+      "whyChosen": "Cosmos DB 原生存储 JSON 文档，以设备 ID 作分区键可把同一设备的读写聚到同一分区，配合时间戳做范围查询，且吞吐与容量随设备增长水平扩展。",
+      "whyNotOthers": "B：单表无分区容易形成写入瓶颈与全表扫描。C：每条记录一个对象会产生海量小对象，列举与查询成本高。D：队列只适合短期缓冲，不提供按条件检索历史记录的能力。",
+      "mnemonic": "“JSON + 高频写 + 按键查 → Cosmos DB，分区键跟着查询谓词走。”",
+      "extension": "分区键应兼顾高基数与均匀分布；RU 预置与自动扩缩、时间戳 TTL 过期策略以官方文档为准。"
+    },
+    "services": [
+      "Azure Cosmos DB"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview",
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-231",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个遗留系统使用 Apache Cassandra 的 CQL 客户端与宽列（wide-column）模型，希望迁移到 Azure 时尽量不改客户端代码，同时保留横向扩展能力。推荐？",
+    "stemEn": "A legacy system uses Apache Cassandra CQL clients and a wide-column model. The team wants to migrate to Azure with minimal client code changes while keeping horizontal scalability. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Cosmos DB（Cassandra API）",
+        "en": "Azure Cosmos DB (Cassandra API)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Database",
+        "en": "Azure SQL Database"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Blob Storage",
+        "en": "Azure Blob Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "CQL 客户端兼容 + 宽列模型 + 横向扩展 + 最小改造。",
+      "framework": "卓越运营（保留既有客户端）与性能效率（水平扩展）。",
+      "whyChosen": "Cosmos DB 提供 Cassandra API，可用现有 CQL 客户端与驱动接入，同时继承其全球分布与吞吐扩展能力。",
+      "whyNotOthers": "B：关系型表结构与 CQL/宽列模型不同，客户端必须重写。C：Table Storage 只支持主键点查，模型与查询语义都不兼容。D：Blob 是对象存储，不提供 CQL 访问。",
+      "mnemonic": "“哪种半结构化 API 就用哪种：MongoDB/SQL/Cassandra 都由 Cosmos DB 提供。”",
+      "extension": "Cassandra API 支持的特性子集（如二级索引、批量）与兼容版本以官方文档为准。"
+    },
+    "services": [
+      "Azure Cosmos DB"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-232",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于 Cosmos DB 的分区设计与扩缩，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Cosmos DB partition design and scaling are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "分区键应具备高基数、取值分布均匀，并尽量匹配常用查询谓词",
+        "en": "A partition key should be high-cardinality, evenly distributed, and aligned with common query predicates"
+      },
+      {
+        "id": "B",
+        "zh": "分区键确定后随时可以在线更改，且没有迁移成本",
+        "en": "Once chosen, the partition key can be changed online anytime at no migration cost"
+      },
+      {
+        "id": "C",
+        "zh": "热点分区（单一分区写入过于集中）会造成吞吐限流，需要重新设计分区键或拆分数据",
+        "en": "A hot partition (writes concentrated in one partition) causes throttling and requires redesigning the partition key or splitting data"
+      },
+      {
+        "id": "D",
+        "zh": "存储容量会随分区数量水平增长，不依赖单一分区的上限",
+        "en": "Storage capacity scales horizontally with partition count rather than depending on a single partition's limit"
+      }
+    ],
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握分区键选择标准、热点后果与容量扩展方式。",
+      "framework": "性能效率（避免限流、水平扩展）与卓越运营（前期设计的长期影响）。",
+      "whyChosen": "A、C、D 分别描述了分区键的选择标准、热点分区的后果以及随分区数水平扩展的容量模型。",
+      "whyNotOthers": "B：分区键是容器的结构性属性，更改通常需要新建容器并迁移数据，无法“随时在线零成本更改”。",
+      "mnemonic": "“键要均匀、要贴查询；改键等于搬家，热点会限流。”",
+      "extension": "若已有数据，可借助迁移方案与双写策略逐步切换分区键，具体流程与限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Cosmos DB",
+      "Partitioning"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-233",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "多台 Windows / Linux 虚拟机需要通过 SMB 共享同一份文件数据，要求以文件共享方式挂载且支持跨平台访问。最合适的是？",
+    "stemEn": "Multiple Windows/Linux VMs must share the same file data over SMB, mounted as a file share with cross-platform access. Best fit?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Files 文件共享",
+        "en": "Azure Files file share"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Blob 容器",
+        "en": "Azure Blob container"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Managed Disks",
+        "en": "Azure Managed Disks"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "多机共享 + SMB 挂载 + 跨平台。",
+      "framework": "性能效率（共享访问）与卓越运营（托管文件共享免维护）。",
+      "whyChosen": "Azure Files 提供托管 SMB/NFS 文件共享，可被多台 Windows/Linux VM 同时挂载，也可通过 Azure File Sync 同步到本地。",
+      "whyNotOthers": "B：Blob 面向对象存储，不提供 SMB 挂载语义。C：Managed Disks 通常只能附加给一台 VM，不是共享文件系统。D：Table Storage 是键值存储，不提供文件系统接口。",
+      "mnemonic": "“共享盘找 Azure Files，对象找 Blob，独占盘找 Managed Disks。”",
+      "extension": "标准层与高级层的性能差异、SMB 版本与并发上限以官方文档为准。"
+    },
+    "services": [
+      "Azure Files"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-234",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】高性能计算作业需要亚毫秒级延迟、高吞吐的 NFS/SMB 文件系统，并能按需快速扩容容量与性能，成本不是首要考虑因素。推荐？",
+    "stemEn": "[Scenario] HPC jobs need sub-millisecond latency, high-throughput NFS/SMB file systems with fast capacity and performance scaling on demand, and cost is not the primary concern. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure NetApp Files",
+        "en": "Azure NetApp Files"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Files 标准层",
+        "en": "Azure Files standard tier"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Blob Storage 归档层",
+        "en": "Azure Blob Storage archive tier"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "亚毫秒延迟 + 高吞吐文件协议 + 快速扩容 + 成本不敏感。",
+      "framework": "性能效率（低延迟高吞吐文件服务）与卓越运营（托管 NAS）。",
+      "whyChosen": "Azure NetApp Files 是基于 NetApp 技术的高性能托管文件服务，提供低延迟、高吞吐的 NFS/SMB 卷，并可按容量/性能层级快速调整，适合 HPC 与数据库类工作负载。",
+      "whyNotOthers": "B：标准文件共享面向通用场景，性能不足以支撑亚毫秒 HPC 需求。C：归档层用于冷数据，延迟最高。D：Queue Storage 是消息队列，不是文件系统。",
+      "mnemonic": "“极致文件性能 → Azure NetApp Files；通用共享 → Azure Files。”",
+      "extension": "ANF 的容量池、服务级别与吞吐上限以官方文档为准；成本通常高于通用文件共享，需按性能需求评估。"
+    },
+    "services": [
+      "Azure NetApp Files"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-235",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "团队要构建数据湖，用 Spark / Hadoop 处理海量文件，需要目录级 ACL、POSIX 风格权限与分层命名空间（hierarchical namespace），并希望底层仍是对象存储。推荐？",
+    "stemEn": "A team is building a data lake to process massive files with Spark/Hadoop. It needs directory-level ACLs, POSIX-style permissions, and a hierarchical namespace, while keeping object storage underneath. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Data Lake Storage Gen2（启用分层命名空间的 Blob 存储）",
+        "en": "Azure Data Lake Storage Gen2 (Blob storage with hierarchical namespace enabled)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Files 标准文件共享",
+        "en": "Azure Files standard file share"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Managed Disks",
+        "en": "Azure Managed Disks"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "数据湖 + Spark/Hadoop + 目录级 ACL/POSIX + 分层命名空间 + 对象存储。",
+      "framework": "性能效率（大规模分析吞吐）与安全（细粒度目录权限）。",
+      "whyChosen": "ADLS Gen2 在 Blob 存储之上启用分层命名空间，提供目录/文件的 ACL 与 POSIX 式权限，并对 Spark/Hadoop 等分析引擎有优化，是多模态数据湖的推荐底层。",
+      "whyNotOthers": "B：Azure Files 面向共享文件访问，不面向大规模分析数据湖。C：Managed Disks 是块存储，非数据湖。D：Table Storage 是键值存储，不具备目录与文件语义。",
+      "mnemonic": "“数据湖 → ADLS Gen2（Blob + 分层命名空间 + ACL）。”",
+      "extension": "分层命名空间需在创建账户时启用，事后无法直接转换到现有账户；具体限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Data Lake Storage Gen2",
+      "Azure Blob Storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-236",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Files，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Files are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "支持 SMB 与 NFS 协议，可被 Windows/Linux 客户端与 Azure VM 挂载",
+        "en": "Supports SMB and NFS protocols and can be mounted by Windows/Linux clients and Azure VMs"
+      },
+      {
+        "id": "B",
+        "zh": "可通过 Azure File Sync 把文件缓存同步到本地 Windows Server",
+        "en": "Azure File Sync can cache and sync files to on-premises Windows Server"
+      },
+      {
+        "id": "C",
+        "zh": "只能通过 Azure 内部网络访问，无法通过 Internet 以 SAS 方式共享",
+        "en": "Can only be accessed over Azure internal networks and cannot be shared over the Internet via SAS"
+      },
+      {
+        "id": "D",
+        "zh": "提供快照与备份能力，可用于文件版本恢复",
+        "en": "Provides snapshots and backup capabilities for file version recovery"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "掌握 Azure Files 的协议支持、混合同步、快照备份与访问方式。",
+      "framework": "卓越运营（混合文件服务与备份）与可靠性（快照恢复）。",
+      "whyChosen": "Azure Files 支持 SMB/NFS、可通过 Azure File Sync 与本地协作，并提供共享快照与备份，A、B、D 均正确。",
+      "whyNotOthers": "C：Azure Files 支持通过公共终结点或专用终结点访问，并可借助 SAS/身份验证在受控条件下经 Internet 访问，故“只能内网、无法 SAS”错误。",
+      "mnemonic": "“Azure Files = 托管 SMB/NFS + File Sync + 快照备份。”",
+      "extension": "NFS 共享与身份验证模型（Windows AD DS / Entra Domain Services）有特定要求，具体以官方文档为准。"
+    },
+    "services": [
+      "Azure Files",
+      "Azure File Sync"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction",
+      "https://learn.microsoft.com/en-us/azure/storage/files/storage-sync-files-introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-237",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一个处理管道先写入临时对象，随后由另一进程“列出并处理”这些对象；团队要求一旦对象出现在列表中，其内容就是最终版本，且支持条件写与租约以避免并发覆盖。推荐的存储是？",
+    "stemEn": "[Scenario] A pipeline writes temp objects, then another process lists and processes them. The team requires that once an object appears in a listing its content is final, and that conditional writes and leases prevent concurrent overwrite. Recommended storage?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Blob Storage（提供强一致读取/列举语义，并支持租约与条件写）",
+        "en": "Azure Blob Storage (strongly consistent reads/listings with leases and conditional writes)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Files 标准共享",
+        "en": "Azure Files standard share"
+      },
+      {
+        "id": "C",
+        "zh": "本地临时磁盘",
+        "en": "Local temp disk"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "对象存储 + 列出即最终 + 条件写/租约 + 并发安全。",
+      "framework": "可靠性（一致性保证）与卓越运营（并发控制原语）。",
+      "whyChosen": "Azure Blob Storage 提供强一致的读取与列举语义，并支持租约（lease）与条件写（如 If-Match/ETag），可确保对象一旦可见即为最终版本并避免并发覆盖。",
+      "whyNotOthers": "B：Files 面向共享文件，不是对象列举管道模型。C：本地磁盘不具备持久性与多进程跨节点一致性。D：Table Storage 面向键值实体，不提供对象列举与租约语义。",
+      "mnemonic": "“对象列举管道 + 并发安全 → Blob（强一致 + 租约 + 条件写）。”",
+      "extension": "实现“原子发布”常配合追加 Blob 或临时 Blob 后再重命名/复制；具体一致性与租约细节以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-consistency-models"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-238",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "应用要持续把日志追加到同一个文件对象，并要求“追加”操作原子且高效。Azure 存储中最合适的 Blob 类型是？",
+    "stemEn": "An app continuously appends log entries to the same file-like object and needs atomic, efficient append operations. Which Blob type in Azure Storage is most appropriate?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Append Blob",
+        "en": "Append Blob"
+      },
+      {
+        "id": "B",
+        "zh": "Page Blob",
+        "en": "Page Blob"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Files 文件共享",
+        "en": "Azure Files file share"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Managed Disks",
+        "en": "Azure Managed Disks"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "单对象持续追加 + 原子追加操作 + 高效。",
+      "framework": "性能效率（写入模式匹配）与卓越运营（针对日志优化的类型）。",
+      "whyChosen": "Append Blob 专为追加写入设计，追加块操作是原子且高效的，适合日志与事件流写入。",
+      "whyNotOthers": "B：Page Blob 面向随机读写（如 VHD），不是追加优化。C：文件共享面向文件系统访问，不是单对象追加。D：Managed Disks 是块存储，不适合此写入模式。",
+      "mnemonic": "“日志追加 → Append Blob；随机读写盘 → Page Blob；大对象 → Block Blob。”",
+      "extension": "Append Blob 适合日志但单对象大小有限制，海量日志整合需配合生命周期与分层；具体限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-239",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "个人开发者要在 Azure 存放少量静态文件，要求总成本最低，可接受单个数据中心故障带来的风险，不需要高级性能。推荐配置？",
+    "stemEn": "An individual developer stores a small amount of static files in Azure and wants the lowest total cost, can accept the risk of a single-datacenter failure, and needs no advanced performance. Recommended configuration?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "标准通用 v2 存储账户 + 本地冗余（LRS）",
+        "en": "Standard general-purpose v2 storage account with locally redundant storage (LRS)"
+      },
+      {
+        "id": "B",
+        "zh": "高级（Premium）块 Blob 存储账户",
+        "en": "Premium block blob storage account"
+      },
+      {
+        "id": "C",
+        "zh": "通用 v2 + 读取访问异地冗余（RA-GRS）",
+        "en": "General-purpose v2 with read-access geo-redundant storage (RA-GRS)"
+      },
+      {
+        "id": "D",
+        "zh": "Azure NetApp Files 高级层",
+        "en": "Azure NetApp Files premium tier"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "少量静态文件 + 成本最低 + 可接受单机房风险 + 不需高级性能。",
+      "framework": "成本优化（选择足够的最低冗余与标准性能层）。",
+      "whyChosen": "标准通用 v2 + LRS 是最经济的通用对象存储组合，满足低成本要求且对非关键静态文件足够。",
+      "whyNotOthers": "B：高级账户单价更高，为低延迟 IO 付费而用不上。C：RA-GRS 提供跨区域只读副本，成本更高且此处不需要。D：NetApp Files 是高性能文件服务，成本远超需求。",
+      "mnemonic": "“够用最省选标准 + LRS；要好要快再升级层与冗余。”",
+      "extension": "冗余升级（如 LRS→ZRS/GRS）在部分账户类型下可变更；是否可用及成本差异以官方文档为准。"
+    },
+    "services": [
+      "Azure Storage",
+      "LRS"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview",
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-240",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】对象在创建后的头几天被频繁读取，之后几乎不再访问；团队希望系统自动把这些对象迁移到更低成本的层，而不是每月人工检查。推荐？",
+    "stemEn": "[Scenario] Objects are read frequently in their first few days, then rarely accessed. The team wants the system to automatically move these objects to cheaper tiers instead of manual monthly checks. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "配置 Blob 生命周期管理策略，按创建/最后访问时间自动转层直至归档",
+        "en": "Configure a Blob lifecycle management policy to auto-tier by creation/last-access time, down to archive"
+      },
+      {
+        "id": "B",
+        "zh": "全部对象始终保留在热层",
+        "en": "Keep all objects in the hot tier permanently"
+      },
+      {
+        "id": "C",
+        "zh": "创建时直接全部放入归档层",
+        "en": "Put everything in the archive tier at creation"
+      },
+      {
+        "id": "D",
+        "zh": "每月手工下载再重新上传到低成本账户",
+        "en": "Manually download and re-upload to a cheaper account each month"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "自动迁移 + 基于时间/访问的转层 + 无需人工。",
+      "framework": "成本优化（自动化分层降本）与卓越运营（免手工运维）。",
+      "whyChosen": "生命周期管理策略可基于创建时间或最后访问时间自动执行转层与删除规则，正好覆盖数天后转为低成本层的需求。",
+      "whyNotOthers": "B：长期保留在热层无法降本。C：创建即归档会让初始几天的频繁读取变得昂贵且有解冻延迟。D：手工流程易漏且成本高。",
+      "mnemonic": "“自动降本 → 生命周期策略（热→冷→归档）。”",
+      "extension": "生命周期规则、最后访问时间追踪的开销与最短存储期以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Lifecycle management"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-241",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Blob Storage 的访问层，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Blob Storage access tiers are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "归档层单位存储成本最低，但读取前通常需要解冻（rehydrate），并可能产生取回费用",
+        "en": "The archive tier has the lowest storage cost per GB, but reads usually require rehydration and may incur retrieval charges"
+      },
+      {
+        "id": "B",
+        "zh": "热层适合频繁访问的对象，单位读取成本相对更低",
+        "en": "The hot tier suits frequently accessed objects and has relatively lower access costs"
+      },
+      {
+        "id": "C",
+        "zh": "冷层与归档层的取回成本完全相同",
+        "en": "The cool and archive tiers have exactly the same retrieval cost"
+      },
+      {
+        "id": "D",
+        "zh": "访问层在对象创建后永远无法更改",
+        "en": "An object's access tier can never be changed after creation"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": {
+      "requirement": "理解各访问层的存储成本、取回成本与可变更性。",
+      "framework": "成本优化（存储与访问成本权衡）。",
+      "whyChosen": "归档层存储最便宜但读取需解冻且有取回费；热层存储贵但访问便宜，适合频繁读取，A、B 正确。",
+      "whyNotOthers": "C：各层取回费用不同，归档通常更贵且有解冻时间，说“完全相同”错误。D：访问层可在对象级别或通过生命周期策略更改，说“永远无法更改”错误。",
+      "mnemonic": "“越冷存储越便宜、访问越贵；层可以改，冷层有解冻成本。”",
+      "extension": "冷层/归档层存在最短存储期，提前删除/转层可能产生提前删除费用；具体计费以官方定价文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Access tiers"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-storage-tiers"
+    ],
+    "flags": [
+      "待核对：冷层/归档层的最短存储期与取回计费细节（以官方定价文档为准）"
+    ]
+  },
+  {
+    "id": "D2-242",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】数据平台需要每天全量扫描近 30 天的日志生成报表，历史日志（数月到数年）仅偶尔做回溯查询；存储与查询成本都必须压到最低，且回溯查询可以等待分钟级处理时间。推荐的分层与查询策略是？",
+    "stemEn": "[Scenario] A data platform scans the last 30 days of logs daily for reports; older logs (months to years) are only occasionally queried. Both storage and query costs must be minimized, and retrospective queries can wait minutes. Recommended tiering and query strategy?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "近期数据放热层供日常扫描，历史数据放冷/归档层，回溯时批量解冻并把结果写回热层缓存复用",
+        "en": "Keep recent data in the hot tier for daily scans; move older data to cool/archive; for retrospectives, batch-rehydrate and write results back to a hot-tier cache for reuse"
+      },
+      {
+        "id": "B",
+        "zh": "所有日志始终放热层以避免任何延迟",
+        "en": "Keep all logs in the hot tier to avoid any latency"
+      },
+      {
+        "id": "C",
+        "zh": "所有日志一律放归档层，日常报表也直接查询归档",
+        "en": "Put all logs in archive and query archive directly for daily reports"
+      },
+      {
+        "id": "D",
+        "zh": "把日志全部迁移到高性能块存储并保留全量副本",
+        "en": "Move all logs to high-performance block storage and keep full copies"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "每日热扫描 + 历史低频回溯 + 成本最低 + 回溯可容忍分钟级延迟。",
+      "framework": "成本优化（分层与解冻策略）与性能效率（热数据就近查询）。",
+      "whyChosen": "把近期热数据留在热层保证日常扫描性能，历史数据下沉到冷/归档层降低存储成本；回溯时批量解冻并缓存结果，避免重复解冻，满足可等待分钟级延迟的约束。",
+      "whyNotOthers": "B：全热层成本最高。C：日常报表直接扫归档会造成高额取回与延迟，不可行。D：高性能块存储单价最高，冷数据存这里严重浪费。",
+      "mnemonic": "“热数据算得快，冷数据存得省，回溯靠批量解冻 + 结果缓存。”",
+      "extension": "解冻的优先级（标准/高优先级）会影响时间与成本；分层天数与归档最短存储期以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Access tiers",
+      "Lifecycle management"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-243",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某交互式应用对对象存储的延迟与 IOPS 要求很高（亚毫秒级、大量随机小读写），预算相对宽松，希望获得专用性能。推荐的存储类型是？",
+    "stemEn": "An interactive app demands very low latency and high IOPS from object storage (sub-millisecond, many random small reads/writes), has a relatively flexible budget, and wants dedicated performance. Recommended storage type?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "高级（Premium）块 Blob 存储账户",
+        "en": "Premium block blob storage account"
+      },
+      {
+        "id": "B",
+        "zh": "标准通用 v2 + 归档层",
+        "en": "Standard general-purpose v2 with the archive tier"
+      },
+      {
+        "id": "C",
+        "zh": "标准通用 v2 + 冷层",
+        "en": "Standard general-purpose v2 with the cool tier"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Files 标准层",
+        "en": "Azure Files standard tier"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "低延迟 + 高 IOPS + 随机小读写 + 预算可接受。",
+      "framework": "性能效率（性能层级匹配延迟敏感负载）与成本优化（为性能付费而非存储省费）。",
+      "whyChosen": "高级块 Blob 存储账户使用 SSD 类介质，面向低延迟、高事务率的小对象随机读写，正好匹配交互式应用的性能要求。",
+      "whyNotOthers": "B/C：归档与冷层为降低存储成本而设计，延迟高，与低延迟需求背道而驰。D：标准文件层延迟高于高级块 Blob，且面向文件共享而非高 IOPS 对象访问。",
+      "mnemonic": "“要低延迟高 IOPS 的对象 → Premium 块 Blob；要省 → 标准 + 冷/归档。”",
+      "extension": "高级账户通常不支持访问层分层，且与标准账户的计费方式不同；具体限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Premium block blob"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/premium-block-blob-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-244",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于降低 Azure 存储总体拥有成本的做法，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about reducing Azure Storage total cost of ownership are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "用生命周期管理把长期未访问的对象自动移到更低成本的访问层",
+        "en": "Use lifecycle management to auto-move long-unaccessed objects to cheaper access tiers"
+      },
+      {
+        "id": "B",
+        "zh": "清理长期未附加的托管磁盘等闲置资源，它们即使未使用也会持续计费",
+        "en": "Clean up idle resources such as long-unattached managed disks, which keep billing even when unused"
+      },
+      {
+        "id": "C",
+        "zh": "不分场景把所有数据一律设为归档层，一定是成本最低的选择",
+        "en": "Set all data to the archive tier regardless of scenario, which is always the cheapest choice"
+      },
+      {
+        "id": "D",
+        "zh": "在业务可接受的范围内选择合适的冗余级别（如 LRS/ZRS 而非 GRS）",
+        "en": "Choose an appropriate redundancy level within business tolerance (e.g., LRS/ZRS instead of GRS)"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ],
+    "analysis": {
+      "requirement": "识别真正能降低总成本的做法与“一刀切”误区。",
+      "framework": "成本优化（分层、清理闲置、选择合适冗余）。",
+      "whyChosen": "生命周期分层、清理闲置资源、按需选择更低冗余级别都是被验证的降本手段，A、B、D 正确。",
+      "whyNotOthers": "C：全部放归档层会带来高额取回费用与解冻延迟，对频繁访问的数据反而更贵，不是普适最低成本。",
+      "mnemonic": "“降本三招：分层 + 清闲置 + 用够的冗余。”",
+      "extension": "冗余级别变更的可用性与限制、空闲磁盘识别方法以官方文档为准；成本需结合访问费用综合评估。"
+    },
+    "services": [
+      "Azure Storage",
+      "Lifecycle management",
+      "Storage redundancy"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview",
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-245",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】视频平台把原始视频文件存入对象存储，热点内容通过全球 CDN 分发；原始文件上传后立即可读、偶尔会被回源读取，但直接读取频率不高。团队希望在“可立即读取”和“低成本”之间取得平衡。推荐？",
+    "stemEn": "[Scenario] A video platform stores original video files in object storage and distributes hot content via a global CDN. Originals must be immediately readable after upload, are occasionally pulled by the CDN, but are not read directly often. The team wants a balance between immediate readability and low cost. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "原始文件放冷层（可立即读取）+ CDN/Front Door 缓存热点 + 生命周期策略管理后续转层",
+        "en": "Keep originals in the cool tier (immediately readable) + cache hot content with CDN/Front Door + use lifecycle policies for later tiering"
+      },
+      {
+        "id": "B",
+        "zh": "全部放热层且不使用 CDN",
+        "en": "Keep everything in the hot tier and skip the CDN"
+      },
+      {
+        "id": "C",
+        "zh": "全部放归档层，回源时才临时解冻",
+        "en": "Put everything in archive and rehydrate only when the CDN pulls"
+      },
+      {
+        "id": "D",
+        "zh": "迁移到 Azure Files 并通过 SMB 分发",
+        "en": "Move to Azure Files and distribute over SMB"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "上传后立即可读 + 低频回源 + 全球分发 + 成本低。",
+      "framework": "成本优化（冷层 + CDN 缓存）与性能效率（就近分发）。",
+      "whyChosen": "冷层可立即读取且单位存储成本低于热层，配合 CDN/Front Door 缓存热点内容减少回源，生命周期策略可把更冷内容进一步下沉，兼顾可读性与成本。",
+      "whyNotOthers": "B：全热层成本高且未利用 CDN 的就近加速。C：归档层不能立即读取，回源需解冻会造成延迟与费用，违背“上传后立即可读”。D：SMB 文件共享不适合作为全球视频分发源。",
+      "mnemonic": "“要立即读就别放归档；热点交给 CDN，冷文件放冷层。”",
+      "extension": "若访问极端稀疏，可对原始文件先转冷层、再转归档，并保留 CDN 边缘缓存；具体分层与回源计费以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Azure Front Door",
+      "Lifecycle management"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+      "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-246",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "single",
+    "difficulty": 1,
+    "stem": "运维人员误删了包含重要对象的 Blob 容器，希望在保留期内能整体恢复。应提前启用的保护是？",
+    "stemEn": "An operator accidentally deleted a Blob container holding important objects and wants to recover it within a retention window. Which protection should have been enabled in advance?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Blob 软删除（soft delete）",
+        "en": "Blob soft delete"
+      },
+      {
+        "id": "B",
+        "zh": "生命周期管理策略",
+        "en": "Lifecycle management policy"
+      },
+      {
+        "id": "C",
+        "zh": "只提高冗余级别",
+        "en": "Only raise the redundancy level"
+      },
+      {
+        "id": "D",
+        "zh": "静态网站托管",
+        "en": "Static website hosting"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "容器/对象误删 + 保留期内恢复。",
+      "framework": "可靠性（可恢复性）与卓越运营（防止人为误操作）。",
+      "whyChosen": "Blob 软删除保留被删除的 Blob 与容器一段时间，可在保留期内恢复，是防误删的基础能力。",
+      "whyNotOthers": "B：生命周期策略用于自动转层/删除，不能恢复已删数据。C：冗余级别是持久性/容灾，不防误删。D：静态网站托管与删除恢复无关。",
+      "mnemonic": "“防误删两步走：软删除 + 版本控制（可选再加不可变）。”",
+      "extension": "容器软删除与 Blob 软删除需分别启用；保留期与恢复操作以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Soft delete"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-247",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】法规要求某些记录在设定的保留期内既不能被修改也不能被删除（WORM），即使是存储账户管理员也不能绕过，同时要支持法律保留（legal hold）以冻结对象。推荐？",
+    "stemEn": "[Scenario] Regulations require certain records to be immutable during a set retention period (WORM), not even bypassable by a storage account administrator, and legal hold must be supported to freeze objects. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Blob 不可变存储（基于时间的保留策略 + 法律保留）",
+        "en": "Blob immutable storage (time-based retention policy + legal hold)"
+      },
+      {
+        "id": "B",
+        "zh": "仅启用软删除",
+        "en": "Enable soft delete only"
+      },
+      {
+        "id": "C",
+        "zh": "仅使用异地冗余复制",
+        "en": "Use geo-redundant replication only"
+      },
+      {
+        "id": "D",
+        "zh": "仅对数据加密",
+        "en": "Encrypt the data only"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "WORM 不可篡改不可删除 + 管理员也不可绕过 + 法律保留。",
+      "framework": "合规（不可变留存）与可靠性（防篡改）。",
+      "whyChosen": "不可变存储以基于时间的保留策略锁定对象，在保留期内拒绝修改与删除；法律保留可无限期冻结对象直到解除，满足 WORM 与诉讼留证需求。",
+      "whyNotOthers": "B：软删除只是延后删除、可被提前清除，不具备不可篡改保证。C：异地冗余只提高持久性，不防篡改。D：加密保护机密性，不阻止删除或修改。",
+      "mnemonic": "“WORM → 不可变存储：时间保留 + 法律保留。”",
+      "extension": "时间保留策略锁定后是否可以解除、以及迁移/删除受限以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Immutable storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-248",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Storage 的冗余选项，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Storage redundancy options are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "本地冗余（LRS）在单个数据中心内保留多份副本，可抵抗单个硬件/机架故障",
+        "en": "Locally redundant storage (LRS) keeps multiple copies within a single datacenter and tolerates individual hardware/rack failures"
+      },
+      {
+        "id": "B",
+        "zh": "异地冗余（GRS）把数据复制到配对区域，次级区域的副本默认不可写入（可升级为可读）",
+        "en": "Geo-redundant storage (GRS) replicates to a paired region; the secondary copy is read-only by default unless upgraded to read-access"
+      },
+      {
+        "id": "C",
+        "zh": "区域冗余（ZRS）可以保护整个区域级别的故障",
+        "en": "Zone-redundant storage (ZRS) protects against a full region-level failure"
+      },
+      {
+        "id": "D",
+        "zh": "冗余级别越高，单位存储价格一定越低",
+        "en": "The higher the redundancy level, the lower the storage price always is"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": {
+      "requirement": "区分 LRS/ZRS/GRS 的保护范围与可读性。",
+      "framework": "可靠性（冗余范围）与成本优化（冗余级别与价格关系）。",
+      "whyChosen": "LRS 在同机房内提供多副本；GRS 复制到配对区域且次级默认可读性受限，A、B 正确。",
+      "whyNotOthers": "C：ZRS 保护的是同区域内的可用区故障，不覆盖整区域故障。D：冗余级别越高价格通常越高，说法错误。",
+      "mnemonic": "“单机房 LRS，同区多区 ZRS，跨区 GRS，跨区可读 RA-GRS。”",
+      "extension": "GRS 的次级区域为异步复制，RPO 非零；ZRS 与 GRS 的可用组合（如 GZRS）以官方文档为准。"
+    },
+    "services": [
+      "Azure Storage",
+      "LRS",
+      "ZRS",
+      "GRS"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-249",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "企业要求存储服务默认对静态数据加密，同时希望进一步使用企业自己托管的密钥做附加加密。推荐？",
+    "stemEn": "An enterprise requires storage to encrypt data at rest by default and wants to add an extra layer using its own managed keys. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "服务端加密（平台管理密钥）+ 可选的客户自管密钥（CMK）",
+        "en": "Service-side encryption (platform-managed keys) + optional customer-managed keys (CMK)"
+      },
+      {
+        "id": "B",
+        "zh": "完全不加密，仅靠网络隔离",
+        "en": "No encryption at all, relying only on network isolation"
+      },
+      {
+        "id": "C",
+        "zh": "仅在数据传输时加密",
+        "en": "Encrypt only data in transit"
+      },
+      {
+        "id": "D",
+        "zh": "仅依赖客户端自行加密所有文件",
+        "en": "Rely solely on the client to encrypt all files"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "静态默认加密 + 企业自管密钥的附加控制。",
+      "framework": "安全（静态加密与密钥控制）与合规。",
+      "whyChosen": "Azure Storage 默认对静态数据做服务端加密，并支持使用 Azure Key Vault / 托管 HSM 中的客户自管密钥，满足企业自主控制密钥的需求。",
+      "whyNotOthers": "B：不加密不满足合规。C：传输加密不保护静态数据。D：仅客户端加密缺乏平台侧统一保障。",
+      "mnemonic": "“静态默认加密，要自主控制就加 CMK。”",
+      "extension": "密钥轮换、保管库与账户的绑定关系以及基础设施加密细节以官方文档为准。"
+    },
+    "services": [
+      "Azure Storage",
+      "Storage Service Encryption",
+      "Azure Key Vault"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-service-encryption"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-250",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】某企业的对象存储遭遇勒索软件：攻击者篡改/删除了大量对象，且异地区域也收到了复制的数据。团队要求事后能快速找回被覆盖前的历史版本，并尽量阻断删除行为。推荐的组合？",
+    "stemEn": "[Scenario] An enterprise's object storage is hit by ransomware: an attacker altered/deleted many objects and the secondary region received the replicated data too. The team needs to quickly recover pre-overwrite versions and block deletions as much as possible. Recommended combination?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "启用 Blob 版本控制 + 软删除，并配合不可变（WORM）保留策略与独立备份",
+        "en": "Enable Blob versioning + soft delete, plus immutable (WORM) retention policies and independent backups"
+      },
+      {
+        "id": "B",
+        "zh": "仅依赖 GRS 的异地副本，因为攻击者无法删除次级区域",
+        "en": "Rely only on GRS secondary copies because attackers cannot delete the secondary region"
+      },
+      {
+        "id": "C",
+        "zh": "只提高存储账户的冗余级别即可",
+        "en": "Just raise the storage account's redundancy level"
+      },
+      {
+        "id": "D",
+        "zh": "对象加密后即可自动阻止任何删除",
+        "en": "Encryption automatically prevents any deletion"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "快速找回旧版本 + 阻断删除 + 抵御跨区域复制带来的连带破坏。",
+      "framework": "可靠性（可恢复性）与安全（防篡改/纵深防御）。",
+      "whyChosen": "版本控制保留对象的历史版本、软删除提供删除缓冲、不可变保留策略阻止保留期内删除/覆盖，配合独立备份可应对加密密钥或账户级攻击，形成纵深防御。",
+      "whyNotOthers": "B：GRS 会近乎实时地把被破坏的数据复制到次级区域，不能作为防勒索的唯一手段。C：冗余只提高持久性，不防篡改。D：加密保护机密性，不影响删除权限。",
+      "mnemonic": "“防勒索三件套：版本控制 + 软删除 + 不可变，再加独立备份。”",
+      "extension": "版本控制会增加存储成本，需配合生命周期清理旧版本；具体保留与清理策略以官方文档为准。"
+    },
+    "services": [
+      "Azure Blob Storage",
+      "Versioning",
+      "Soft delete",
+      "Immutable storage"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview",
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview",
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-251",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于防止存储数据被未授权访问的保护措施，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about protecting stored data from unauthorized access are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "可用存储防火墙、专用终结点（private endpoint）/服务端点限制可访问的网络来源",
+        "en": "Storage firewalls and private endpoints/service endpoints can restrict which network sources may access the account"
+      },
+      {
+        "id": "B",
+        "zh": "SAS 令牌可限定到具体容器或对象的权限范围并设置过期时间",
+        "en": "SAS tokens can scope permissions to specific containers or objects and include expiry times"
+      },
+      {
+        "id": "C",
+        "zh": "推荐优先使用基于 Microsoft Entra ID 的 RBAC 授权，减少共享密钥的长期使用并做好轮换",
+        "en": "Prefer Microsoft Entra ID-based RBAC, reduce long-term use of shared keys, and rotate them"
+      },
+      {
+        "id": "D",
+        "zh": "关闭匿名公共访问对安全性没有实质影响，可以忽略",
+        "en": "Disabling anonymous public access has no real security impact and can be ignored"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "网络、令牌与身份三个层面的访问保护。",
+      "framework": "安全（最小权限、网络隔离、凭据管理）。",
+      "whyChosen": "网络限制、最小权限 SAS、优先使用 Entra ID RBAC 都是降低未授权访问风险的推荐做法，A、B、C 正确。",
+      "whyNotOthers": "D：允许匿名公共访问会无意中暴露数据，关闭它是重要的安全基线，说“无影响”错误。",
+      "mnemonic": "“三层设防：网络（防火墙/私有终结点）+ 身份（RBAC）+ 令牌（最小权限 SAS）。”",
+      "extension": "禁用共享密钥访问、允许受信任服务绕过与专用终结点策略等设置以官方文档为准。"
+    },
+    "services": [
+      "Azure Storage",
+      "Entra ID",
+      "Private endpoint",
+      "SAS"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security",
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-252",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某工作负载要求在同区域内抵抗数据中心/可用区级别的故障，但暂不需要跨区域容灾，且希望比 GRS 更省成本。推荐的冗余是？",
+    "stemEn": "A workload must survive datacenter/AZ-level failures within the same region, does not yet need cross-region protection, and wants to cost less than GRS. Recommended redundancy?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "区域冗余存储（ZRS）",
+        "en": "Zone-redundant storage (ZRS)"
+      },
+      {
+        "id": "B",
+        "zh": "异地冗余存储（GRS）",
+        "en": "Geo-redundant storage (GRS)"
+      },
+      {
+        "id": "C",
+        "zh": "本地冗余存储（LRS）",
+        "en": "Locally redundant storage (LRS)"
+      },
+      {
+        "id": "D",
+        "zh": "读取访问异地冗余（RA-GZRS）",
+        "en": "Read-access geo-zone-redundant storage (RA-GZRS)"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "同区域内抵抗机房/可用区故障 + 暂不跨区 + 成本低于 GRS。",
+      "framework": "可靠性（区域冗余）与成本优化（按需选择冗余）。",
+      "whyChosen": "ZRS 在同一区域的多个可用区之间同步复制数据，可抵抗机房/可用区级故障，通常在满足区域容灾的前提下比 GRS 成本更低。",
+      "whyNotOthers": "B/D：GRS/RA-GZRS 提供跨区域副本，成本更高，超出当前需求。C：LRS 只在单机房内冗余，无法抵抗机房级故障。",
+      "mnemonic": "“要先防机房故障、又不想跨区付费 → ZRS。”",
+      "extension": "并非所有区域与账户类型都支持 ZRS；可组合为 GZRS 获得区域 + 跨区冗余，具体可用性以官方文档为准。"
+    },
+    "services": [
+      "Azure Storage",
+      "ZRS"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-253",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "设备遥测事件每秒产生数十万条，需要高吞吐缓冲、分区与顺序保留，供下游消费者按偏移量读取。推荐的集成组件是？",
+    "stemEn": "Device telemetry produces hundreds of thousands of events per second. The system needs high-throughput buffering, partitioning, and ordered retention for downstream consumers reading by offset. Recommended integration component?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Event Hubs",
+        "en": "Azure Event Hubs"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Service Bus 队列",
+        "en": "Azure Service Bus queue"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Queue Storage",
+        "en": "Azure Queue Storage"
+      },
+      {
+        "id": "D",
+        "zh": "直接让设备写入 Azure SQL Database",
+        "en": "Have devices write directly to Azure SQL Database"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "超大规模事件流 + 分区 + 顺序保留 + 偏移读取。",
+      "framework": "性能效率（高吞吐摄取）与可靠性（分区与回放）。",
+      "whyChosen": "Event Hubs 是为大规模事件流摄取设计的服务，支持分区、按偏移量读取与事件保留，可轻松承载每秒数十万条事件。",
+      "whyNotOthers": "B：Service Bus 更侧重带确认与事务语义的业务消息，不适合海量遥测摄取。C：Queue Storage 是简单队列，吞吐与分区回放能力有限。D：设备直写关系数据库会造成瓶颈且无缓冲。",
+      "mnemonic": "“海量事件流 → Event Hubs；业务消息队列 → Service Bus。”",
+      "extension": "分区数影响并行消费与顺序保证，保留期与吞吐单位（TU/PU）以官方文档为准。"
+    },
+    "services": [
+      "Azure Event Hubs"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-254",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】团队要把本地 SQL Server 中持续变化的数据（新增/更新/删除）增量同步到数据湖，希望用托管服务、可视化配置与调度，避免写复杂脚本。推荐？",
+    "stemEn": "[Scenario] A team must incrementally sync continuously changing data (inserts/updates/deletes) from on-prem SQL Server to a data lake, preferring a managed service with visual configuration and scheduling rather than complex scripts. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Data Factory 复制活动 + 变更跟踪/CDC 增量读取，目标写入 ADLS/Synapse",
+        "en": "Azure Data Factory copy activity with change tracking/CDC for incremental reads, writing to ADLS/Synapse"
+      },
+      {
+        "id": "B",
+        "zh": "每天用脚本做全量导出覆盖",
+        "en": "Use a script to export a full copy and overwrite daily"
+      },
+      {
+        "id": "C",
+        "zh": "用 Azure Logic Apps 处理 TB 级批量抽取",
+        "en": "Use Azure Logic Apps for TB-scale batch extraction"
+      },
+      {
+        "id": "D",
+        "zh": "在数据库上手工导出 CSV 并邮件发送",
+        "en": "Manually export CSV from the database and email it"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "本地源 + 增量同步 + 托管可视化 + 调度。",
+      "framework": "卓越运营（托管编排与低代码）与性能效率（增量而非全量）。",
+      "whyChosen": "Data Factory 可通过自托管 Integration Runtime 连接本地 SQL Server，利用变更跟踪/CDC 做增量读取，并以可视化管道调度写入数据湖，避免自写脚本。",
+      "whyNotOthers": "B：全量覆盖浪费资源且窗口长，无法感知删除。C：Logic Apps 面向工作流编排，不适合 TB 级批量数据移动。D：手工导出非自动化、易错且难扩展。",
+      "mnemonic": "“本地库 → 数据湖增量：Data Factory + IR + CDC。”",
+      "extension": "变更跟踪需在源库启用并有其要求；CDC 的保留窗口与源库版本限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Data Factory",
+      "Self-hosted Integration Runtime",
+      "Azure Data Lake Storage Gen2"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/data-factory/copy-activity-overview",
+      "https://learn.microsoft.com/en-us/azure/data-factory/introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-255",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "关于 Azure Data Factory，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Data Factory are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "自托管 Integration Runtime 可以访问本地网络中的数据源",
+        "en": "A self-hosted Integration Runtime can access data sources in on-premises networks"
+      },
+      {
+        "id": "B",
+        "zh": "管道（pipeline）由活动组成，可按计划或事件触发运行",
+        "en": "A pipeline consists of activities and can run on a schedule or via event triggers"
+      },
+      {
+        "id": "C",
+        "zh": "Data Factory 必须先把所有数据复制到自己的内置存储中才能进行任何处理",
+        "en": "Data Factory must first copy all data into its own built-in storage before any processing"
+      },
+      {
+        "id": "D",
+        "zh": "Data Factory 只能连接 Azure 内的云数据源，无法连接本地数据库",
+        "en": "Data Factory can only connect to cloud data sources in Azure, not on-premises databases"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": {
+      "requirement": "掌握 Data Factory 的连接能力与编排模型。",
+      "framework": "卓越运营（编排、调度与混合连接）。",
+      "whyChosen": "自托管 IR 让 ADF 触达本地数据源；管道由活动组成并支持调度/事件触发，A、B 正确。",
+      "whyNotOthers": "C：ADF 支持直接在源与目标之间移动数据，无需先落入自身存储。D：借助自托管 IR 可连接本地数据库，说明其“只能连云”错误。",
+      "mnemonic": "“ADF = 连接器 + 活动/管道 + IR（本地可达）。”",
+      "extension": "映射数据流、托管专用终结点与数据移动的性能优化以官方文档为准。"
+    },
+    "services": [
+      "Azure Data Factory",
+      "Integration Runtime"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime",
+      "https://learn.microsoft.com/en-us/azure/data-factory/introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-256",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "企业需要与合作伙伴交换 EDI/X12 业务文档，并做可视化的格式映射、转换与审批流程，属于低代码的业务集成交互而非大批量数据移动。推荐？",
+    "stemEn": "An enterprise must exchange EDI/X12 business documents with partners and do visual format mapping, transformation, and approval flows. This is low-code business integration rather than bulk data movement. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Logic Apps（配合集成账户做 B2B/EDI 集成）",
+        "en": "Azure Logic Apps (with an integration account for B2B/EDI)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Data Factory 复制活动",
+        "en": "Azure Data Factory copy activity"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Event Hubs",
+        "en": "Azure Event Hubs"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Blob Storage 定时导出",
+        "en": "Scheduled export to Azure Blob Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "B2B/EDI 文档交换 + 格式映射 + 审批工作流 + 低代码。",
+      "framework": "卓越运营（工作流编排与低代码）与集成（企业级 B2B）。",
+      "whyChosen": "Logic Apps 擅长事件驱动的工作流编排，配合集成账户可处理 EDI/X12、AS2 等 B2B 场景，并支持可视化映射与审批流程。",
+      "whyNotOthers": "B：Data Factory 面向数据移动与转换，不是 B2B 工作流引擎。C：Event Hubs 是事件流摄取。D：定时导出不具备映射与审批能力。",
+      "mnemonic": "“数据搬运用 ADF；业务/EDI 工作流用 Logic Apps。”",
+      "extension": "集成账户提供 B2B 架构、协议与映射资源，其定价与区域可用性以官方文档为准。"
+    },
+    "services": [
+      "Azure Logic Apps",
+      "Integration Account"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-257",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】传感器事件流需要：①持续摄取并保留可回放的原始流；②按 1 分钟滑动窗口实时聚合成告警指标；③原始事件同时落盘到数据湖供后续批处理。请推荐集成方案。",
+    "stemEn": "[Scenario] A sensor event stream requires: (1) continuous ingestion with replayable raw retention; (2) real-time 1-minute sliding-window aggregation into alerting metrics; (3) raw events landed in a data lake for later batch processing. Recommend the integration design.",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Event Hubs 摄取（启用 Capture 落湖）+ Stream Analytics 做窗口聚合与告警，输出到 ADLS/Power BI",
+        "en": "Event Hubs for ingestion (with Capture to the lake) + Stream Analytics for windowed aggregation and alerting, output to ADLS/Power BI"
+      },
+      {
+        "id": "B",
+        "zh": "Data Factory 每 5 分钟轮询设备拉取数据",
+        "en": "Data Factory polling devices every 5 minutes"
+      },
+      {
+        "id": "C",
+        "zh": "Service Bus 主题做点对点业务消息传递",
+        "en": "Service Bus topics for point-to-point business messaging"
+      },
+      {
+        "id": "D",
+        "zh": "设备直接写入关系数据库，再由报表工具轮询",
+        "en": "Devices write directly to a relational database that report tools poll"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "高吞吐摄取 + 可回放保留 + 实时窗口聚合 + 原始落湖。",
+      "framework": "性能效率（流式处理）与卓越运营（摄取与批处理共用同一数据源）。",
+      "whyChosen": "Event Hubs 提供高吞吐摄入与可回放保留，Capture 可把原始事件自动落盘到数据湖；Stream Analytics 读取事件流做时间窗口聚合并输出告警与下游，三者组合覆盖全部三点。",
+      "whyNotOthers": "B：轮询远达不到实时窗口聚合要求。C：Service Bus 面向业务消息而非海量遥测摄取。D：设备直写数据库无缓冲且难支撑高吞吐，报表轮询也不是实时告警。",
+      "mnemonic": "“事件流 = Event Hubs 进（Capture 落湖）+ Stream Analytics 算。”",
+      "extension": "窗口类型（滑动/翻转/会话）、Capture 的文件格式与分区，以及 Stream Analytics 的吞吐单位以官方文档为准。"
+    },
+    "services": [
+      "Azure Event Hubs",
+      "Event Hubs Capture",
+      "Azure Stream Analytics",
+      "Azure Data Lake Storage Gen2"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about",
+      "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-capture-overview",
+      "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-introduction"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-258",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于数据集成场景的组件选择，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about choosing components for data integration scenarios are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Data Factory / Synapse Pipelines 适合可调度的大规模批量数据移动与转换",
+        "en": "Data Factory / Synapse Pipelines suit schedulable, large-scale batch data movement and transformation"
+      },
+      {
+        "id": "B",
+        "zh": "Event Hubs 适合高吞吐事件流的摄取，并支持按分区回放",
+        "en": "Event Hubs suits high-throughput event-stream ingestion and supports replay by partition"
+      },
+      {
+        "id": "C",
+        "zh": "Service Bus 适合需要队列/主题、会话与确认机制的业务消息，而非海量遥测摄取",
+        "en": "Service Bus suits business messaging with queues/topics, sessions, and ack semantics rather than massive telemetry ingestion"
+      },
+      {
+        "id": "D",
+        "zh": "Logic Apps 是替代 Data Factory 做 TB 级批处理 ETL 的首选",
+        "en": "Logic Apps is the first choice to replace Data Factory for TB-scale batch ETL"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "按场景（批量/流/消息/工作流）匹配正确的集成组件。",
+      "framework": "卓越运营（工具定位匹配）与性能效率（吞吐与模式匹配）。",
+      "whyChosen": "A、B、C 分别正确对应批量数据移动、高吞吐事件流与业务消息队列的定位。",
+      "whyNotOthers": "D：Logic Apps 面向工作流/集成编排，不适合承载 TB 级批处理 ETL，批量 ETL 应以 Data Factory / Synapse Pipelines 为主。",
+      "mnemonic": "“批量 ADF，流 Event Hubs，消息 Service Bus，工作流 Logic Apps。”",
+      "extension": "跨组件组合（事件流触发 ADF、Logic Apps 调用 ADF）是常见模式；各服务配额与限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Data Factory",
+      "Azure Event Hubs",
+      "Azure Service Bus",
+      "Azure Logic Apps"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/data-factory/introduction",
+      "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about",
+      "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-259",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "数据以 CSV/Parquet 文件形式存放在数据湖中，分析师希望直接用 T-SQL 做即席查询，不希望启动或维护常驻计算集群，并按查询付费。推荐？",
+    "stemEn": "Data sits in a data lake as CSV/Parquet files. Analysts want ad-hoc queries in plain T-SQL, do not want to start or maintain always-on compute clusters, and want pay-per-query pricing. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Synapse Analytics 的无服务器 SQL 池（serverless SQL pool）",
+        "en": "Azure Synapse Analytics serverless SQL pool"
+      },
+      {
+        "id": "B",
+        "zh": "Azure SQL Database 单实例",
+        "en": "A single Azure SQL Database instance"
+      },
+      {
+        "id": "C",
+        "zh": "把文件下载到 Excel 本地分析",
+        "en": "Download files to Excel for local analysis"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Table Storage",
+        "en": "Azure Table Storage"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "数据湖文件 + T-SQL 即席查询 + 无常驻集群 + 按查询付费。",
+      "framework": "成本优化（按用量付费）与性能效率（直接查询数据湖）。",
+      "whyChosen": "Synapse 无服务器 SQL 池可直接对数据湖中的文件执行 T-SQL 查询，无需预置集群，按处理的数据量计费，正好匹配即席分析需求。",
+      "whyNotOthers": "B：Azure SQL Database 需要先加载数据，不能直接查询数据湖文件。C：Excel 无法应对大规模数据。D：Table Storage 不支持 T-SQL 与文件格式查询。",
+      "mnemonic": "“数据湖上跑 T-SQL、按查询付费 → Serverless SQL 池。”",
+      "extension": "无服务器 SQL 池对文件格式（Parquet/CSV/JSON）与外部表支持良好，性能受文件大小与分区影响；具体计费以官方文档为准。"
+    },
+    "services": [
+      "Azure Synapse Analytics",
+      "Serverless SQL pool"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/on-demand-workspace-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-260",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "业务用户希望自助式地连接多个数据源、建立语义模型并发布交互式报表与仪表板，无需编写代码。推荐？",
+    "stemEn": "Business users want self-service connections to multiple data sources, a semantic model, and interactive reports and dashboards with no coding. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Power BI（语义模型 + 报表与仪表板）",
+        "en": "Power BI (semantic model + reports and dashboards)"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Blob Storage 静态文件",
+        "en": "Static files in Azure Blob Storage"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Service Bus",
+        "en": "Azure Service Bus"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Firewall",
+        "en": "Azure Firewall"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "自助式多源连接 + 语义模型 + 交互式报表 + 零代码。",
+      "framework": "卓越运营（自助分析）与性能效率（面向业务的呈现层）。",
+      "whyChosen": "Power BI 提供连接多种数据源、构建语义模型并发布交互式报表与仪表板的能力，面向业务用户零代码使用。",
+      "whyNotOthers": "B：静态文件无法支撑交互式分析与建模。C：Service Bus 是消息中间件。D：Azure Firewall 是网络安全组件。",
+      "mnemonic": "“自助 BI → Power BI；底层大数据算力 → Synapse/Databricks。”",
+      "extension": "语义模型可承载行级安全与刷新策略；大型模型可结合专用容量与增量刷新，具体以官方文档为准。"
+    },
+    "services": [
+      "Power BI"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-261",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于 Azure Synapse Analytics 的分析能力，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about Azure Synapse Analytics analytical capabilities are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "无服务器 SQL 池可直接查询数据湖中的文件，按实际查询量计费",
+        "en": "The serverless SQL pool can query files in the data lake directly and bills by actual query volume"
+      },
+      {
+        "id": "B",
+        "zh": "专用 SQL 池（预配）适合稳定的 PB 级数仓负载，并可通过暂停（pause）停止计算计费",
+        "en": "The dedicated SQL pool (provisioned) suits steady PB-scale warehousing and can be paused to stop compute billing"
+      },
+      {
+        "id": "C",
+        "zh": "专用 SQL 池一旦部署就无法暂停，计算费用永远持续产生",
+        "en": "Once deployed, a dedicated SQL pool can never be paused and compute charges accrue forever"
+      },
+      {
+        "id": "D",
+        "zh": "Synapse 只能查询自身加载的数据，无法访问外部数据湖存储",
+        "en": "Synapse can only query data loaded into itself and cannot access external data lake storage"
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "analysis": {
+      "requirement": "区分无服务器与专用 SQL 池的查询模式、计费与暂停能力。",
+      "framework": "成本优化（按需与暂停）与性能效率（MPP 与数据湖直查）。",
+      "whyChosen": "无服务器池可直接查数据湖并按用量计费；专用池面向稳定大规模负载且支持暂停以停止计算计费，A、B 正确。",
+      "whyNotOthers": "C：专用池可以暂停，说“无法暂停、永远计费”错误。D：Synapse 支持查询外部数据湖（如 ADLS），说“只能查自身数据”错误。",
+      "mnemonic": "“无服务器按量查湖，专用池可暂停；两者都能访问数据湖。”",
+      "extension": "暂停/继续的耗时与最小计费时长、无服务器池的并发与限制以官方文档为准。"
+    },
+    "services": [
+      "Azure Synapse Analytics",
+      "Dedicated SQL pool",
+      "Serverless SQL pool"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/on-demand-workspace-overview",
+      "https://learn.microsoft.com/en-us/azure/synapse-analytics/overview-what-is"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-262",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "scenario",
+    "difficulty": 5,
+    "stem": "【场景】数据科学团队需要：在托管 Spark 上做大规模特征工程、交互式实验（Notebook 协作）、实验跟踪与模型注册，并与企业数据治理衔接，最终把模型交给应用调用。推荐的分析与 MLOps 组合？",
+    "stemEn": "[Scenario] A data-science team needs managed Spark for large-scale feature engineering, interactive experiments (collaborative notebooks), experiment tracking and model registration, alignment with enterprise data governance, and models served to applications. Recommended analytics and MLOps combination?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Azure Databricks（Spark/Notebook/Unity Catalog）+ Azure Machine Learning 做实验跟踪与模型注册",
+        "en": "Azure Databricks (Spark/notebooks/Unity Catalog) + Azure Machine Learning for experiment tracking and model registration"
+      },
+      {
+        "id": "B",
+        "zh": "仅用 Excel + 本地脚本",
+        "en": "Only Excel plus local scripts"
+      },
+      {
+        "id": "C",
+        "zh": "仅用 Azure SQL Database 存储训练数据并手工管理模型文件",
+        "en": "Only Azure SQL Database for training data with manually managed model files"
+      },
+      {
+        "id": "D",
+        "zh": "仅用 Azure Blob Storage 静态文件共享",
+        "en": "Only Azure Blob Storage static file sharing"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "托管 Spark + 协作 Notebook + 实验跟踪/模型注册 + 治理 + 模型服务。",
+      "framework": "性能效率（大规模 Spark）与卓越运营（MLOps 与治理）。",
+      "whyChosen": "Databricks 提供托管 Spark 与协作 Notebook，并可结合 Unity Catalog 做数据/模型治理；Azure Machine Learning 负责实验跟踪、模型注册与部署，形成端到端 MLOps。",
+      "whyNotOthers": "B/C/D：都缺乏托管 Spark、实验跟踪与治理能力，无法支撑规模化数据科学与 MLOps。",
+      "mnemonic": "“大数据科学在 Databricks，MLOps 与模型注册在 Azure Machine Learning。”",
+      "extension": "也可用 Databricks 自身的 MLflow 完成跟踪与注册；选型取决于治理与部署偏好，集成细节以官方文档为准。"
+    },
+    "services": [
+      "Azure Databricks",
+      "Azure Machine Learning",
+      "Unity Catalog"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/databricks/intro",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning"
+    ],
+    "flags": [
+      "待核对：Azure Databricks、Unity Catalog 与 Azure Machine Learning 的集成方式与命名（以官方文档为准）"
+    ]
+  },
+  {
+    "id": "D2-263",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "在开展分析之前，团队需要发现企业内外部的数据资产、了解数据的分类与血缘关系，以判断哪些数据可信、可用于分析。推荐？",
+    "stemEn": "Before analysis, the team must discover internal and external data assets and understand data classification and lineage to decide which data is trusted and usable. Recommended option?",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Microsoft Purview",
+        "en": "Microsoft Purview"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Monitor",
+        "en": "Azure Monitor"
+      },
+      {
+        "id": "C",
+        "zh": "Azure Firewall",
+        "en": "Azure Firewall"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Service Bus",
+        "en": "Azure Service Bus"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "analysis": {
+      "requirement": "数据资产发现 + 分类 + 血缘 + 可信度评估。",
+      "framework": "治理（数据目录与血缘）与卓越运营（提升分析效率）。",
+      "whyChosen": "Microsoft Purview 提供数据映射、自动分类、敏感信息识别与血缘追踪，帮助团队发现并评估数据资产，是分析前的治理底座。",
+      "whyNotOthers": "B：Azure Monitor 面向资源与应用监控。C：Azure Firewall 是网络安全。D：Service Bus 是消息中间件。",
+      "mnemonic": "“找数据、看分类、查血缘 → Purview。”",
+      "extension": "Purview 可扫描多种数据源并注册资产，扫描的权限与网络要求以官方文档为准。"
+    },
+    "services": [
+      "Microsoft Purview"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/purview/purview"
+    ],
+    "flags": []
+  },
+  {
+    "id": "D2-264",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "关于数据分析解决方案的组件分工，下列说法正确的有？（多选）",
+    "stemEn": "Which statements about the division of labor among data-analysis solution components are correct? (Choose all that apply.)",
+    "options": [
+      {
+        "id": "A",
+        "zh": "Synapse 可在同一工作区中结合 SQL 池、Spark 与数据集成能力",
+        "en": "Synapse can combine SQL pools, Spark, and data integration in one workspace"
+      },
+      {
+        "id": "B",
+        "zh": "Azure Databricks 提供基于 Spark 的协作式湖仓与 Notebook 环境",
+        "en": "Azure Databricks provides a collaborative, Spark-based lakehouse and notebook environment"
+      },
+      {
+        "id": "C",
+        "zh": "Power BI 负责语义建模与可视化呈现",
+        "en": "Power BI handles semantic modeling and visualization"
+      },
+      {
+        "id": "D",
+        "zh": "Azure Cosmos DB 可以完全取代大规模 MPP 数仓来承载 PB 级批处理扫描",
+        "en": "Azure Cosmos DB can fully replace a large-scale MPP warehouse for PB-scale batch scans"
+      }
+    ],
+    "answer": [
+      "A",
+      "B",
+      "C"
+    ],
+    "analysis": {
+      "requirement": "明确各分析组件的定位与正确分工。",
+      "framework": "性能效率（各司其职）与卓越运营（清晰的技术栈分层）。",
+      "whyChosen": "A、B、C 正确描述了 Synapse 的一体化分析、Databricks 的 Spark 湖仓与 Power BI 的建模呈现分工。",
+      "whyNotOthers": "D：Cosmos DB 面向低延迟事务型文档访问，不是为 PB 级批处理扫描设计的 MPP 数仓，不能替代 Synapse/专用 SQL 池等。",
+      "mnemonic": "“一体化分析 Synapse，Spark 湖仓 Databricks，呈现 Power BI。”",
+      "extension": "常见组合是 Databricks/Synapse 做加工、Power BI 做呈现、Purview 做治理；具体集成方式以官方文档为准。"
+    },
+    "services": [
+      "Azure Synapse Analytics",
+      "Azure Databricks",
+      "Power BI"
+    ],
+    "learn": [
+      "https://learn.microsoft.com/en-us/azure/synapse-analytics/overview-what-is",
+      "https://learn.microsoft.com/en-us/azure/databricks/intro",
+      "https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview"
+    ],
+    "flags": []
+  }
+]

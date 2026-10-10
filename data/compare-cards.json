@@ -1,0 +1,64 @@
+[
+  {
+    "id": "cc-storage",
+    "title": "存储方案选型对比卡",
+    "titleEn": "Storage options",
+    "rows": [
+      { "option": "Blob Storage", "bestFor": "非结构化对象：媒体、备份、日志、静态内容", "tradeoff": "非低延迟文档查询；分层/生命周期降本；归档有解冻延迟" },
+      { "option": "Azure Files", "bestFor": "SMB/NFS 文件共享，lift-and-shift 文件服务器", "tradeoff": "按共享容量/IO 计费；大规模对象分层不如 Blob" },
+      { "option": "Managed Disks", "bestFor": "VM 块存储、需要 OS 盘/数据盘", "tradeoff": "仅挂载到 VM；不能直接全球分发" },
+      { "option": "Cosmos DB", "bestFor": "全球低延迟的文档/键值/图，JSON 半结构化", "tradeoff": "以 RU 计费，跨区域复制增加成本；一致性级别需取舍" },
+      { "option": "Azure SQL", "bestFor": "关系型 OLTP/OLAP，强一致、T-SQL 生态", "tradeoff": "全球分发弱；扩展以垂直/只读副本/分片为主" },
+      { "option": "Azure Data Lake / Synapse", "bestFor": "大数据分析、批处理、PB 级数仓", "tradeoff": "面向分析而非事务型低延迟读写" }
+    ]
+  },
+  {
+    "id": "cc-database",
+    "title": "数据库选型对比卡",
+    "titleEn": "Database selection",
+    "rows": [
+      { "option": "Azure SQL Database", "bestFor": "SQL Server 兼容的托管 OLTP，改动小", "tradeoff": "无实例级特性（Agent/跨库/CLR）" },
+      { "option": "Azure SQL Managed Instance", "bestFor": "需要实例级 SQL Server 兼容性的 lift-and-shift", "tradeoff": "比 SQL DB 更重，网络/子网要求更复杂" },
+      { "option": "SQL Server on Azure VM (IaaS)", "bestFor": "完全控制、特殊版本/配置、Always On 自管", "tradeoff": "自行负责补丁、HA、备份，运维最重" },
+      { "option": "Azure Database for PostgreSQL/MySQL", "bestFor": "开源关系型数据库托管", "tradeoff": "与 SQL Server 生态不同，需适配应用" },
+      { "option": "Cosmos DB", "bestFor": "全球分布式、多模型、低延迟 NoSQL", "tradeoff": "关系查询/事务范围受限，需设计分区键" }
+    ]
+  },
+  {
+    "id": "cc-lb",
+    "title": "负载均衡 / 流量入口选型对比卡",
+    "titleEn": "Load balancing & traffic entry",
+    "rows": [
+      { "option": "Azure Load Balancer (L4)", "bestFor": "TCP/UDP 四层均衡，内部或公网", "tradeoff": "无 HTTP 感知/URL 路由/WAF" },
+      { "option": "Application Gateway (L7)", "bestFor": "HTTP(S) 七层、URL 路由、WAF、TLS 终止", "tradeoff": "区域级；跨区域需 Front Door" },
+      { "option": "Front Door / CDN", "bestFor": "全球入口、边缘缓存、全球负载均衡、WAF", "tradeoff": "面向 HTTP(S)；缓存需管理失效" },
+      { "option": "Traffic Manager", "bestFor": "基于 DNS 的全球流量路由（含非 HTTP）", "tradeoff": "DNS 级切换，非逐请求代理" },
+      { "option": "API Management", "bestFor": "API 网关：认证、限流、版本、门户", "tradeoff": "不替代底层网络均衡，需配合使用" }
+    ]
+  },
+  {
+    "id": "cc-bcdr",
+    "title": "备份与灾备选型对比卡",
+    "titleEn": "Backup & DR",
+    "rows": [
+      { "option": "Azure Backup", "bestFor": "VM/文件/SQL 等集中备份与恢复，长期保留", "tradeoff": "恢复 RTO 视数据量而定，非低延迟切换" },
+      { "option": "Azure Site Recovery", "bestFor": "VM 持续复制与编排化故障转移（温备/冷备）", "tradeoff": "非零 RPO（异步复制）；需预置目标端" },
+      { "option": "SQL 自动故障转移组", "bestFor": "SQL DB/MI 跨区域低 RPO 灾备与自动切换", "tradeoff": "异步复制，RPO 为分钟级" },
+      { "option": "存储冗余 GRS/RA-GRS/ZRS", "bestFor": "对象存储的地理/区域冗余与可读次级", "tradeoff": "非应用级编排；与备份策略互补" },
+      { "option": "主动-主动/多区域", "bestFor": "极低 RTO/RPO、持续可用", "tradeoff": "成本与复杂度最高" }
+    ]
+  },
+  {
+    "id": "cc-identity",
+    "title": "身份与治理选型对比卡",
+    "titleEn": "Identity & governance",
+    "rows": [
+      { "option": "Microsoft Entra ID", "bestFor": "云身份、条件访问、MFA", "tradeoff": "与本地域的混合需 Connect/Cloud Sync" },
+      { "option": "Entra Connect: PHS", "bestFor": "可用性优先、抗本地断网的混合登录", "tradeoff": "密码哈希同步到云端" },
+      { "option": "Entra Connect: PTA", "bestFor": "不在云端存哈希、实时校验本地密码", "tradeoff": "依赖本地代理可用性" },
+      { "option": "Entra ID Governance (PIM/访问评审/生命周期)", "bestFor": "即时特权、定期复核、自动入离职", "tradeoff": "需相应许可" },
+      { "option": "Entra Domain Services", "bestFor": "云端托管的域服务（域加入/Kerberos/LDAP）", "tradeoff": "受管域有功能限制，非完整域控" },
+      { "option": "Azure Policy / RBAC", "bestFor": "资源级治理（策略/标记）与最小权限授权", "tradeoff": "Policy 管资源合规，身份用 Entra/RBAC" }
+    ]
+  }
+]

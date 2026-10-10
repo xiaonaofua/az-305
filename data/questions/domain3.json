@@ -1,0 +1,191 @@
+[
+  {
+    "id": "D3-001",
+    "domain": "d3",
+    "point": "d3.dr.objectives",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一家金融机构的核心交易系统要求：区域级故障时 RTO ≤ 15 分钟、RPO ≤ 5 分钟。预算允许一定的资源常驻，但不能容忍长时间停机。现有应用为 IaaS VM + SQL Managed Instance。最合适的灾备设计是？",
+    "stemEn": "[Scenario] A financial core trading system requires RTO <= 15 min and RPO <= 5 min on regional failure, with some warm resources affordable but no long downtime. The app is IaaS VMs + SQL Managed Instance. Best DR design?",
+    "options": [
+      { "id": "A", "zh": "在配对区域预置温备（warm standby）：VM 通过 Azure Site Recovery 持续复制、SQL MI 配置自动故障转移组，用 Azure Front/流量管理器切换", "en": "Warm standby in paired region: VMs replicated with Azure Site Recovery, SQL MI in auto-failover group, switched via Traffic Manager/Front Door" },
+      { "id": "B", "zh": "仅依赖每日备份，故障时从备份重建", "en": "Rely only on daily backups and rebuild on failure" },
+      { "id": "C", "zh": "备份到冷存储，故障时申请新资源手动恢复", "en": "Back up to cold storage and manually restore on failure" },
+      { "id": "D", "zh": "多区域主动-主动（active-active）全套部署", "en": "Full active-active multi-region deployment" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "RTO≤15min、RPO≤5min 的严格目标；IaaS + 托管实例；预算允许温备但非无限。",
+      "framework": "可靠性（BCDR 目标）与成本优化（温备而非双活）。",
+      "whyChosen": "ASR 提供近乎持续的复制（满足低 RPO）与编排化故障转移（满足低 RTO），SQL MI 自动故障转移组提供分钟级 RPO/RTO，温备成本远低于双活，契合约束。",
+      "whyNotOthers": "B/C：备份恢复 RTO/RPO 是小时到天级，无法满足 15 分钟。D：双活架构复杂、成本高，对“允许温备”的预算并不必要。",
+      "mnemonic": "“RTO/RPO 越小越贵：备份 < 温备(ASR) < 热备 < 双活。”",
+      "extension": "若把 RTO 收紧到亚分钟、RPO 近零，需转向主动-主动与同步/近同步复制，成本与复杂度显著上升。具体 ASR/SQL MI 的 RPO 承诺以官方文档为准。"
+    },
+    "services": ["Azure Site Recovery", "SQL Managed Instance", "Auto-failover groups", "Traffic Manager"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview", "https://learn.microsoft.com/en-us/azure/azure-sql/database/auto-failover-group-overview"],
+    "flags": []
+  },
+  {
+    "id": "D3-002",
+    "domain": "d3",
+    "point": "d3.dr.compute",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "企业需备份大量 Azure VM（含应用一致性），并要能恢复到另一区域，且在测试环境验证恢复。最合适的方案是？",
+    "stemEn": "An enterprise must back up many Azure VMs (application-consistent), restore to another region, and verify recovery in a test environment. Best solution?",
+    "options": [
+      { "id": "A", "zh": "Azure Backup（Recovery Services 保管库）+ 跨区域还原 + ASR 做测试故障转移", "en": "Azure Backup (Recovery Services vault) + cross-region restore + ASR test failover" },
+      { "id": "B", "zh": "每周手动创建 VM 快照并拷贝到另一区域", "en": "Weekly manual VM snapshots copied to another region" },
+      { "id": "C", "zh": "仅使用磁盘快照留在同区域", "en": "Disk snapshots in the same region only" },
+      { "id": "D", "zh": "让应用自行写备份文件到本地磁盘", "en": "Have the app write backups to local disks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "VM 应用一致性备份 + 跨区域恢复 + 可测试。",
+      "framework": "可靠性（可恢复性）与卓越运营（自动化备份与验证）。",
+      "whyChosen": "Azure Backup 对 VM 提供应用一致性快照与集中策略，支持跨区域还原；ASR 可做非破坏性测试故障转移验证恢复流程。",
+      "whyNotOthers": "B：手工快照非应用一致性、易漏、无策略。C：同区域快照无法应对区域故障。D：本地磁盘备份不具备异地上限持久性。",
+      "mnemonic": "“备份用 Azure Backup（保管库集中策略），验证用 ASR 测试故障转移。”",
+      "extension": "跨区域还原能力依保管库冗余配置（如 GRS）；具体支持的还原方式与区域以官方文档为准。"
+    },
+    "services": ["Azure Backup", "Recovery Services vault", "Azure Site Recovery"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/backup/backup-overview", "https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms"],
+    "flags": []
+  },
+  {
+    "id": "D3-003",
+    "domain": "d3",
+    "point": "d3.dr.database",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个使用 Azure SQL Database 的关键应用需要低 RPO 的跨区域灾备，并希望故障转移尽量自动、应用连接串尽量不变。应选择？",
+    "stemEn": "A critical app on Azure SQL Database needs low-RPO cross-region DR, with automatic failover and minimal connection-string change. What to choose?",
+    "options": [
+      { "id": "A", "zh": "自动故障转移组（Auto-failover group）配合读写监听器终结点", "en": "Auto-failover group with read-write listener endpoint" },
+      { "id": "B", "zh": "仅在夜间做 .bacpac 导出到异地", "en": "Nightly .bacpac export to another region" },
+      { "id": "C", "zh": "同区域只读副本", "en": "Same-region read replica" },
+      { "id": "D", "zh": "应用双写两个独立数据库", "en": "App dual-writes to two independent databases" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨区域 + 低 RPO + 自动故障转移 + 应用少改动。",
+      "framework": "可靠性（自动故障转移）与卓越运营（连接抽象）。",
+      "whyChosen": "自动故障转移组管理一组数据库的跨区域复制，提供读写监听器终结点，故障转移后应用仍连同一监听器，减少改动；RPO 取决于复制模式（异步，分钟级）。",
+      "whyNotOthers": "B：备份导出 RPO 为小时/天级且需手工恢复。C：同区域副本不防区域故障。D：双写会导致一致性/冲突问题，是反模式。",
+      "mnemonic": "“跨区灾备用故障转移组 + 监听器；连接串指向 listener，不动应用。”",
+      "extension": "故障转移组的 RPO 为异步复制、一般为秒到分钟级；若要求近零 RPO 需评估同步复制方案的可行性。以官方文档为准。"
+    },
+    "services": ["Azure SQL Database", "Auto-failover groups", "Active geo-replication"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/database/auto-failover-group-sql-db"],
+    "flags": []
+  },
+  {
+    "id": "D3-004",
+    "domain": "d3",
+    "point": "d3.dr.unstructured",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某应用在 Azure Blob Storage 中存有关键文档，要求能抵御误删与勒索软件篡改，并能恢复到过去某个时间点。最合适的组合是？",
+    "stemEn": "An app stores critical documents in Azure Blob Storage and must resist accidental deletion and ransomware tampering and restore to a point in time. Best combination?",
+    "options": [
+      { "id": "A", "zh": "版本控制 + 软删除 + 不可变策略 + 操作备份（Operational backup）", "en": "Versioning + soft delete + immutability policy + operational backup" },
+      { "id": "B", "zh": "仅开启软删除", "en": "Soft delete only" },
+      { "id": "C", "zh": "仅靠 GRS 复制", "en": "GRS replication only" },
+      { "id": "D", "zh": "把文件复制到本地 NAS", "en": "Copy files to a local NAS" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "防误删 + 防篡改（WORM）+ 时间点恢复。",
+      "framework": "安全（防勒索/防篡改）与可靠性（可恢复）。",
+      "whyChosen": "版本控制保留历史版本，软删除防误删，不可变策略防篡改，Blob 操作备份提供持续/时间点保护；四者组合覆盖删除、篡改、回滚三类威胁。",
+      "whyNotOthers": "B：软删除只防删除，不防篡改也不提供时间点恢复。C：GRS 只是冗余复制，会同步被篡改的数据。D：本地 NAS 非托管、非异地、运维负担高。",
+      "mnemonic": "“文档要有版本、软删、不可变、备份四件套。”",
+      "extension": "操作备份是连续备份，需先启用版本/变更源；不可变策略有保留与锁定规则。具体功能组合以官方文档为准。"
+    },
+    "services": ["Azure Blob Storage", "Soft delete", "Versioning", "Immutable storage", "Azure Backup"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview", "https://learn.microsoft.com/en-us/azure/backup/blob-backup-overview"],
+    "flags": []
+  },
+  {
+    "id": "D3-005",
+    "domain": "d3",
+    "point": "d3.ha.compute",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个 Web 应用要求单可用区故障时仍可服务，且尽量少改应用。使用 Azure VM 时最合适的做法是？",
+    "stemEn": "A web app must survive a single availability-zone failure with minimal app change. With Azure VMs, what is best?",
+    "options": [
+      { "id": "A", "zh": "跨可用区部署 VM 到虚拟机规模集或可用性区域，并前置负载均衡器", "en": "Deploy VMs across availability zones (VMSS or availability zones) behind a load balancer" },
+      { "id": "B", "zh": "把所有 VM 放在单个可用区的一个可用性集", "en": "Put all VMs in one availability set in a single zone" },
+      { "id": "C", "zh": "只提高单 VM 的规格", "en": "Just increase the single VM size" },
+      { "id": "D", "zh": "使用单台 VM 并开启自动重启", "en": "A single VM with auto-restart" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "单可用区容错 + 少改应用。",
+      "framework": "可靠性（可用区容错）与性能效率（负载分散）。",
+      "whyChosen": "跨可用区部署把实例分散到不同物理位置，配合负载均衡自动摘除故障实例，实现可用区级容错；VMSS 便于统一管理与弹性。",
+      "whyNotOthers": "B：可用性集只防同机架/主机故障，不防可用区故障。C：单实例垂直扩展仍有单点。D：单 VM 有单点，自动重启无法避免停机。",
+      "mnemonic": "“防机架故障用可用性集，防可用区故障用可用区/VMSS，入口用负载均衡。”",
+      "extension": "若要跨区域容错需多区域 + 全球负载均衡（Front Door/Traffic Manager）。具体区域可用区支持以官方为准。"
+    },
+    "services": ["Virtual Machine Scale Sets", "Availability Zones", "Azure Load Balancer"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview", "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview"],
+    "flags": []
+  },
+  {
+    "id": "D3-006",
+    "domain": "d3",
+    "point": "d3.ha.relational",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "关键 SQL 数据库要求可用性 SLA 最高、故障时自动快速切换，且不希望自建 Always On 群集。应选择哪个服务层/特性？",
+    "stemEn": "A critical SQL DB needs the highest availability SLA and fast automatic failover without self-managing an Always On cluster. Which tier/feature?",
+    "options": [
+      { "id": "A", "zh": "Azure SQL Database Business Critical 层（内建多个副本做自动故障转移）", "en": "Azure SQL Database Business Critical tier (built-in replicas with automatic failover)" },
+      { "id": "B", "zh": "基本（Basic）层", "en": "Basic tier" },
+      { "id": "C", "zh": "自行搭建两节点 Always On", "en": "Self-build two-node Always On" },
+      { "id": "D", "zh": "单实例标准层加只读副本", "en": "Standard tier single instance with read replica" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "最高可用性 SLA + 自动快速故障转移 + 免自建群集。",
+      "framework": "可靠性（HA SLA 与快速切换）。",
+      "whyChosen": "Business Critical 层使用多个副本与本地 SSD，具备内建自动故障转移与最低延迟，提供该服务中较高的可用性 SLA，无需自建群集。",
+      "whyNotOthers": "B：Basic 无高可用保障。C：自建 Always On 运维负担高，违背需求。D：Standard 可用性低于 Business Critical，且只读副本不等于自动故障转移。",
+      "mnemonic": "“要最高 SLA/低延迟 → Business Critical；一般业务 → General Purpose。”",
+      "extension": "相对 GP 层，BC 成本更高；需按业务关键性取舍。具体各层 SLA 百分比以官方文档为准。"
+    },
+    "services": ["Azure SQL Database", "Business Critical tier"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-general-purpose-business-critical"],
+    "flags": ["待核对：各服务层 SLA 具体百分比需对照官方 SLA 文档"]
+  },
+  {
+    "id": "D3-007",
+    "domain": "d3",
+    "point": "d3.ha.unstructured",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个全球读密集的应用把 JSON 存在 Cosmos DB，要求 99.999% 读可用性、单区域故障不中断读取，且读取延迟低。应如何配置？",
+    "stemEn": "A globally read-heavy app stores JSON in Cosmos DB and needs 99.999% read availability, no read interruption on single-region failure, and low latency. How to configure?",
+    "options": [
+      { "id": "A", "zh": "启用多区域写入 + 选择合适的一致性级别（如会话一致性），配置自动故障转移", "en": "Enable multi-region writes + appropriate consistency (e.g., session) + automatic failover" },
+      { "id": "B", "zh": "单区域单区域部署", "en": "Single-region deployment" },
+      { "id": "C", "zh": "单区域 + 手动备份", "en": "Single region + manual backup" },
+      { "id": "D", "zh": "多区域读取但始终强一致性", "en": "Multi-region reads with strong consistency always" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "最高读可用性 + 区域级容错 + 低延迟全球读。",
+      "framework": "可靠性（多区域 HA/自动故障转移）与性能效率（就近读、一致性权衡）。",
+      "whyChosen": "Cosmos DB 多区域复制配合自动故障转移可实现区域级容错，多区域写入提供最高可用性；会话一致性在延迟与一致性间取得实用平衡。",
+      "whyNotOthers": "B/C：单区域无法抵御区域故障，也无全球低延迟读。D：强一致性在跨区域写会显著增加延迟并降低写可用性，未必能达 99.999% 写 SLA。",
+      "mnemonic": "“全球读低延迟 + 高可用 → 多区域复制；一致性级别按业务取舍。”",
+      "extension": "99.999% 可用性通常与多区域配置及一致性级别相关；强一致性在单区域可达最高写一致性但牺牲可用性。以官方 SLA 文档为准。"
+    },
+    "services": ["Azure Cosmos DB", "Consistency levels", "Multi-region writes"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally", "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"],
+    "flags": ["待核对：99.999% 与一致性级别/多区域的对应关系以官方 SLA 为准"]
+  }
+]

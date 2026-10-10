@@ -1,0 +1,17 @@
+{
+  "name": "az305-study",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AZ-305 备考学习应用（本地运行，零依赖）",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "validate": "node tools/validate-questions.js",
+    "simulate": "node tools/simulate.js",
+    "extend": "node tools/extend-questions.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

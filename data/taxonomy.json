@@ -1,0 +1,175 @@
+{
+  "exam": "AZ-305",
+  "title": "Designing Microsoft Azure Infrastructure Solutions",
+  "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305",
+  "skillsMeasuredAsOf": "2026-04-17",
+  "lastReviewed": "2026-10-10",
+  "note": "考点树严格依据 Microsoft Learn 官方 AZ-305 Study guide（Skills measured as of April 17, 2026）建构。若官方更新，编辑本文件即可，无需改代码。",
+  "domains": [
+    {
+      "id": "d1",
+      "name": "Design identity, governance, and monitoring solutions",
+      "nameZh": "设计标识、治理与监控解决方案",
+      "weight": "25-30%",
+      "subareas": [
+        {
+          "id": "d1.logmon",
+          "name": "Design solutions for logging and monitoring",
+          "nameZh": "日志与监控",
+          "points": [
+            { "id": "d1.logmon.logging", "name": "Recommend a logging solution", "nameZh": "日志方案选型" },
+            { "id": "d1.logmon.routing", "name": "Recommend a solution for routing logs", "nameZh": "日志路由方案" },
+            { "id": "d1.logmon.monitoring", "name": "Recommend a monitoring solution", "nameZh": "监控方案选型" }
+          ]
+        },
+        {
+          "id": "d1.authnz",
+          "name": "Design authentication and authorization solutions",
+          "nameZh": "身份验证与授权",
+          "points": [
+            { "id": "d1.authnz.authentication", "name": "Recommend an authentication solution", "nameZh": "身份验证方案" },
+            { "id": "d1.authnz.identity", "name": "Recommend an identity management solution", "nameZh": "标识管理方案" },
+            { "id": "d1.authnz.azure-rbac", "name": "Recommend a solution for authorizing access to Azure resources", "nameZh": "Azure 资源授权" },
+            { "id": "d1.authnz.onprem-authz", "name": "Recommend a solution for authorizing access to on-premises resources", "nameZh": "本地资源授权" },
+            { "id": "d1.authnz.secrets", "name": "Recommend a solution to manage secrets, certificates, and keys", "nameZh": "机密、证书与密钥管理" }
+          ]
+        },
+        {
+          "id": "d1.governance",
+          "name": "Design governance",
+          "nameZh": "治理",
+          "points": [
+            { "id": "d1.gov.structure", "name": "Recommend a structure for management groups, subscriptions, and resource groups, and a strategy for resource tagging", "nameZh": "管理组/订阅/资源组结构与标记策略" },
+            { "id": "d1.gov.compliance", "name": "Recommend a solution for managing compliance", "nameZh": "合规管理方案" },
+            { "id": "d1.gov.identity-gov", "name": "Recommend a solution for identity governance", "nameZh": "标识治理方案" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "name": "Design data storage solutions",
+      "nameZh": "设计数据存储解决方案",
+      "weight": "20-25%",
+      "subareas": [
+        {
+          "id": "d2.relational",
+          "name": "Design data storage solutions for relational data",
+          "nameZh": "关系数据",
+          "points": [
+            { "id": "d2.rel.storage", "name": "Recommend a solution for storing relational data", "nameZh": "关系数据存储选型" },
+            { "id": "d2.rel.tier", "name": "Recommend a database service tier and compute tier", "nameZh": "数据库服务层级与计算层级" },
+            { "id": "d2.rel.scalability", "name": "Recommend a solution for database scalability", "nameZh": "数据库扩展性" },
+            { "id": "d2.rel.protection", "name": "Recommend a solution for data protection", "nameZh": "关系数据保护" }
+          ]
+        },
+        {
+          "id": "d2.unstructured",
+          "name": "Design data storage solutions for semi-structured and unstructured data",
+          "nameZh": "半结构化与非结构化数据",
+          "points": [
+            { "id": "d2.un.semi", "name": "Recommend a solution for storing semi-structured data", "nameZh": "半结构化数据存储" },
+            { "id": "d2.un.unstructured", "name": "Recommend a solution for storing unstructured data", "nameZh": "非结构化数据存储" },
+            { "id": "d2.un.balance", "name": "Recommend a data storage solution to balance features, performance, and costs", "nameZh": "功能/性能/成本权衡" },
+            { "id": "d2.un.protection", "name": "Recommend a data solution for protection and durability", "nameZh": "非结构化数据保护与持久性" }
+          ]
+        },
+        {
+          "id": "d2.integration",
+          "name": "Design data integration",
+          "nameZh": "数据集成与数据分析",
+          "points": [
+            { "id": "d2.int.integration", "name": "Recommend a solution for data integration", "nameZh": "数据集成方案" },
+            { "id": "d2.int.analysis", "name": "Recommend a solution for data analysis", "nameZh": "数据分析方案" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d3",
+      "name": "Design business continuity solutions",
+      "nameZh": "设计业务连续性解决方案",
+      "weight": "15-20%",
+      "subareas": [
+        {
+          "id": "d3.backupdr",
+          "name": "Design solutions for backup and disaster recovery",
+          "nameZh": "备份与灾难恢复",
+          "points": [
+            { "id": "d3.dr.objectives", "name": "Recommend a recovery solution for Azure and hybrid workloads that meets recovery objectives", "nameZh": "满足 RPO/RTO 的恢复方案" },
+            { "id": "d3.dr.compute", "name": "Recommend a backup and recovery solution for compute", "nameZh": "计算资源备份恢复" },
+            { "id": "d3.dr.database", "name": "Recommend a backup and recovery solution for databases", "nameZh": "数据库备份恢复" },
+            { "id": "d3.dr.unstructured", "name": "Recommend a backup and recovery solution for unstructured data", "nameZh": "非结构化数据备份恢复" }
+          ]
+        },
+        {
+          "id": "d3.ha",
+          "name": "Design for high availability",
+          "nameZh": "高可用性设计",
+          "points": [
+            { "id": "d3.ha.compute", "name": "Recommend a high availability solution for compute", "nameZh": "计算高可用" },
+            { "id": "d3.ha.relational", "name": "Recommend a high availability solution for relational data", "nameZh": "关系数据高可用" },
+            { "id": "d3.ha.unstructured", "name": "Recommend a high availability solution for semi-structured and unstructured data", "nameZh": "半/非结构化数据高可用" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d4",
+      "name": "Design infrastructure solutions",
+      "nameZh": "设计基础设施解决方案",
+      "weight": "30-35%",
+      "subareas": [
+        {
+          "id": "d4.compute",
+          "name": "Design compute solutions",
+          "nameZh": "计算方案",
+          "points": [
+            { "id": "d4.compute.components", "name": "Specify components of a compute solution based on workload requirements", "nameZh": "根据工作负载指定计算组件" },
+            { "id": "d4.compute.vm", "name": "Recommend a virtual machine-based solution", "nameZh": "虚拟机方案" },
+            { "id": "d4.compute.container", "name": "Recommend a container-based solution", "nameZh": "容器方案" },
+            { "id": "d4.compute.serverless", "name": "Recommend a serverless-based solution", "nameZh": "无服务器方案" },
+            { "id": "d4.compute.batch", "name": "Recommend a compute solution for batch processing", "nameZh": "批处理计算方案" }
+          ]
+        },
+        {
+          "id": "d4.app",
+          "name": "Design an application architecture",
+          "nameZh": "应用架构",
+          "points": [
+            { "id": "d4.app.messaging", "name": "Recommend a messaging architecture", "nameZh": "消息架构" },
+            { "id": "d4.app.event", "name": "Recommend an event-driven architecture", "nameZh": "事件驱动架构" },
+            { "id": "d4.app.api", "name": "Recommend a solution for API integration", "nameZh": "API 集成方案" },
+            { "id": "d4.app.caching", "name": "Recommend a caching solution for applications", "nameZh": "应用缓存方案" },
+            { "id": "d4.app.config", "name": "Recommend an application configuration management solution", "nameZh": "应用配置管理" },
+            { "id": "d4.app.deploy", "name": "Recommend an automated deployment solution for applications", "nameZh": "应用自动化部署" }
+          ]
+        },
+        {
+          "id": "d4.migration",
+          "name": "Design migrations",
+          "nameZh": "迁移方案",
+          "points": [
+            { "id": "d4.mig.caf", "name": "Evaluate a migration solution that leverages the Microsoft Cloud Adoption Framework for Azure", "nameZh": "基于 CAF 的迁移评估" },
+            { "id": "d4.mig.assess", "name": "Evaluate on-premises servers, data, and applications for migration", "nameZh": "本地资产迁移评估" },
+            { "id": "d4.mig.iaas-paas", "name": "Recommend a solution for migrating workloads to IaaS and PaaS", "nameZh": "迁移到 IaaS/PaaS" },
+            { "id": "d4.mig.database", "name": "Recommend a solution for migrating databases", "nameZh": "数据库迁移" },
+            { "id": "d4.mig.unstructured", "name": "Recommend a solution for migrating unstructured data", "nameZh": "非结构化数据迁移" }
+          ]
+        },
+        {
+          "id": "d4.network",
+          "name": "Design network solutions",
+          "nameZh": "网络方案",
+          "points": [
+            { "id": "d4.net.internet", "name": "Recommend a connectivity solution that connects Azure resources to the internet", "nameZh": "Azure 到 Internet 连接" },
+            { "id": "d4.net.onprem", "name": "Recommend a connectivity solution that connects Azure resources to on-premises networks", "nameZh": "Azure 到本地网络连接" },
+            { "id": "d4.net.performance", "name": "Recommend a solution to optimize network performance", "nameZh": "网络性能优化" },
+            { "id": "d4.net.security", "name": "Recommend a solution to optimize network security", "nameZh": "网络安全优化" },
+            { "id": "d4.net.loadbalancing", "name": "Recommend a load-balancing and routing solution", "nameZh": "负载均衡与路由" }
+          ]
+        }
+      ]
+    }
+  ]
+}

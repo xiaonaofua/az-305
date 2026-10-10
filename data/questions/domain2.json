@@ -1,0 +1,272 @@
+[
+  {
+    "id": "D2-001",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "团队要从本地 SQL Server 迁移一个 OLTP 数据库到 Azure，希望获得平台自动打补丁、内置高可用，且尽量减少应用改动。应优先选择？",
+    "stemEn": "A team is migrating an OLTP database from on-prem SQL Server to Azure, wants platform-managed patching and built-in HA, minimizing app changes. Which should they prefer?",
+    "options": [
+      { "id": "A", "zh": "Azure SQL Database（PaaS）", "en": "Azure SQL Database (PaaS)" },
+      { "id": "B", "zh": "在单台 VM 上自建 SQL Server", "en": "Self-hosted SQL Server on a single VM" },
+      { "id": "C", "zh": "Azure Database for MySQL", "en": "Azure Database for MySQL" },
+      { "id": "D", "zh": "Azure Table Storage", "en": "Azure Table Storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "OLTP + 减少应用改动 + 平台托管（补丁/HA）+ 关系模型。",
+      "framework": "卓越运营（减少运维负担）与可靠性（内建 HA）。",
+      "whyChosen": "Azure SQL Database 是兼容 SQL Server 的 PaaS，迁移 T-SQL 应用改动小，平台负责补丁、备份与内建高可用。",
+      "whyNotOthers": "B：IaaS 自建需自行负责补丁与 HA，运维负担高。C：MySQL 不是 SQL Server 兼容目标，需改应用。D：Table Storage 是键值 NoSQL，不适合关系型 OLTP。",
+      "mnemonic": "“SQL Server 迁移且要托管 → Azure SQL Database；需要实例级功能再考虑 Azure SQL Managed Instance。”",
+      "extension": "若依赖 SQL Server Agent、跨库查询、CLR 等实例级特性，Azure SQL Managed Instance 更合适；具体兼容性差异以官方文档为准。"
+    },
+    "services": ["Azure SQL Database", "Azure SQL Managed Instance"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-002",
+    "domain": "d2",
+    "point": "d2.rel.tier",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某业务数据库白天负载高、夜间几乎空闲，预算有限，希望计算资源能随负载升降并尽量降低空闲成本，同时保留较稳定的性能。最合适的是？",
+    "stemEn": "A business DB is busy by day and idle at night with a limited budget, wants compute to scale with load and reduce idle cost while keeping stable performance. Best fit?",
+    "options": [
+      { "id": "A", "zh": "Azure SQL Database 无服务器（Serverless）计算层", "en": "Azure SQL Database serverless compute tier" },
+      { "id": "B", "zh": "业务关键（Business Critical）预置层", "en": "Business Critical provisioned tier" },
+      { "id": "C", "zh": "购买长期预留（Reservation）给固定最大 vCore", "en": "Buy a long-term reservation for the fixed max vCores" },
+      { "id": "D", "zh": "超大规模标准层固定 DTU", "en": "Standard tier fixed DTU" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "间歇性负载 + 降本（按用量）+ 可接受自动暂停/恢复。",
+      "framework": "成本优化（按需计费）与性能效率（自动伸缩）。",
+      "whyChosen": "Serverless 按实际使用的 vCore-秒计费，可配置自动暂停，空闲时大幅降低成本，负载上升时自动扩展，适合间歇性工作负载。",
+      "whyNotOthers": "B：Business Critical 面向高要求，成本高且常驻。C：预留适合稳态可预测负载，间歇负载会浪费。D：固定 DTU 不随负载缩放，空闲时仍计费。",
+      "mnemonic": "“间歇/不可预测 → Serverless；稳态可预测 → 预置（+预留降本）。”",
+      "extension": "Serverless 有自动暂停延迟（冷启动）与内存/vCore 上下限限制；对延迟敏感或持续负载不一定划算。以官方文档为准。"
+    },
+    "services": ["Azure SQL Database", "Serverless tier"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-003",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "一个多租户 SaaS 的 SQL 数据库读多写少，单库已接近垂直扩展上限，团队希望水平扩展读能力且应用改动最小。应选择？",
+    "stemEn": "A multi-tenant SaaS SQL DB is read-heavy, a single DB is nearing vertical limits, and the team wants horizontal read scaling with minimal app change. What to choose?",
+    "options": [
+      { "id": "A", "zh": "为 Azure SQL Database 添加只读副本（Business Critical/超大规模）并用应用只读连接串路由", "en": "Add read replicas (Business Critical/Hyperscale) to Azure SQL Database and route reads via a read-only connection string" },
+      { "id": "B", "zh": "把数据库拆到一台更大的 VM", "en": "Move DB to a bigger single VM" },
+      { "id": "C", "zh": "为数据库开启异地冗余备份", "en": "Enable geo-redundant backups" },
+      { "id": "D", "zh": "把数据全部放进缓存，不再用数据库", "en": "Put all data in cache and stop using the database" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "读多写少 + 水平扩展读 + 尽量少改应用 + 关系一致性。",
+      "framework": "性能效率（读扩展）与可靠性（分担负载）。",
+      "whyChosen": "Business Critical/超大规模提供内建只读副本，应用可通过只读连接串把读查询分流到副本，写仍在主库，改动小，读能力可近似线性扩展。",
+      "whyNotOthers": "B：垂直扩展有上限且成本陡增。C：异地冗余备份是灾难恢复能力，不提升读吞吐。D：缓存不能替代数据库，会带来一致性风险。",
+      "mnemonic": "“写走主库，读走只读副本；副本数量受限要对照官方文档。”",
+      "extension": "若读需求超过单主库副本上限，可考虑分片（Sharding，如弹性数据库工具）或超大规模；分片会引入跨分片查询复杂度。以官方为准。"
+    },
+    "services": ["Azure SQL Database", "Read replicas", "Hyperscale"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out"],
+    "flags": ["待核对：只读副本数量上限随服务层不同，需对照官方文档"]
+  },
+  {
+    "id": "D2-004",
+    "domain": "d2",
+    "point": "d2.rel.protection",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "合规要求关系数据库备份保留 35 天以上，并可恢复到任意时间点，同时要能恢复到另一区域以防区域故障。Azure SQL Database 应如何配置？",
+    "stemEn": "Compliance requires relational DB backups retained >35 days with point-in-time restore and the ability to restore in another region for regional failure. How to configure Azure SQL Database?",
+    "options": [
+      { "id": "A", "zh": "启用长期保留（LTR）+ 使用异地冗余备份/异地恢复", "en": "Enable Long-Term Retention (LTR) + use geo-redundant backup/geo-restore" },
+      { "id": "B", "zh": "仅依赖默认 7 天 PITR", "en": "Rely only on default 7-day PITR" },
+      { "id": "C", "zh": "手工每周导出 .bacpac 到本地磁盘", "en": "Manually export a .bacpac weekly to a local disk" },
+      { "id": "D", "zh": "只做数据库复制到同一区域", "en": "Only configure DB copy in the same region" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "≥35 天保留 + PITR + 跨区域恢复。",
+      "framework": "可靠性（BCDR）与合规（保留周期）。",
+      "whyChosen": "LTR 把完整备份保留最长至约 10 年（可配 35 天以上）；异地冗余备份/异地恢复支持把数据库恢复到另一区域，应对区域级故障。",
+      "whyNotOthers": "B：默认 PITR 通常仅约 7 天，不满足 35 天。C：手工导出非自动化、非托管，恢复慢且易漏。D：同区域复制无法应对区域故障。",
+      "mnemonic": "“短期回滚用 PITR，长期合规用 LTR，跨区域用异地冗余/故障转移组。”",
+      "extension": "若要求低 RPO/RTO 的读写型异地灾备，可用自动故障转移组（Auto-failover groups）；具体保留上限与 RPO 以官方文档为准。"
+    },
+    "services": ["Azure SQL Database", "Long-Term Retention", "Geo-restore", "Failover groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/database/long-term-retention-overview", "https://learn.microsoft.com/en-us/azure/azure-sql/database/auto-failover-group-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-005",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "应用存储大量 JSON 文档，要求按文档 ID 做毫秒级读写、全球低延迟分发、并能用类 SQL 查询 JSON。最合适的是？",
+    "stemEn": "An app stores many JSON documents, needs millisecond reads/writes by document ID, global low-latency distribution, and SQL-like queries over JSON. Best fit?",
+    "options": [
+      { "id": "A", "zh": "Azure Cosmos DB（Core/SQL API）", "en": "Azure Cosmos DB (Core/SQL API)" },
+      { "id": "B", "zh": "Azure Blob Storage", "en": "Azure Blob Storage" },
+      { "id": "C", "zh": "Azure SQL Database（关系表存 JSON 字符串）", "en": "Azure SQL Database (store JSON as strings)" },
+      { "id": "D", "zh": "Azure Queue Storage", "en": "Azure Queue Storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "半结构 JSON + 毫秒级单键访问 + 全球分发 + 对 JSON 的查询。",
+      "framework": "性能效率（低延迟/全球分发）与卓越运营（托管多区域）。",
+      "whyChosen": "Cosmos DB 是原生多区域、单数字毫秒延迟的文档数据库，Core/SQL API 支持对 JSON 的 SQL 语法查询与灵活索引。",
+      "whyNotOthers": "B：Blob 适合大文件/非结构化，非低延迟文档查询。C：把 JSON 存字符串缺乏对 JSON 的原生索引与全球分发。D：Queue 是消息队列，不是文档存储。",
+      "mnemonic": "“JSON 文档 + 全球毫秒 → Cosmos DB；大文件/对象 → Blob。”",
+      "extension": "成本由 RU/存储/多区域复制决定，可用按 RU 预置或 Serverless；具体一致性级别（强/会话/最终等）需按业务选择，以官方为准。"
+    },
+    "services": ["Azure Cosmos DB"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cosmos-db/introduction"],
+    "flags": []
+  },
+  {
+    "id": "D2-006",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "媒体公司要存储海量视频与图片，访问频率差异很大，冷数据占比高，希望自动分层并降低成本，同时支持静态加密与访问策略。应选择？",
+    "stemEn": "A media company stores massive videos/images with very different access frequency, mostly cold, wants automatic tiering to cut cost plus encryption at rest and access policies. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Blob Storage（热/冷/归档层）+ 生命周期管理", "en": "Azure Blob Storage (hot/cool/archive tiers) + lifecycle management" },
+      { "id": "B", "zh": "Azure Files 标准文件共享", "en": "Azure Files standard file share" },
+      { "id": "C", "zh": "Azure Managed Disks", "en": "Azure Managed Disks" },
+      { "id": "D", "zh": "Azure Queue Storage", "en": "Azure Queue Storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "海量非结构化对象 + 冷热分层降本 + 加密 + 访问控制。",
+      "framework": "成本优化（分层/生命周期）与安全（静态加密与访问策略）。",
+      "whyChosen": "Blob 提供热/冷/归档/冷归档层与生命周期规则自动迁移，配合静态加密、SAS/RBAC 与不可变策略，适合大规模对象存储。",
+      "whyNotOthers": "B：Files 面向 SMB/NFS 共享，不适合海量媒体对象的分层。C：Managed Disks 是 VM 块存储，非对象存储。D：Queue 是消息队列。",
+      "mnemonic": "“对象/媒体 → Blob，冷热用分层，自动迁移靠生命周期。”",
+      "extension": "归档层有解冻延迟与最短存储期要求，取回成本高；对需要频繁读取的对象不要放归档。以官方定价/限制为准。"
+    },
+    "services": ["Azure Blob Storage", "Lifecycle management", "Storage tiers"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-storage-tiers", "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-007",
+    "domain": "d2",
+    "point": "d2.un.balance",
+    "type": "single",
+    "difficulty": 4,
+    "stem": "一个分析任务需要以极低成本存储数百 TB 不常访问的日志，可通过 API 低吞吐读取，允许秒级到分钟级访问延迟。性价比最高的方案是？",
+    "stemEn": "An analytics job stores hundreds of TB of rarely accessed logs at minimal cost, read via API at low throughput, tolerating seconds-to-minutes latency. Most cost-effective option?",
+    "options": [
+      { "id": "A", "zh": "Azure Blob Storage 冷/归档层", "en": "Azure Blob Storage cool/archive tiers" },
+      { "id": "B", "zh": "Azure Files 高级层", "en": "Azure Files premium tier" },
+      { "id": "C", "zh": "Azure Managed Disks 高级 SSD", "en": "Azure Managed Disks premium SSD" },
+      { "id": "D", "zh": "Azure NetApp Files 高级层", "en": "Azure NetApp Files premium" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "超大规模 + 极少访问 + 低吞吐可接受 + 成本最低。",
+      "framework": "成本优化（$/GB 与访问成本权衡）与性能效率（匹配访问模式）。",
+      "whyChosen": "Blob 冷/归档层单位存储成本最低，适合冷数据；访问延迟与取回成本是取舍，与“不常访问、低吞吐、可容忍延迟”匹配。",
+      "whyNotOthers": "B/C/D：高级/高性能存储面向低延迟高吞吐，$/GB 高，用于冷日志是浪费。",
+      "mnemonic": "“按访问频率选层：越冷越便宜、越慢越贵在取回。”",
+      "extension": "若偶尔需要快速分析，可对归档对象批量解冻或保留副本在热层；最少存储期与取回费用需按官方定价评估。"
+    },
+    "services": ["Azure Blob Storage", "Archive tier"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-008",
+    "domain": "d2",
+    "point": "d2.un.protection",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某容器需要对象存储具备跨区域冗余以防数据中心级故障，且读取要低延迟、可承受更高成本。应选择哪种冗余？",
+    "stemEn": "A workload needs object storage with cross-region redundancy against datacenter-level failure and low-latency reads, accepting higher cost. Which redundancy?",
+    "options": [
+      { "id": "A", "zh": "读取访问异地冗余存储（RA-GRS/RA-GZRS）", "en": "Read-access geo-redundant storage (RA-GRS/RA-GZRS)" },
+      { "id": "B", "zh": "本地冗余存储（LRS）", "en": "Locally redundant storage (LRS)" },
+      { "id": "C", "zh": "区域冗余存储（ZRS）", "en": "Zone-redundant storage (ZRS)" },
+      { "id": "D", "zh": "不启用冗余", "en": "No redundancy" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨区域容灾 + 可读 + 低延迟读（次级区域）。",
+      "framework": "可靠性（地理冗余）与性能效率（可读次级）。",
+      "whyChosen": "RA-GRS/RA-GZRS 在配对区域保留只读副本，可在区域故障时读取次级区域，兼顾容灾与读可用性。",
+      "whyNotOthers": "B：LRS 仅单数据中心内冗余，无法应对数据中心/区域故障。C：ZRS 在同区域多可用区冗余，仍不跨区域。D：无冗余不具备持久性保障。",
+      "mnemonic": "“单机房 LRS，同区多可用区 ZRS，跨区 GRS，跨区可读 RA-GRS。”",
+      "extension": "GRS 次级为异步复制，RPO 非零；写入不加速。要跨区写需主区域端点或特殊服务。具体 RPO 与地区配对以官方为准。"
+    },
+    "services": ["Azure Storage", "RA-GRS", "ZRS"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"],
+    "flags": []
+  },
+  {
+    "id": "D2-009",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要按计划从 20 个本地与云端数据源（数据库/文件/API）抽取数据、转换后加载到数据仓库，尽量减少代码。应选择？",
+    "stemEn": "You must schedule extraction from 20 on-prem and cloud sources (DB/file/API), transform, and load into a data warehouse with minimal code. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Data Factory（或 Synapse Pipelines）", "en": "Azure Data Factory (or Synapse Pipelines)" },
+      { "id": "B", "zh": "Azure Logic Apps 处理 TB 级批量 ETL", "en": "Azure Logic Apps for TB-scale batch ETL" },
+      { "id": "C", "zh": "在 VM 上写自定义脚本", "en": "Custom scripts on a VM" },
+      { "id": "D", "zh": "Azure Service Bus", "en": "Azure Service Bus" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "多源、可编排、可调度、低代码的数据集成。",
+      "framework": "卓越运营（低代码编排与监控）与性能效率（大规模数据移动）。",
+      "whyChosen": "Data Factory 有 100+ 连接器、可视化管道、调度与监控，集成 Integration Runtime 可访问本地数据源，适合编排 ETL/ELT。",
+      "whyNotOthers": "B：Logic Apps 面向工作流/API 编排，不适合 TB 级批量数据移动。C：自定义脚本运维负担高。D：Service Bus 是消息中间件，非数据集成编排。",
+      "mnemonic": "“数据搬运/编排 → Data Factory；消息解耦 → Service Bus/Event Grid。”",
+      "extension": "本地源需自托管 Integration Runtime；转换可下推 Databricks/Synapse。具体连接器与 IR 能力以官方文档为准。"
+    },
+    "services": ["Azure Data Factory", "Integration Runtime", "Synapse"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/data-factory/introduction"],
+    "flags": []
+  },
+  {
+    "id": "D2-010",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "企业要构建 PB 级数据仓库做 BI 报表，同时支持数据工程师用 Spark 做数据科学，并要求统一治理。最合适的组合是？",
+    "stemEn": "An enterprise wants a PB-scale data warehouse for BI plus Spark for data science, with unified governance. Best combination?",
+    "options": [
+      { "id": "A", "zh": "Azure Synapse Analytics（专用 SQL 池 + Spark 池）+ Microsoft Purview 治理", "en": "Azure Synapse Analytics (dedicated SQL pool + Spark pool) + Microsoft Purview governance" },
+      { "id": "B", "zh": "单个 Azure SQL Database 承载 PB 级仓库", "en": "A single Azure SQL Database for a PB-scale warehouse" },
+      { "id": "C", "zh": "Azure Table Storage + Excel", "en": "Azure Table Storage + Excel" },
+      { "id": "D", "zh": "仅用 Azure Databricks，不建数仓层", "en": "Azure Databricks only, no warehouse layer" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "PB 级数仓 + Spark 分析 + 统一治理。",
+      "framework": "性能效率（大规模并行处理）与治理（数据目录与血缘）。",
+      "whyChosen": "Synapse 集成专用 SQL 池（MPP 数仓）与 Spark 池，可在一个工作区做 BI 与数据科学；Purview 提供数据资产目录、分类与血缘治理。",
+      "whyNotOthers": "B：单实例 SQL DB 不适合 PB 级 MPP 数仓。C：Table Storage+Excel 无法满足分析规模。D：Databricks 强于工程/科学，但缺少企业级 MPP 数仓服务层与统一目录时可补 Synapse+Purview。",
+      "mnemonic": "“大规模数仓 → MPP（Synapse/专用SQL池）；治理 → Purview。”",
+      "extension": "也可用 Databricks + Unity Catalog 做 Lakehouse；选型取决于团队技能与是否强依赖 T-SQL 数仓。以官方为准。"
+    },
+    "services": ["Azure Synapse Analytics", "Azure Databricks", "Microsoft Purview"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/synapse-analytics/overview-what-is", "https://learn.microsoft.com/en-us/purview/purview"],
+    "flags": []
+  }
+]

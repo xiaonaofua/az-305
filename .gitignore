@@ -1,0 +1,5 @@
+node_modules/
+data/progress.json
+data/progress.*.json
+*.log
+.DS_Store

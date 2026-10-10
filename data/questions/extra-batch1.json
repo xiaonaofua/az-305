@@ -1,0 +1,650 @@
+[
+  {
+    "id": "D1-101",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个应用在 AKS 上运行，团队希望采集容器日志与标准输出并做集中查询，同时避免在每个 Pod 里手工装代理。最合适的做法是？",
+    "stemEn": "An app runs on AKS and the team wants to collect container and stdout logs for centralized query without manually installing agents in each pod. Best approach?",
+    "options": [
+      { "id": "A", "zh": "用 AKS 的 Container Insights（托管采集）送到 Log Analytics", "en": "Use AKS Container Insights (managed collection) to Log Analytics" },
+      { "id": "B", "zh": "在每个 Pod 里安装 Log Analytics 代理", "en": "Install the Log Analytics agent in every pod" },
+      { "id": "C", "zh": "把容器日志写入 Blob 后不再查询", "en": "Write container logs to Blob and never query" },
+      { "id": "D", "zh": "仅依赖 kubectl logs 人工查看", "en": "Rely on kubectl logs manually" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "容器日志集中采集 + 免逐 Pod 装代理 + 可查询。",
+      "framework": "卓越运营（托管采集）与成本优化（避免重复运维）。",
+      "whyChosen": "Container Insights 以托管方式采集 AKS 节点与容器日志并送入 Log Analytics，无需逐 Pod 安装代理。",
+      "whyNotOthers": "B：逐 Pod 装代理不可维护。C：不可查询失去可观测价值。D：人工查看无法集中、不可持续。",
+      "mnemonic": "“容器可观测 → Container Insights，采集托管化。”",
+      "extension": "大规模场景可用 DCR 精细化控制采集范围以控成本；具体采集项以官方文档为准。"
+    },
+    "services": ["Azure Monitor", "Container Insights", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-102",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "multi",
+    "difficulty": 3,
+    "stem": "企业要对关键业务做端到端监控。以下哪些属于推荐做法？（多选）",
+    "stemEn": "An enterprise wants end-to-end monitoring of critical business. Which are recommended practices? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "用 Application Insights 做应用层分布式追踪与失败率", "en": "Use Application Insights for app-layer distributed tracing and failure rate" },
+      { "id": "B", "zh": "用 Azure Monitor 指标告警做基础设施层阈值告警", "en": "Use Azure Monitor metric alerts for infrastructure thresholds" },
+      { "id": "C", "zh": "只监控 CPU，不看业务指标", "en": "Monitor CPU only, not business metrics" },
+      { "id": "D", "zh": "配置操作组把告警路由到邮件/ITSM", "en": "Configure action groups to route alerts to email/ITSM" }
+    ],
+    "answer": ["A", "B", "D"],
+    "analysis": {
+      "requirement": "分层可观测（基础设施+应用+业务）+ 告警可达。",
+      "framework": "卓越运营（全栈可观测）与可靠性（及时告警）。",
+      "whyChosen": "应用层用 App Insights，基础设施层用 Monitor 指标，告警经操作组路由到工单/邮件，形成端到端闭环。",
+      "whyNotOthers": "C：只看 CPU 无法反映业务健康，是常见反模式。",
+      "mnemonic": "“基础设施看指标，应用看 App Insights，告警靠操作组送达。”",
+      "extension": "可用 Monitor 的告警处理规则集中管理告警；具体集成以官方为准。"
+    },
+    "services": ["Application Insights", "Azure Monitor", "Action groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"],
+    "flags": []
+  },
+  {
+    "id": "D1-103",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "scenario",
+    "difficulty": 4,
+    "stem": "【场景】一家跨国企业要求：员工登录必须基于无密码（passwordless）且设备合规；高风险登录要被阻断；合作伙伴只能访问被分配的应用。请设计认证方案。",
+    "stemEn": "[Scenario] A multinational requires passwordless employee sign-in with compliant devices, blocking high-risk logins, and partners accessing only assigned apps. Design the authentication approach.",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra ID：无密码（FIDO2/Windows Hello）+ 条件访问（设备合规、风险策略）+ B2B 分配应用", "en": "Microsoft Entra ID: passwordless (FIDO2/Windows Hello) + Conditional Access (device compliance, risk) + B2B app assignment" },
+      { "id": "B", "zh": "给每台设备配置本地账号共享密码", "en": "Shared local passwords on each device" },
+      { "id": "C", "zh": "仅使用用户名+密码，不做 MFA", "en": "Username/password only, no MFA" },
+      { "id": "D", "zh": "让合作伙伴使用员工账号", "en": "Let partners use employee accounts" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "无密码 + 设备合规 + 基于风险阻断 + 外部最小访问。",
+      "framework": "安全（强认证/风险策略）与治理（外部访问范围）。",
+      "whyChosen": "Entra ID 支持 FIDO2/Windows Hello 无密码登录，条件访问可要求合规设备并按登录风险阻断，B2B 让伙伴仅访问被分配应用。",
+      "whyNotOthers": "B：共享密码破坏可审计与最小权限。C：无 MFA 是高风险。D：共用员工账号违反最小权限与审计。",
+      "mnemonic": "“去密码 + 条件访问（设备/风险）+ 外部走 B2B 分配。”",
+      "extension": "风险策略依赖 Entra ID Protection；具体条件访问条件项以官方为准。"
+    },
+    "services": ["Microsoft Entra ID", "Conditional Access", "Entra ID Protection", "B2B"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passwordless", "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"],
+    "flags": []
+  },
+  {
+    "id": "D1-104",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "开发人员需要临时获得生产订阅的高权限以排查故障，平时不应常驻该权限，且全程要可审计。应采用？",
+    "stemEn": "Developers need temporary high privilege in the production subscription to troubleshoot, not permanently, with full audit. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra PIM：按需激活角色，配置审批、MFA、时限与审计", "en": "Microsoft Entra PIM: just-in-time role activation with approval, MFA, time limit, and audit" },
+      { "id": "B", "zh": "给所有开发人员常驻 Owner", "en": "Give all developers permanent Owner" },
+      { "id": "C", "zh": "共享一个管理员账号", "en": "Share one admin account" },
+      { "id": "D", "zh": "把凭据写进 Wiki 供随时取用", "en": "Store credentials in a wiki for anytime use" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "即时提权 + 不常驻 + 审批/MFA + 审计。",
+      "framework": "安全（即时访问/最小权限）与治理（可审计）。",
+      "whyChosen": "PIM 让符合条件的用户按需激活临时高权限，可强制审批与 MFA 并保留审计记录，杜绝权限常驻。",
+      "whyNotOthers": "B：常驻 Owner 违背最小权限。C：共享账号破坏问责。D：明文凭据是严重风险。",
+      "mnemonic": "“高权限不常驻，PIM 按需激活 + 审批 + 时限。”",
+      "extension": "可结合访问评审定期清理符合条件的分配；具体需相应许可，以官方为准。"
+    },
+    "services": ["Microsoft Entra PIM", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"],
+    "flags": []
+  },
+  {
+    "id": "D1-105",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个多云应用需要访问 Azure 存储、第三方 API 与数据库，且要求机密轮换后应用无需重启即可获取新值，并且不出现明文凭据。应如何设计？",
+    "stemEn": "A multi-cloud app accesses Azure Storage, a third-party API, and a database; secret rotation must be picked up without app restart, and no plaintext credentials. How to design?",
+    "options": [
+      { "id": "A", "zh": "Key Vault 托管机密/证书 + 应用用托管标识访问 + 引用版本化机密并定期刷新", "en": "Key Vault for secrets/certs + managed identity access + reference versioned secrets with periodic refresh" },
+      { "id": "B", "zh": "把机密写在环境变量并手动重启应用", "en": "Put secrets in env vars and restart the app manually" },
+      { "id": "C", "zh": "把机密提交到代码仓库", "en": "Commit secrets to the repo" },
+      { "id": "D", "zh": "所有系统共用一个永久密钥", "en": "One permanent key shared by all systems" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "集中密钥管理 + 轮换无需重启 + 无明文凭据。",
+      "framework": "安全（密钥生命周期）与卓越运营（自动刷新）。",
+      "whyChosen": "Key Vault 存机密/证书并由托管标识授权，应用引用版本化机密，轮换后下次刷新即取到新版本，无需重启，也无需明文。",
+      "whyNotOthers": "B：环境变量轮换需重启且易泄露。C：仓库提交机密是严重风险。D：单一永久密钥一旦泄露影响面极大。",
+      "mnemonic": "“机密进 Key Vault，托管标识取用，版本化+自动刷新。”",
+      "extension": "可为密钥配置过期与轮换策略，或用工作负载联合身份做跨云免密；以官方为准。"
+    },
+    "services": ["Azure Key Vault", "Managed Identity"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/authentication"],
+    "flags": []
+  },
+  {
+    "id": "D1-106",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要在所有新资源上强制出现 `CostCenter`、`Owner` 两个标记，并对缺失标记的部署进行拦截。应如何实现？",
+    "stemEn": "You must require tags CostCenter and Owner on all new resources and block deployments missing them. How?",
+    "options": [
+      { "id": "A", "zh": "在管理组范围分配 Azure Policy（require tag + deny 效果 / 或继承 + 修复任务）", "en": "Assign Azure Policy at management group scope (require tag + deny effect, or inherit + remediation)" },
+      { "id": "B", "zh": "在文档中约定团队自行打标记", "en": "Document that teams should tag themselves" },
+      { "id": "C", "zh": "每月人工检查并补标记", "en": "Manually check and add tags monthly" },
+      { "id": "D", "zh": "仅在单个资源组手动加标记", "en": "Manually tag within a single resource group" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "强制标记 + 部署拦截 + 全订阅一致。",
+      "framework": "治理（策略强制）与成本优化（成本归集）。",
+      "whyChosen": "管理组范围的 Azure Policy 会继承到子订阅/资源组，require-tag 策略配合 deny 可拦截缺标记的部署，修复任务可补齐存量。",
+      "whyNotOthers": "B/C/D：靠约定/手工无法保证一致，且不能拦截。",
+      "mnemonic": "“强制打标签用 Policy，范围放管理组以继承。”",
+      "extension": "也可用 modify 效果自动补默认标记；具体内置策略名以官方为准。"
+    },
+    "services": ["Azure Policy", "Management groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/tutorials/govern-tags"],
+    "flags": []
+  },
+  {
+    "id": "D2-101",
+    "domain": "d2",
+    "point": "d2.rel.storage",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个本地运行的第三方商业应用依赖 SQL Server 的 SQL Server Agent 作业、跨数据库查询与实例级登录。迁移到 Azure 时若要最小化改动，应选择？",
+    "stemEn": "A third-party app relies on SQL Server Agent jobs, cross-database queries, and instance-level logins. To minimize changes migrating to Azure, what to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure SQL Managed Instance", "en": "Azure SQL Managed Instance" },
+      { "id": "B", "zh": "Azure SQL Database（单一数据库）", "en": "Azure SQL Database (single database)" },
+      { "id": "C", "zh": "Azure Database for PostgreSQL", "en": "Azure Database for PostgreSQL" },
+      { "id": "D", "zh": "Azure SQL Database 弹性池", "en": "Azure SQL Database elastic pool" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "实例级 SQL Server 特性（Agent/跨库/实例登录）+ 托管 + 最小改动。",
+      "framework": "卓越运营（兼容性优先）与性能效率（贴近引擎能力）。",
+      "whyChosen": "SQL MI 提供近实例级的兼容性（SQL Agent、跨库查询、实例级登录），同时保留 PaaS 的托管与内建 HA，迁移改动最小。",
+      "whyNotOthers": "B/D：SQL Database 缺实例级功能，跨库/Agent 需重构。C：非 SQL Server 兼容，应用需改。",
+      "mnemonic": "“要实例级 SQL Server 兼容 → Managed Instance。”",
+      "extension": "MI 需专用子网与网络规划；具体不支持的特性清单以官方文档为准。"
+    },
+    "services": ["Azure SQL Managed Instance", "Azure SQL Database"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-102",
+    "domain": "d2",
+    "point": "d2.rel.scalability",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "多租户 SaaS 的数据库随租户增长需要横向分片，且希望由平台管理分片映射与跨分片查询。应选择？",
+    "stemEn": "A multi-tenant SaaS DB must shard horizontally with tenant growth, with the platform managing shard maps and cross-shard queries. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure SQL Database 弹性数据库工具（分片映射 + 跨分片查询）", "en": "Azure SQL Database elastic database tools (shard map + cross-shard queries)" },
+      { "id": "B", "zh": "把所有租户放一个超大单库", "en": "Put all tenants in one huge single DB" },
+      { "id": "C", "zh": "用 Blob 存所有租户数据", "en": "Store all tenant data in Blob" },
+      { "id": "D", "zh": "每个租户手工建库并写死连接", "en": "Manually create a DB per tenant with hard-coded connections" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "租户级横向分片 + 平台管理映射 + 跨分片查询。",
+      "framework": "性能效率（水平扩展）与卓越运营（分片管理自动化）。",
+      "whyChosen": "弹性数据库工具提供分片映射管理、按分片键路由与跨分片查询，支撑多租户的水平扩展。",
+      "whyNotOthers": "B：单库有垂直上限。C：Blob 非关系查询。D：手工分片映射不可维护。",
+      "mnemonic": "“多租户横向扩展 → 分片（shard map）而不只靠垂直扩容。”",
+      "extension": "分片键设计决定热点与跨分片查询代价，需谨慎；具体工具与限制以官方为准。"
+    },
+    "services": ["Azure SQL Database", "Elastic database tools"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-scale-introduction"],
+    "flags": ["待核对：弹性数据库工具当前的支持状态与推荐替代需对照官方文档"]
+  },
+  {
+    "id": "D2-103",
+    "domain": "d2",
+    "point": "d2.un.semi",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "应用需要存储键值类会话/配置半结构化数据，访问按主键、吞吐极高、成本敏感，且不需要复杂查询或全球分发。最合适的是？",
+    "stemEn": "An app stores key-value session/config semi-structured data, accessed by primary key at very high throughput, cost-sensitive, without complex queries or global distribution. Best fit?",
+    "options": [
+      { "id": "A", "zh": "Azure Table Storage（或 Cosmos DB Table API 如需全球/低延迟）", "en": "Azure Table Storage (or Cosmos DB Table API if global/low latency needed)" },
+      { "id": "B", "zh": "Azure SQL Database", "en": "Azure SQL Database" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "Azure Queue Storage", "en": "Azure Queue Storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "键值半结构化 + 按主键高吞吐 + 成本敏感 + 无需复杂查询/全球。",
+      "framework": "成本优化（低成本 KV）与性能效率（按主键吞吐）。",
+      "whyChosen": "Table Storage 是低成本、按主键高速访问的 KV 存储，契合该场景；若后续需要全球分发/更低延迟可平滑改用 Cosmos DB Table API。",
+      "whyNotOthers": "B：关系库成本与结构对键值场景偏重。C：文件共享非 KV。D：队列是消息，不存储可查状态。",
+      "mnemonic": "“纯键值、成本敏感、无复杂查询 → Table Storage。”",
+      "extension": "Table Storage 查询能力有限（无二级索引/复杂查询），需要时用 Cosmos DB；以官方为准。"
+    },
+    "services": ["Azure Table Storage", "Azure Cosmos DB"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/tables/table-storage-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-104",
+    "domain": "d2",
+    "point": "d2.un.unstructured",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "应用需要让 Azure VM 通过标准 SMB 协议挂载共享文件，且要求低延迟、高吞吐（HPC/数据库文件场景）。应选择？",
+    "stemEn": "An app needs Azure VMs to mount shared files over standard SMB with low latency and high throughput (HPC/database file scenario). What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Files 高级层 或 Azure NetApp Files", "en": "Azure Files premium tier or Azure NetApp Files" },
+      { "id": "B", "zh": "Azure Blob Storage（对象，非 SMB）", "en": "Azure Blob Storage (object, not SMB)" },
+      { "id": "C", "zh": "Azure Queue Storage", "en": "Azure Queue Storage" },
+      { "id": "D", "zh": "把文件放在每台 VM 的本地磁盘", "en": "Keep files on each VM's local disk" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "标准 SMB 挂载 + 低延迟高吞吐 + 共享。",
+      "framework": "性能效率（高吞吐 SMB）与可靠性（共享持久）。",
+      "whyChosen": "Azure Files 高级层提供低延迟 SMB；对极致性能/企业级 SMB/NFS 可用 Azure NetApp Files，均支持标准文件协议。",
+      "whyNotOthers": "B：Blob 是对象存储，不经 SMB 挂载。C：队列非文件。D：本地磁盘不共享、无持久保障。",
+      "mnemonic": "“要 SMB/NFS 挂载 → Files/NetApp；对象 → Blob。”",
+      "extension": "NetApp Files 需专用委派子网且成本较高；具体层级性能以官方为准。"
+    },
+    "services": ["Azure Files", "Azure NetApp Files"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction"],
+    "flags": []
+  },
+  {
+    "id": "D2-105",
+    "domain": "d2",
+    "point": "d2.int.integration",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要把数据集成管道设计为可在大规模数据上做增量加载（仅抽取变化数据），并支持本地数据源。应如何实现？",
+    "stemEn": "A data integration pipeline must do incremental (change-only) loading at scale and support on-prem sources. How to implement?",
+    "options": [
+      { "id": "A", "zh": "Azure Data Factory：配置增量加载（水印/变更跟踪+自托管 IR 访问本地源）", "en": "Azure Data Factory: incremental load (watermark/change tracking) + self-hosted IR for on-prem sources" },
+      { "id": "B", "zh": "每天全量抽取所有数据", "en": "Full extract every day" },
+      { "id": "C", "zh": "用 Azure Service Bus 传输数据", "en": "Use Service Bus to move data" },
+      { "id": "D", "zh": "在本地写脚本通过 FTP 上传", "en": "Script uploads via FTP from on-prem" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "增量加载 + 本地源接入 + 可编排。",
+      "framework": "成本优化（减少传输）与卓越运营（编排/本地接入）。",
+      "whyChosen": "ADF 支持基于水印/变更跟踪的增量加载，自托管 Integration Runtime 可安全访问本地数据源，减少数据传输与成本。",
+      "whyNotOthers": "B：全量抽取成本高、慢。C：队列非数据集成。D：FTP 脚本不可维护、无增量语义。",
+      "mnemonic": "“增量加载用水印/变更跟踪，本地源接自托管 IR。”",
+      "extension": "变更数据捕获（CDC）可做更精确的增量；具体连接器与 CDC 支持以官方为准。"
+    },
+    "services": ["Azure Data Factory", "Self-hosted Integration Runtime"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/data-factory/tutorial-incremental-copy-overview"],
+    "flags": []
+  },
+  {
+    "id": "D2-106",
+    "domain": "d2",
+    "point": "d2.int.analysis",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "团队要在数据湖（Parquet）上做交互式查询与机器学习的统一分析，倾向开源生态与 Spark。应选择？",
+    "stemEn": "A team wants unified analysis (interactive queries + ML) over a Parquet data lake, favoring open-source and Spark. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Databricks（Lakehouse）", "en": "Azure Databricks (Lakehouse)" },
+      { "id": "B", "zh": "单个 Azure SQL Database", "en": "A single Azure SQL Database" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "Excel 打开 Parquet", "en": "Open Parquet with Excel" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "数据湖 + Spark + 交互式查询 + ML 统一。",
+      "framework": "性能效率（Spark/大规模）与卓越运营（统一平台）。",
+      "whyChosen": "Databricks 基于 Spark 与 Delta Lake，支持交互式查询、ETL 与 ML，适合在数据湖上做统一分析。",
+      "whyNotOthers": "B：关系库不适合直接分析数据湖中的大规模 Parquet。C：文件存储不提供计算。D：无法处理规模。",
+      "mnemonic": "“开源/Spark/ML 统一 → Databricks（Lakehouse）；T-SQL 数仓 → Synapse 专用池。”",
+      "extension": "可用 Unity Catalog 统一治理；与 Synapse 的选型取决于团队技能与工作负载。以官方为准。"
+    },
+    "services": ["Azure Databricks", "Delta Lake"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/databricks/"],
+    "flags": []
+  },
+  {
+    "id": "D3-101",
+    "domain": "d3",
+    "point": "d3.dr.compute",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个基于 VM 的应用需要更低的 RTO 灾备，允许在配对区域维持一套关机但已就绪的实例，故障时可快速开机接管。应采用？",
+    "stemEn": "A VM-based app needs lower RTO DR, allowing a powered-off but ready set of instances in the paired region for fast takeover. What to use?",
+    "options": [
+      { "id": "A", "zh": "Azure Site Recovery 复制 + 预置温备（可在故障转移时启动）", "en": "Azure Site Recovery replication + warm standby (start on failover)" },
+      { "id": "B", "zh": "仅每日备份 VM", "en": "Daily VM backup only" },
+      { "id": "C", "zh": "仅保留 VM 的 ARM 模板稍后重建", "en": "Keep only an ARM template to rebuild later" },
+      { "id": "D", "zh": "不设计灾备", "en": "No DR" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "比备份更低的 RTO + 温备 + 快速接管。",
+      "framework": "可靠性（低 RTO 复制/温备）与成本优化（关机状态省成本）。",
+      "whyChosen": "ASR 持续复制到配对区域，温备资源在故障转移时启动接管，RTO 远低于从备份重建，且关机状态成本较低。",
+      "whyNotOthers": "B/C：从备份/模板重建 RTO 高（小时级）。D：无灾备不满足业务连续性。",
+      "mnemonic": "“要低 RTO → ASR 温备；只要可恢复 → 备份即可。”",
+      "extension": "可结合恢复计划编排多机启动顺序；RPO 取决于复制频率，以官方为准。"
+    },
+    "services": ["Azure Site Recovery"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-about-networking"],
+    "flags": []
+  },
+  {
+    "id": "D3-102",
+    "domain": "d3",
+    "point": "d3.dr.database",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "使用 Azure Database for PostgreSQL 的关键库需要跨区域灾备并尽量短的 RPO。最接近的能力是？",
+    "stemEn": "A critical Azure Database for PostgreSQL needs cross-region DR with the shortest possible RPO. What capability is closest?",
+    "options": [
+      { "id": "A", "zh": "跨区域只读副本（read replica）+ 故障时提升为主", "en": "Cross-region read replica + promote to primary on failover" },
+      { "id": "B", "zh": "仅同区域备份", "en": "Same-region backup only" },
+      { "id": "C", "zh": "把数据库导出为 CSV", "en": "Export DB as CSV" },
+      { "id": "D", "zh": "应用双写两个独立库", "en": "App dual-writes to two DBs" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨区域 + 低 RPO + 可提升接管。",
+      "framework": "可靠性（跨区复制/可提升）。",
+      "whyChosen": "跨区域只读副本以异步方式复制，故障时可提升为可写主库接管，RPO 较短，是托管 PostgreSQL 的跨区容灾方式。",
+      "whyNotOthers": "B：同区域不防区域故障。C：导出无法满足低 RPO。D：双写一致性差。",
+      "mnemonic": "“托管开源库跨区灾备 → 跨区只读副本 + 提升。”",
+      "extension": "具体 RPO、可提升副本数量与区域支持以官方文档为准。"
+    },
+    "services": ["Azure Database for PostgreSQL", "Read replicas"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-read-replicas"],
+    "flags": ["待核对：跨区域只读副本的区域支持与 RPO 以官方文档为准"]
+  },
+  {
+    "id": "D3-103",
+    "domain": "d3",
+    "point": "d3.ha.compute",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个无状态 Web 应用在多个可用区的 VMSS 上运行，要求区域级故障时仍能服务，且全球用户就近接入。应叠加？",
+    "stemEn": "A stateless web app runs on a multi-zone VMSS and must serve during regional failure with global proximity access. What should you add?",
+    "options": [
+      { "id": "A", "zh": "多区域部署 + Azure Front Door（全球负载均衡与故障转移）", "en": "Multi-region deployment + Azure Front Door (global LB and failover)" },
+      { "id": "B", "zh": "只在单区域增加更多 VM", "en": "Add more VMs in a single region" },
+      { "id": "C", "zh": "把前端改成单实例", "en": "Change front end to a single instance" },
+      { "id": "D", "zh": "只增加磁盘 IOPS", "en": "Only increase disk IOPS" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "区域级容错 + 全球就近接入。",
+      "framework": "可靠性（跨区/跨区域）与性能效率（全球边缘接入）。",
+      "whyChosen": "多区域部署 + Front Door 提供全球入口、健康探测与跨区域故障转移，实现区域级容错与就近访问。",
+      "whyNotOthers": "B/C/D：均无法应对区域级故障，也不提供全球入口。",
+      "mnemonic": "“可用区防机房故障，多区域+Front Door 防区域故障。”",
+      "extension": "无状态应用跨区较易；有状态需把会话/数据移到共享或复制的存储。以官方为准。"
+    },
+    "services": ["Azure Front Door", "Virtual Machine Scale Sets", "Availability Zones"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/reliability/reliability-front-door"],
+    "flags": []
+  },
+  {
+    "id": "D3-104",
+    "domain": "d3",
+    "point": "d3.ha.relational",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "使用 Azure Database for MySQL 的应用要求同区域内自动故障转移的高可用，且无需自建主从。应启用？",
+    "stemEn": "An app on Azure Database for MySQL needs automatically failed-over HA within a region without self-managed replicas. What to enable?",
+    "options": [
+      { "id": "A", "zh": "区域冗余高可用（zone-redundant HA）", "en": "Zone-redundant high availability" },
+      { "id": "B", "zh": "单服务器无 HA", "en": "Single server without HA" },
+      { "id": "C", "zh": "每天导出备份", "en": "Daily backup exports" },
+      { "id": "D", "zh": "手动切换只读副本", "en": "Manually switch a read replica" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "同区域自动故障转移 HA + 免自建。",
+      "framework": "可靠性（内建 HA/自动转移）。",
+      "whyChosen": "MySQL 灵活服务器的区域冗余 HA 在同一区域跨可用区部署主备并自动故障转移，无需自建复制。",
+      "whyNotOthers": "B：无 HA 有单点。C：备份不是 HA。D：手动切换无法自动。",
+      "mnemonic": "“托管开源库同区高可用 → 区域冗余 HA（自动转移）。”",
+      "extension": "HA 会增加成本并可能限制某些功能/区域；与跨区副本可叠加。以官方为准。"
+    },
+    "services": ["Azure Database for MySQL", "Zone-redundant HA"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-high-availability"],
+    "flags": []
+  },
+  {
+    "id": "D4-101",
+    "domain": "d4",
+    "point": "d4.compute.vm",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个企业应用需要在多台 VM 上保持一致的基础镜像、统一扩展与集中补丁管理。应如何设计？",
+    "stemEn": "An enterprise app needs a consistent base image across many VMs, uniform extensions, and centralized patching. How to design?",
+    "options": [
+      { "id": "A", "zh": "用 Azure Compute Gallery 分发镜像 + VM 扩展 + Azure Update Manager 集中补丁", "en": "Distribute images via Azure Compute Gallery + VM extensions + Azure Update Manager for patching" },
+      { "id": "B", "zh": "每台 VM 手工安装与配置", "en": "Manually configure each VM" },
+      { "id": "C", "zh": "用快照克隆后长期不更新", "en": "Clone snapshots and never update" },
+      { "id": "D", "zh": "不做镜像管理", "en": "No image management" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "镜像标准化 + 扩展一致 + 补丁集中管理。",
+      "framework": "卓越运营（标准化/自动化）与安全（及时补丁）。",
+      "whyChosen": "Compute Gallery 集中管理版本化镜像，VM 扩展保证一致性，Update Manager 集中评估与安装补丁，降低漂移。",
+      "whyNotOthers": "B/C/D：手工/不更新会导致配置漂移与安全风险。",
+      "mnemonic": "“镜像用 Gallery，扩展保一致，补丁交 Update Manager。”",
+      "extension": "可结合 Packer 构建镜像流水线；具体功能以官方为准。"
+    },
+    "services": ["Azure Compute Gallery", "VM extensions", "Azure Update Manager"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/virtual-machines/azure-compute-gallery", "https://learn.microsoft.com/en-us/azure/update-manager/overview"],
+    "flags": []
+  },
+  {
+    "id": "D4-102",
+    "domain": "d4",
+    "point": "d4.compute.container",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "团队希望把容器化 API 部署成无需管理 K8s、支持按请求自动伸缩到零、并与 GitHub 集成的托管方式。最合适的是？",
+    "stemEn": "A team wants to deploy a containerized API without managing K8s, scale to zero on demand, integrated with GitHub. Best fit?",
+    "options": [
+      { "id": "A", "zh": "Azure Container Apps", "en": "Azure Container Apps" },
+      { "id": "B", "zh": "自建 AKS 且常驻节点", "en": "Self-managed AKS with always-on nodes" },
+      { "id": "C", "zh": "在 VM 上 docker run", "en": "docker run on a VM" },
+      { "id": "D", "zh": "Azure Functions（仅支持函数模型）", "en": "Azure Functions (function model only)" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "容器化 + 免管 K8s + 缩容到零 + 与 CI 集成。",
+      "framework": "成本优化（缩容到零）与卓越运营（托管/CI 集成）。",
+      "whyChosen": "Container Apps 基于 K8s 但托管化，支持事件驱动的伸缩（含缩容到零）与版本/流量管理，适合容器化 API 而无需管集群。",
+      "whyNotOthers": "B：常驻节点成本高且运维重。C：无编排/伸缩。D：Functions 面向函数模型，非任意容器。",
+      "mnemonic": "“简单容器 + 免管 K8s → Container Apps；要完整 K8s → AKS。”",
+      "extension": "需要 Helm/自定义控制器等完整 K8s 能力时选 AKS；以官方为准。"
+    },
+    "services": ["Azure Container Apps", "Azure Kubernetes Service"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/container-apps/overview"],
+    "flags": []
+  },
+  {
+    "id": "D4-103",
+    "domain": "d4",
+    "point": "d4.app.messaging",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一家公司要从大量设备摄取每秒数百万条遥测事件并保留以供近实时分析，要求高吞吐、分区有序、可按时间重放。应选择？",
+    "stemEn": "A company ingests millions of telemetry events per second from devices and retains them for near-real-time analysis with high throughput, per-partition ordering, and time-based replay. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Event Hubs（分区 + 保留 + 重放）", "en": "Azure Event Hubs (partitions + retention + replay)" },
+      { "id": "B", "zh": "Azure Service Bus 队列", "en": "Azure Service Bus queue" },
+      { "id": "C", "zh": "Azure Queue Storage", "en": "Azure Queue Storage" },
+      { "id": "D", "zh": "Azure Event Grid", "en": "Azure Event Grid" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "极高通吐事件摄取 + 分区有序 + 保留与重放。",
+      "framework": "性能效率（高吞吐流式摄取）与卓越运营（重放/分析集成）。",
+      "whyChosen": "Event Hubs 是为海量事件流设计的高吞吐服务，支持分区提供有序、保留消息以支持按偏移/时间重放，便于实时分析。",
+      "whyNotOthers": "B：Service Bus 面向企业事务消息，吞吐与重放语义不同。C：Queue Storage 吞吐/顺序/重放均弱。D：Event Grid 是事件通知，非海量流保留。",
+      "mnemonic": "“海量事件流 → Event Hubs；事务消息 → Service Bus；事件通知 → Event Grid。”",
+      "extension": "可用 Capture 把流自动落 Blob 供批处理；具体吞吐单位与保留上限以官方为准。"
+    },
+    "services": ["Azure Event Hubs"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"],
+    "flags": []
+  },
+  {
+    "id": "D4-104",
+    "domain": "d4",
+    "point": "d4.app.api",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "多个后端微服务需要统一的对外入口，且要能把不同版本的后端映射到同一 API 的不同版本，并做请求/响应的格式转换。应选择？",
+    "stemEn": "Multiple backend microservices need a unified external entry that maps different backend versions to API versions and transforms request/response payloads. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure API Management（版本与转换策略）", "en": "Azure API Management (versions and transformation policies)" },
+      { "id": "B", "zh": "Azure Load Balancer", "en": "Azure Load Balancer" },
+      { "id": "C", "zh": "Azure Firewall", "en": "Azure Firewall" },
+      { "id": "D", "zh": "直接暴露每个微服务", "en": "Expose each microservice directly" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "统一入口 + API 版本映射 + 报文转换。",
+      "framework": "卓越运营（API 演进/转换）与安全（隐藏后端）。",
+      "whyChosen": "APIM 的版本/修订与策略引擎支持把 API 版本映射到不同后端并做请求/响应转换，统一对外入口。",
+      "whyNotOthers": "B：L4 无 API 语义/转换。C：防火墙非 API 网关。D：直接暴露破坏抽象与安全。",
+      "mnemonic": "“API 版本/转换/门户 → APIM。”",
+      "extension": "可用自托管网关把 APIM 能力延伸到混合/AKS 内部；以官方为准。"
+    },
+    "services": ["Azure API Management"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/api-management/api-management-versions"],
+    "flags": []
+  },
+  {
+    "id": "D4-105",
+    "domain": "d4",
+    "point": "d4.app.event",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "微服务间需要基于领域事件做松耦合的发布/订阅，且消费失败要能重试与进入死信，并支持大吞吐。应选择？",
+    "stemEn": "Microservices need domain-event pub/sub with retry and dead-lettering on failure, at high throughput. What to choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Event Grid 或 Service Bus 主题（按语义选择）", "en": "Azure Event Grid or Service Bus topics (choose by semantics)" },
+      { "id": "B", "zh": "共享数据库轮询", "en": "Shared DB polling" },
+      { "id": "C", "zh": "直接 HTTP 同步调用所有下游", "en": "Direct synchronous HTTP calls to all downstreams" },
+      { "id": "D", "zh": "用 Blob 作为事件总线", "en": "Use Blob as an event bus" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "松耦合发布/订阅 + 重试/死信 + 高吞吐。",
+      "framework": "可靠性（重试/死信）与卓越运营（解耦）。",
+      "whyChosen": "Event Grid 适合云事件的路由与推送（含重试/死信），Service Bus 主题适合事务型发布/订阅（含会话/死信）；按事件语义选择即可满足。",
+      "whyNotOthers": "B：共享库轮询耦合高、扩展差。C：同步调用造成紧耦合与级联失败。D：Blob 非事件总线。",
+      "mnemonic": "“事件路由 → Event Grid；事务发布/订阅 → Service Bus 主题。”",
+      "extension": "两者可组合（Event Grid 触发，Service Bus 缓冲）；死信与重试策略按需配置，以官方为准。"
+    },
+    "services": ["Azure Event Grid", "Azure Service Bus"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/event-grid/handler-service-bus"],
+    "flags": []
+  },
+  {
+    "id": "D4-106",
+    "domain": "d4",
+    "point": "d4.mig.assess",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "企业想先做“业务案例”与成本建模，再决定优先迁移哪些应用，并跟踪迁移后的成本优化。CAF 建议用什么工具？",
+    "stemEn": "An enterprise wants a business case and cost modeling first, then prioritizes which apps to migrate and tracks post-migration optimization. Which CAF-aligned tooling?",
+    "options": [
+      { "id": "A", "zh": "Azure Migrate 评估 + Azure TCO 计算器 + Azure Advisor/成本管理追踪优化", "en": "Azure Migrate assessment + Azure TCO Calculator + Azure Advisor/Cost Management for optimization" },
+      { "id": "B", "zh": "只用一个电子表格", "en": "A single spreadsheet only" },
+      { "id": "C", "zh": "先全部迁移再评估", "en": "Migrate everything first, then assess" },
+      { "id": "D", "zh": "不建模成本", "en": "Skip cost modeling" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "业务案例/成本建模 + 迁移优先级 + 迁移后优化跟踪。",
+      "framework": "成本优化（TCO/优化）与卓越运营（评估驱动）。",
+      "whyChosen": "Azure Migrate 提供评估与成本估算，TCO 计算器做业务案例对比，Advisor/成本管理在迁移后持续给出优化建议，符合 CAF 的成本管理阶段。",
+      "whyNotOthers": "B：手工表格不准确不可扩展。C：不评估先迁移易超支/返工。D：缺少成本依据无法立项。",
+      "mnemonic": "“先 TCO/评估（值不值/先迁谁），迁后用 Advisor/成本管理优化。”",
+      "extension": "可用 Azure Migrate 的 Business Case 功能生成更完整报告（能力以官方为准）。"
+    },
+    "services": ["Azure Migrate", "TCO Calculator", "Azure Advisor", "Cost Management"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/strategy/cloud-migration-business-case", "https://azure.microsoft.com/pricing/tco/calculator/"],
+    "flags": ["待核对：Azure Migrate Business Case 功能的当前状态以官方文档为准"]
+  },
+  {
+    "id": "D4-107",
+    "domain": "d4",
+    "point": "d4.net.onprem",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "多个分支办公室需要低成本地按需连接 Azure，且管理人员用笔记本也能接入，无需专用线路。应组合使用？",
+    "stemEn": "Multiple branch offices need low-cost on-demand Azure connectivity, and administrators on laptops must also connect, without dedicated circuits. Which combination?",
+    "options": [
+      { "id": "A", "zh": "站点到站点 VPN（分支）+ 点到站点 VPN（个人设备）", "en": "Site-to-site VPN (branches) + point-to-site VPN (personal devices)" },
+      { "id": "B", "zh": "为每个分支拉一条 ExpressRoute", "en": "An ExpressRoute for each branch" },
+      { "id": "C", "zh": "让分支直接走公网访问 VM 的公共 IP", "en": "Branches reach VM public IPs over the internet" },
+      { "id": "D", "zh": "仅用 Azure Bastion", "en": "Azure Bastion only" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "低成本按需连接 + 分支与个人设备 + 无专用线路。",
+      "framework": "成本优化（VPN 而非专线）与安全（加密隧道、避免公网暴露）。",
+      "whyChosen": "站点到站点 VPN 连接分支网络，点到站点 VPN 供管理人员的笔记本按需接入，均基于公网加密隧道，成本低、部署快。",
+      "whyNotOthers": "B：每分支专线成本过高。C：直接暴露公网 IP 不安全。D：Bastion 用于运维跳板，不提供分支机构互联。",
+      "mnemonic": "“网络互联用 S2S，个人设备用 P2S，专线才用 ExpressRoute。”",
+      "extension": "如需更高带宽/更稳可升级 ExpressRoute，并与 VPN 共存做冗余；以官方为准。"
+    },
+    "services": ["VPN Gateway", "Azure Bastion"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"],
+    "flags": []
+  },
+  {
+    "id": "D4-108",
+    "domain": "d4",
+    "point": "d4.net.security",
+    "type": "multi",
+    "difficulty": 4,
+    "stem": "安全团队要降低 Azure 工作负载的东西向（VNet 内部）横向移动风险。以下哪些是推荐做法？（多选）",
+    "stemEn": "Security wants to reduce east-west lateral movement inside VNets. Which are recommended? (Choose all that apply.)",
+    "options": [
+      { "id": "A", "zh": "用 NSG 按子网/网卡做最小化东西向访问规则", "en": "Use NSGs for least-privilege east-west rules at subnet/NIC level" },
+      { "id": "B", "zh": "用 Azure Firewall 对跨子网/出站做集中检查（可选配合 UDR）", "en": "Use Azure Firewall for centralized inspection across subnets/egress (optionally with UDR)" },
+      { "id": "C", "zh": "对存储/数据库等用 Private Endpoint 走专用链路", "en": "Use Private Endpoints for storage/DB over private links" },
+      { "id": "D", "zh": "允许所有子网间任意互访以便“省事”", "en": "Allow all subnets to reach each other freely" }
+    ],
+    "answer": ["A", "B", "C"],
+    "analysis": {
+      "requirement": "限制东西向横向移动 + 集中检查 + 私网访问 PaaS。",
+      "framework": "安全（分段/最小权限/私网）。",
+      "whyChosen": "NSG 做细粒度分段、Azure Firewall 做集中检查、Private Endpoint 让 PaaS 走私网，三者共同压缩横向移动面。",
+      "whyNotOthers": "D：全互通放大横向移动风险，是反模式。",
+      "mnemonic": "“分段靠 NSG，集中检查靠 Firewall，PaaS 走 Private Endpoint。”",
+      "extension": "可叠加微分段需求评估（如需更细粒度可用相关能力）；以官方为准。"
+    },
+    "services": ["Network Security Groups", "Azure Firewall", "Private Endpoints"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview", "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"],
+    "flags": []
+  }
+]

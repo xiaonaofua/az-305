@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "R2D4-45",
+    "domain": "d4",
+    "point": "d4.mig.caf",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "组织希望使用一套结构化方法规划云迁移并建立着陆区（landing zone）后再上云。应参考？",
+    "stemEn": "The org wants a structured method to plan the cloud migration and establish a landing zone before migrating. What should it reference?",
+    "options": [
+      { "id": "A", "zh": "Microsoft 云采用框架（CAF）的阶段化方法", "en": "The Microsoft Cloud Adoption Framework (CAF) phased approach" },
+      { "id": "B", "zh": "随意逐台迁移", "en": "Migrate each machine ad hoc" },
+      { "id": "C", "zh": "只用一张电子表格记录", "en": "Use only a spreadsheet" },
+      { "id": "D", "zh": "跳过规划直接生产上线", "en": "Skip planning and go straight to production" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "结构化迁移方法与着陆区。",
+      "framework": "迁移策略（CAF）。",
+      "whyChosen": "CAF 提供策略、计划、就绪（着陆区）、采用与治理管理的阶段化指引，降低风险。",
+      "whyNotOthers": "B、C、D：缺乏方法导致风险与返工。",
+      "mnemonic": "“先规划与就绪 → 再采用 → CAF。”",
+      "extension": "着陆区可用架构中心设计区参考。以官方为准。"
+    },
+    "services": ["Microsoft Cloud Adoption Framework", "Azure Landing Zones"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-46",
+    "domain": "d4",
+    "point": "d4.mig.caf",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某应用在云上直接重写为云原生以利用弹性与托管服务，这属于哪种迁移策略？",
+    "stemEn": "An app is rewritten cloud-native on Azure to leverage elasticity and managed services. Which migration strategy is this?",
+    "options": [
+      { "id": "A", "zh": "重构/重新架构（Re-architect）", "en": "Re-architect (rearchitect)" },
+      { "id": "B", "zh": "直接搬迁（Rehost）", "en": "Rehost (lift-and-shift)" },
+      { "id": "C", "zh": "淘汰（Retire）", "en": "Retire" },
+      { "id": "D", "zh": "保留（Retain）", "en": "Retain" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "识别迁移策略类型。",
+      "framework": "迁移策略（采用）。",
+      "whyChosen": "重新架构（re-architect）是改变应用结构以使用云原生能力，通常收益最高但成本/风险也高。",
+      "whyNotOthers": "B：rehost 是不改代码搬迁。C：停用。D：暂不迁移。",
+      "mnemonic": "“改结构用云原生 → re-architect。”",
+      "extension": "权衡收益与投入，非所有应用都值得。以官方五种 R 为准。"
+    },
+    "services": ["Microsoft Cloud Adoption Framework"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-47",
+    "domain": "d4",
+    "point": "d4.mig.caf",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "在正式迁移前，组织需要先把网络、身份、治理与日志等基础打好，使工作负载可以快速安全地落位。这属于 CAF 的哪个环节？",
+    "stemEn": "Before migrating, the org must first establish networking, identity, governance, and logging so workloads can land quickly and securely. Which CAF phase is this?",
+    "options": [
+      { "id": "A", "zh": "就绪（Ready）——建立着陆区", "en": "Ready — establishing the landing zone" },
+      { "id": "B", "zh": "采用（Adopt）——直接迁移工作负载", "en": "Adopt — migrating workloads directly" },
+      { "id": "C", "zh": "淘汰旧系统", "en": "Retire old systems" },
+      { "id": "D", "zh": "写代码", "en": "Writing code" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "迁移前建立基础环境。",
+      "framework": "迁移策略（CAF 就绪）。",
+      "whyChosen": "就绪阶段建立着陆区（网络/身份/治理/日志），为工作负载提供可扩展、合规的落位环境。",
+      "whyNotOthers": "B：采用是实际迁移。C、D：非 CAF 阶段。",
+      "mnemonic": "“先打地基再搬 → 就绪（着陆区）。”",
+      "extension": "着陆区可模块化扩展。以官方为准。"
+    },
+    "services": ["Azure Landing Zones", "Microsoft Cloud Adoption Framework"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-48",
+    "domain": "d4",
+    "point": "d4.mig.caf",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "某些本地应用长期无人使用，迁移到云没有价值。按 CAF 应如何处理？",
+    "stemEn": "Some on-prem apps have no active users and no migration value. Per CAF, how should you handle them?",
+    "options": [
+      { "id": "A", "zh": "淘汰（Retire）并停用", "en": "Retire and decommission them" },
+      { "id": "B", "zh": "原样全部迁到云", "en": "Migrate everything as-is" },
+      { "id": "C", "zh": "留在本地且不处理", "en": "Leave them on-prem" },
+      { "id": "D", "zh": "重写为微服务", "en": "Rewrite as microservices" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "处置无价值资产。",
+      "framework": "迁移策略（成本优化）。",
+      "whyChosen": "对无使用价值的应用采用淘汰策略可避免无谓迁移与许可成本。",
+      "whyNotOthers": "B：浪费成本。C：未处置遗留风险。D：无价值不必重写。",
+      "mnemonic": "“没用就淘汰（Retire）。”",
+      "extension": "退前确认数据保留合规要求。以官方为准。"
+    },
+    "services": ["Microsoft Cloud Adoption Framework"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-49",
+    "domain": "d4",
+    "point": "d4.mig.assess",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "在迁移前需要发现本地服务器、数据库与应用的清单，并评估其 Azure 就绪情况与成本。应使用？",
+    "stemEn": "Before migrating, you must inventory on-prem servers, databases, and apps and assess Azure readiness and cost. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure Migrate（发现与评估）", "en": "Azure Migrate (discovery and assessment)" },
+      { "id": "B", "zh": "手工填写问卷", "en": "Manual questionnaires" },
+      { "id": "C", "zh": "只看 CPU 使用率截图", "en": "Screenshots of CPU usage" },
+      { "id": "D", "zh": "直接购买最大规格 VM", "en": "Buy the largest VMs upfront" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "发现 + 就绪评估 + 成本估算。",
+      "framework": "迁移策略（评估）。",
+      "whyChosen": "Azure Migrate 可无代理/有代理发现资产，评估就绪与规模建议并估算成本。",
+      "whyNotOthers": "B、C：不准确不完整。D：浪费。",
+      "mnemonic": "“先发现再评估 → Azure Migrate。”",
+      "extension": "支持 VMware/Hyper-V/物理机。以官方为准。"
+    },
+    "services": ["Azure Migrate"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-50",
+    "domain": "d4",
+    "point": "d4.mig.assess",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "迁移评估需要识别服务器之间以及服务器与应用之间的依赖关系，以便合理分组和确定迁移顺序。应启用？",
+    "stemEn": "Assessment must identify dependencies between servers and between servers and apps to group and sequence migration. What should you enable?",
+    "options": [
+      { "id": "A", "zh": "Azure Migrate 的依赖关系分析（无代理或有代理）", "en": "Azure Migrate dependency analysis (agentless or agent-based)" },
+      { "id": "B", "zh": "只看服务器名称", "en": "Look at server names only" },
+      { "id": "C", "zh": "随机分组", "en": "Group randomly" },
+      { "id": "D", "zh": "关闭评估", "en": "Disable assessment" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "识别依赖以分组与排序。",
+      "framework": "迁移策略（降低风险）。",
+      "whyChosen": "依赖分析展示机器间的网络连接与进程依赖，指导分组与迁移批次，避免遗漏被依赖组件。",
+      "whyNotOthers": "B、C：无法反映真实依赖。D：不满足需求。",
+      "mnemonic": "“分组排序看依赖 → 依赖分析。”",
+      "extension": "无代理用连接数据，有代理更细。以官方为准。"
+    },
+    "services": ["Azure Migrate", "Dependency analysis"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/migrate/concepts-dependency-visualization"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-51",
+    "domain": "d4",
+    "point": "d4.mig.assess",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "决策层要求给出迁移到 Azure 的成本对比与业务论证，用于批准预算。应使用哪项能力？",
+    "stemEn": "Leadership needs a cost comparison and business case for migrating to Azure to approve budget. Which capability should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure Migrate 的业务论证/总拥有成本（TCO）计算与定价计算器", "en": "Azure Migrate business case/TCO calculation and the pricing calculator" },
+      { "id": "B", "zh": "凭经验口头估算", "en": "Verbal estimates" },
+      { "id": "C", "zh": "只看当前电费", "en": "Look at electricity cost only" },
+      { "id": "D", "zh": "不做成本分析", "en": "Skip cost analysis" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "可量化的成本与业务论证。",
+      "framework": "成本优化（业务论证）。",
+      "whyChosen": "Azure Migrate 业务论证与 Azure 定价计算器可给出迁移/运行成本对比，支撑决策。",
+      "whyNotOthers": "B、C：不完整。D：无法获批预算。",
+      "mnemonic": "“要预算先算账 → 业务论证/TCO。”",
+      "extension": "可结合预留与混合权益。以官方为准。"
+    },
+    "services": ["Azure Migrate", "Azure pricing calculator", "Cost Management"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/migrate/concepts-business-case-calculation"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-52",
+    "domain": "d4",
+    "point": "d4.mig.assess",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "评估结果显示某服务器 CPU/内存利用率低但磁盘吞吐高，需要据此推荐合适的 Azure VM 规格。应依据？",
+    "stemEn": "Assessment shows low CPU/memory but high disk throughput, so you must recommend an appropriate Azure VM size. What should you base it on?",
+    "options": [
+      { "id": "A", "zh": "Azure Migrate 基于性能历史的规模建议（含存储吞吐）", "en": "Azure Migrate performance-based sizing recommendations (including storage throughput)" },
+      { "id": "B", "zh": "只按 CPU 核数", "en": "By CPU cores only" },
+      { "id": "C", "zh": "随机选择系列", "en": "Pick a series at random" },
+      { "id": "D", "zh": "一律选最大规格", "en": "Always pick the largest size" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "基于多维性能的选型。",
+      "framework": "性能与成本优化。",
+      "whyChosen": "基于性能的建议综合 CPU/内存/磁盘等指标，推荐合适的 VM 系列与规格，既够用又不浪费。",
+      "whyNotOthers": "B：忽略磁盘。C：无依据。D：成本浪费。",
+      "mnemonic": "“按性能多维选型 → Azure Migrate 建议。”",
+      "extension": "可切换为基于现状（as-on-prem）评估。以官方为准。"
+    },
+    "services": ["Azure Migrate", "Azure VMs"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/migrate/concepts-assessment-calculation"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-53",
+    "domain": "d4",
+    "point": "d4.mig.iaas-paas",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个定制化程度高、依赖本地驱动/内核模块的服务器应用，迁移到 PaaS 改造成本过高。应优先选择？",
+    "stemEn": "A highly customized server app depends on low-level drivers/kernel modules, making PaaS refactoring too costly. What should you prefer?",
+    "options": [
+      { "id": "A", "zh": "迁移为 IaaS 虚拟机", "en": "Migrate to IaaS VMs" },
+      { "id": "B", "zh": "强制改写为无服务器函数", "en": "Force-rewrite to serverless functions" },
+      { "id": "C", "zh": "放入 Azure Files", "en": "Put it in Azure Files" },
+      { "id": "D", "zh": "停用应用", "en": "Retire the app" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "低改造成本、保留底层能力。",
+      "framework": "迁移策略（rehost）。",
+      "whyChosen": "IaaS VM 保留完整 OS 控制与底层依赖，改造最少，适合难 PaaS 化的应用。",
+      "whyNotOthers": "B：改造大且可能不可行。C：非计算。D：不满足业务。",
+      "mnemonic": "“难改又依赖底层 → IaaS VM。”",
+      "extension": "后续可评估逐步优化。以官方为准。"
+    },
+    "services": ["Azure VMs", "Azure Migrate"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-54",
+    "domain": "d4",
+    "point": "d4.mig.iaas-paas",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个标准 ASP.NET 应用希望迁移到托管平台以获得自动缩放与打补丁，且改造量小。应选择？",
+    "stemEn": "A standard ASP.NET app should move to a managed platform for autoscaling and patching with minimal changes. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure App Service（并可用迁移助手评估）", "en": "Azure App Service (evaluate with the migration assistant)" },
+      { "id": "B", "zh": "自建 VM 上的 IIS", "en": "IIS on self-managed VMs" },
+      { "id": "C", "zh": "Azure Batch", "en": "Azure Batch" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "托管平台 + 少改造。",
+      "framework": "迁移策略（replatform）。",
+      "whyChosen": "App Service 是托管 Web 平台，提供自动缩放、补丁与部署槽，标准 Web 应用迁移改动小。",
+      "whyNotOthers": "B：需自管 OS。C：批处理。D：非 Web 托管。",
+      "mnemonic": "“标准 Web 应用 → App Service。”",
+      "extension": "可用 App Service Migration Assistant 评估。以官方为准。"
+    },
+    "services": ["Azure App Service", "App Service Migration Assistant"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/app-service/app-service-web-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-55",
+    "domain": "d4",
+    "point": "d4.mig.iaas-paas",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某应用迁移时希望尽量减少停机，先把数据近乎实时同步到 Azure，再短暂切换。应使用？",
+    "stemEn": "To minimize downtime, you want to near-real-time sync data to Azure first, then briefly cut over. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure Migrate/DMS 的在线迁移（持续复制后切换）", "en": "Online migration with Azure Migrate/DMS (continuous replication then cut over)" },
+      { "id": "B", "zh": "关机后一次性冷迁移", "en": "Offline cold migration after shutdown" },
+      { "id": "C", "zh": "手工导出导入且长期不同步", "en": "Manual export/import with long-term no sync" },
+      { "id": "D", "zh": "不迁移", "en": "Do not migrate" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "低停机迁移。",
+      "framework": "迁移策略（在线迁移）。",
+      "whyChosen": "在线迁移先持续复制增量数据，最后短暂切换到目标端，停机时间很小。",
+      "whyNotOthers": "B：停机长。C：数据不一致。D：不满足需求。",
+      "mnemonic": "“少停机 → 在线迁移（复制后切换）。”",
+      "extension": "需评估网络带宽与复制延迟。以官方为准。"
+    },
+    "services": ["Azure Migrate", "Azure Database Migration Service"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/dms/dms-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-56",
+    "domain": "d4",
+    "point": "d4.mig.iaas-paas",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个三层应用希望在前端迁到 App Service、数据库迁到 Azure SQL，属于哪种迁移方式？",
+    "stemEn": "A three-tier app moves its front end to App Service and database to Azure SQL. Which migration approach is this?",
+    "options": [
+      { "id": "A", "zh": "重塑平台（Replatform）——部分用托管服务但不改架构", "en": "Replatform — adopt managed services without re-architecting" },
+      { "id": "B", "zh": "完全重构（Re-architect）", "en": "Full re-architect" },
+      { "id": "C", "zh": "保留（Retain）", "en": "Retain" },
+      { "id": "D", "zh": "淘汰（Retire）", "en": "Retire" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "区分 replatform 与 re-architect。",
+      "framework": "迁移策略。",
+      "whyChosen": "把组件换为托管服务但保持整体架构属于 replatform（重塑平台）。",
+      "whyNotOthers": "B：re-architect 会改变架构。C、D：不符合。",
+      "mnemonic": "“换托管不改架构 → replatform。”",
+      "extension": "常作为 rehost 与 re-architect 之间的折中。以官方为准。"
+    },
+    "services": ["Azure App Service", "Azure SQL Database", "Azure Migrate"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-57",
+    "domain": "d4",
+    "point": "d4.mig.database",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要把本地 SQL Server 数据库迁移到 Azure SQL，并要求尽量自动化、可离线或在线迁移。应使用？",
+    "stemEn": "You need to migrate on-prem SQL Server databases to Azure SQL as automatically as possible, offline or online. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure Database Migration Service（DMS）", "en": "Azure Database Migration Service (DMS)" },
+      { "id": "B", "zh": "手工生成建表脚本", "en": "Hand-write table scripts" },
+      { "id": "C", "zh": "使用 Azure Files", "en": "Use Azure Files" },
+      { "id": "D", "zh": "使用 Azure Table 存储", "en": "Use Azure Table storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "托管的数据库迁移。",
+      "framework": "迁移策略（数据库）。",
+      "whyChosen": "DMS 提供托管迁移服务，支持 SQL 到 Azure SQL/MI 等的离线与在线迁移。",
+      "whyNotOthers": "B：易错不全。C、D：非迁移工具。",
+      "mnemonic": "“数据库迁移 → DMS。”",
+      "extension": "在线迁移需开启适当权限。以官方为准。"
+    },
+    "services": ["Azure Database Migration Service"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/dms/dms-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-58",
+    "domain": "d4",
+    "point": "d4.mig.database",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "在迁移数据库前，需要评估源数据库的兼容性、阻塞项并给出目标 SKU 建议。应使用？",
+    "stemEn": "Before migrating, you must assess source DB compatibility, blockers, and target SKU recommendations. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Data Migration Assistant（DMA）/ Azure Migrate 的数据库评估", "en": "Data Migration Assistant (DMA) / Azure Migrate database assessment" },
+      { "id": "B", "zh": "随意直接迁移", "en": "Migrate without assessment" },
+      { "id": "C", "zh": "只看表数量", "en": "Count tables only" },
+      { "id": "D", "zh": "关闭评估", "en": "Disable assessment" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "兼容性评估与 SKU 建议。",
+      "framework": "迁移策略（降低风险）。",
+      "whyChosen": "DMA/Azure Migrate 可检测不兼容功能、给出修复建议并推荐目标 SKU。",
+      "whyNotOthers": "B：风险高。C：信息不足。D：不满足需求。",
+      "mnemonic": "“迁库先评估兼容 → DMA/Azure Migrate。”",
+      "extension": "在线评估可用 Azure SQL Migration 扩展。以官方为准。"
+    },
+    "services": ["Data Migration Assistant", "Azure Migrate"],
+    "learn": ["https://learn.microsoft.com/en-us/sql/dma/dma-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-59",
+    "domain": "d4",
+    "point": "d4.mig.database",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要把 Oracle 迁移到 PostgreSQL 灵活服务器（异构迁移），并尽量减少停机。应使用？",
+    "stemEn": "You need to migrate Oracle to PostgreSQL flexible server (heterogeneous) with minimal downtime. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure Database Migration Service 的异构迁移（Oracle→PostgreSQL）", "en": "Azure Database Migration Service heterogeneous migration (Oracle to PostgreSQL)" },
+      { "id": "B", "zh": "直接复制数据文件", "en": "Copy data files directly" },
+      { "id": "C", "zh": "使用 Azure Files", "en": "Use Azure Files" },
+      { "id": "D", "zh": "使用 Event Grid", "en": "Use Event Grid" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "异构迁移 + 低停机。",
+      "framework": "迁移策略（数据库）。",
+      "whyChosen": "DMS 支持异构迁移（如 Oracle→PostgreSQL），借助复制实现较低停机切换。",
+      "whyNotOthers": "B：引擎不同无法直接拷贝。C、D：非迁移工具。",
+      "mnemonic": "“异构迁库 → DMS。”",
+      "extension": "可先用评估工具看转换项。以官方为准。"
+    },
+    "services": ["Azure Database Migration Service", "Azure Database for PostgreSQL"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/dms/tutorial-oracle-azure-postgresql-online"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-60",
+    "domain": "d4",
+    "point": "d4.mig.database",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要把 MongoDB 数据库迁移到 Cosmos DB for MongoDB，希望尽量少改应用。应使用？",
+    "stemEn": "You need to migrate a MongoDB database to Cosmos DB for MongoDB with minimal app changes. What should you use?",
+    "options": [
+      { "id": "A", "zh": "DMS 的 MongoDB→Cosmos DB 迁移（或原生 mongo 工具）", "en": "DMS MongoDB-to-Cosmos DB migration (or native mongo tools)" },
+      { "id": "B", "zh": "手动重建所有文档", "en": "Manually recreate documents" },
+      { "id": "C", "zh": "使用 Azure Files", "en": "Use Azure Files" },
+      { "id": "D", "zh": "使用 Service Bus", "en": "Use Service Bus" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "NoSQL 迁移少改代码。",
+      "framework": "迁移策略（异构 NoSQL）。",
+      "whyChosen": "DMS 或原生 mongo 工具可把 MongoDB 数据迁移到 Cosmos DB for MongoDB，API 兼容减少改动。",
+      "whyNotOthers": "B：不可行于大规模。C、D：非迁移工具。",
+      "mnemonic": "“Mongo→Cosmos → DMS/mongo 工具。”",
+      "extension": "迁移后校验索引与 RU 使用。以官方为准。"
+    },
+    "services": ["Azure Database Migration Service", "Azure Cosmos DB for MongoDB"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/dms/tutorial-mongodb-cosmos-db"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-61",
+    "domain": "d4",
+    "point": "d4.mig.unstructured",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要把 200TB 文件迁到 Azure，但本地网络带宽有限、在线传输耗时过长。应选择？",
+    "stemEn": "You must move 200TB of files to Azure but local bandwidth is limited and online transfer would take too long. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Data Box（物理设备离线传输）", "en": "Azure Data Box (offline physical shipment)" },
+      { "id": "B", "zh": "用 AzCopy 在线传", "en": "Use AzCopy online" },
+      { "id": "C", "zh": "用 FTP", "en": "Use FTP" },
+      { "id": "D", "zh": "用 Azure Files", "en": "Use Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "大容量 + 低带宽离线传输。",
+      "framework": "迁移策略（数据搬迁）。",
+      "whyChosen": "Data Box 通过邮寄物理设备实现离线批量传输，绕开带宽瓶颈，适合 TB/PB 级数据。",
+      "whyNotOthers": "B：带宽限制太慢。C：不适合大规模且不安全。D：是目标非传输方式。",
+      "mnemonic": "“数据太大带宽不够 → Data Box 离线。”",
+      "extension": "也可用 Data Box Disk/Heavy。以官方为准。"
+    },
+    "services": ["Azure Data Box"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/databox/data-box-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-62",
+    "domain": "d4",
+    "point": "d4.mig.unstructured",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要把本地文件服务器上的文件通过命令行高性能地复制到 Blob，支持断点续传与同步。应使用？",
+    "stemEn": "You need to copy files from an on-prem file server to Blob via CLI with high performance, resumable and syncable. What should you use?",
+    "options": [
+      { "id": "A", "zh": "AzCopy（支持断点续传与同步）", "en": "AzCopy (resumable and sync)" },
+      { "id": "B", "zh": "用浏览器上传", "en": "Upload via browser" },
+      { "id": "C", "zh": "用 FTP", "en": "Use FTP" },
+      { "id": "D", "zh": "用 Azure Files", "en": "Use Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "高性能命令行拷贝。",
+      "framework": "迁移策略（数据搬迁）。",
+      "whyChosen": "AzCopy 是命令行工具，支持并行、断点续传与增量同步，适合大批文件搬迁。",
+      "whyNotOthers": "B：规模受限。C：不安全且低效。D：目标非工具。",
+      "mnemonic": "“命令行走 AzCopy。”",
+      "extension": "Azure Storage Mover 适合更结构化的迁移。以官方为准。"
+    },
+    "services": ["AzCopy", "Azure Blob storage", "Azure Storage Mover"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-v10"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-63",
+    "domain": "d4",
+    "point": "d4.mig.unstructured",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "本地文件服务器需要迁到 Azure Files，同时保留本地缓存以加速访问并支持云分层。应使用？",
+    "stemEn": "Migrate an on-prem file server to Azure Files while keeping a local cache for fast access and cloud tiering. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure File Sync（云分层）", "en": "Azure File Sync (cloud tiering)" },
+      { "id": "B", "zh": "直接删除本地文件", "en": "Delete local files" },
+      { "id": "C", "zh": "改用 Blob", "en": "Switch to Blob" },
+      { "id": "D", "zh": "使用 Event Hubs", "en": "Use Event Hubs" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "云存储 + 本地缓存/分层。",
+      "framework": "迁移策略（混合文件）。",
+      "whyChosen": "Azure File Sync 把本地服务器与 Azure Files 同步，本地保留热数据缓存、冷数据分层到云。",
+      "whyNotOthers": "B：丢失本地访问。C：破坏文件协议。D：无关。",
+      "mnemonic": "“文件服务器上云 + 本地缓存 → File Sync。”",
+      "extension": "可多服务器同步同一共享。以官方为准。"
+    },
+    "services": ["Azure File Sync", "Azure Files"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-introduction"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-64",
+    "domain": "d4",
+    "point": "d4.mig.unstructured",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需持续把本地产生的新文件近乎实时地上传到 Azure Blob 供云上处理。应选择？",
+    "stemEn": "Continuously upload newly created on-prem files to Azure Blob near real-time for cloud processing. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Data Box Gateway / Storage Mover（或 Azure File Sync）实现持续传输", "en": "Data Box Gateway / Storage Mover (or Azure File Sync) for continuous transfer" },
+      { "id": "B", "zh": "一次性 Data Box 邮寄", "en": "One-time Data Box shipment" },
+      { "id": "C", "zh": "每月手工复制一次", "en": "Manual copy once a month" },
+      { "id": "D", "zh": "使用 Event Grid", "en": "Use Event Grid" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "持续、近实时的数据上传。",
+      "framework": "迁移策略（持续数据流）。",
+      "whyChosen": "Data Box Gateway/Storage Mover 支持持续把本地数据同步到 Azure；File Sync 也可用于文件场景。",
+      "whyNotOthers": "B：一次性非持续。C：延迟大。D：Event Grid 是事件分发非传输。",
+      "mnemonic": "“持续上传 → Gateway/Storage Mover。”",
+      "extension": "可结合生命周期与事件触发处理。以官方为准。"
+    },
+    "services": ["Azure Data Box Gateway", "Azure Storage Mover", "Azure File Sync"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/storage/common/storage-migration-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-65",
+    "domain": "d4",
+    "point": "d4.net.internet",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一组后端 VM 需要访问互联网下载更新，但又不想为每台 VM 分配公共 IP。应使用？",
+    "stemEn": "A pool of backend VMs needs outbound internet access to download updates without giving each VM a public IP. What should you use?",
+    "options": [
+      { "id": "A", "zh": "NAT 网关（出站 SNAT，无需每 VM 公网 IP）", "en": "A NAT gateway (outbound SNAT, no per-VM public IP)" },
+      { "id": "B", "zh": "为每台 VM 分配公网 IP", "en": "Assign a public IP to every VM" },
+      { "id": "C", "zh": "使用 Azure Files", "en": "Use Azure Files" },
+      { "id": "D", "zh": "使用 Event Grid", "en": "Use Event Grid" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "共享出站 + 避免暴露公网 IP。",
+      "framework": "安全与成本（受控出站）。",
+      "whyChosen": "NAT 网关为子网提供可扩展的出站 SNAT，无需每 VM 公网 IP，减少暴露面。",
+      "whyNotOthers": "B：增加攻击面与管理。C、D：无关。",
+      "mnemonic": "“要出站不要暴露 → NAT 网关。”",
+      "extension": "可配标准 SKU 公网 IP 与出站规则。以官方为准。"
+    },
+    "services": ["Azure NAT Gateway", "Azure Virtual Network"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/virtual-network/nat-gateway/nat-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-66",
+    "domain": "d4",
+    "point": "d4.net.internet",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "面向公众的 Web 应用需要抵御大流量 DDoS 攻击，并获得 SLA 保障。应启用？",
+    "stemEn": "A public-facing web app must withstand large DDoS attacks with an SLA. What should you enable?",
+    "options": [
+      { "id": "A", "zh": "Azure DDoS Protection（标准层）", "en": "Azure DDoS Protection (Standard)" },
+      { "id": "B", "zh": "关闭公网访问", "en": "Disable public access" },
+      { "id": "C", "zh": "使用 Azure Files", "en": "Use Azure Files" },
+      { "id": "D", "zh": "仅启用 NSG", "en": "Enable NSGs only" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "DDoS 防护 + 保障。",
+      "framework": "安全（可用性防护）。",
+      "whyChosen": "DDoS Protection 标准层提供自适应调优、遥测与 SLA 保障，抵御大流量攻击。",
+      "whyNotOthers": "B：不满足公开访问。C：无关。D：NSG 不做 DDoS 缓解。",
+      "mnemonic": "“公网抗 DDoS → DDoS Protection 标准层。”",
+      "extension": "基础层默认开启但无 SLA。以官方为准。"
+    },
+    "services": ["Azure DDoS Protection", "Azure Virtual Network"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-67",
+    "domain": "d4",
+    "point": "d4.net.internet",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "Web 应用需要 L7 的入站路由、TLS 卸载与基于 URL 的路由，并保护后端。应选择？",
+    "stemEn": "A web app needs L7 inbound routing, TLS termination, and URL-based routing to protect the backend. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure 应用程序网关（Application Gateway，可选 WAF）", "en": "Azure Application Gateway (optionally with WAF)" },
+      { "id": "B", "zh": "Azure 负载均衡器（L4）", "en": "Azure Load Balancer (L4)" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "Azure Table 存储", "en": "Azure Table storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "L7 路由 + TLS + WAF。",
+      "framework": "安全与性能（L7 入口）。",
+      "whyChosen": "Application Gateway 提供 L7 路由、TLS 终止与可选 WAF，适合 Web 入站。",
+      "whyNotOthers": "B：L4 不解析 HTTP。C、D：无关。",
+      "mnemonic": "“L7 Web 入口 → App Gateway（+WAF）。”",
+      "extension": "全局场景可叠加 Front Door。以官方为准。"
+    },
+    "services": ["Application Gateway", "WAF"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/application-gateway/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-68",
+    "domain": "d4",
+    "point": "d4.net.internet",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求所有出站互联网流量必须经过集中检查与控制（强制隧道到本地防火墙），并记录日志。应如何做？",
+    "stemEn": "All outbound internet traffic must be inspected and controlled centrally (forced tunnel to an on-prem firewall) with logging. How should you do this?",
+    "options": [
+      { "id": "A", "zh": "配置强制隧道（UDR 将默认路由指向 NVA/本地）并使用 Azure Firewall 或本地防火墙", "en": "Configure forced tunneling (UDR default route to an NVA/on-prem) and use Azure Firewall or an on-prem firewall" },
+      { "id": "B", "zh": "让每台 VM 直连互联网", "en": "Let each VM go direct to the internet" },
+      { "id": "C", "zh": "关闭所有出站", "en": "Block all outbound" },
+      { "id": "D", "zh": "使用 Azure Files", "en": "Use Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "集中检查与控制出站。",
+      "framework": "安全（流量治理）。",
+      "whyChosen": "通过 UDR 强制隧道把流量导向防火墙（Azure Firewall 或本地），实现集中检查与日志。",
+      "whyNotOthers": "B：无法集中管控。C：影响业务。D：无关。",
+      "mnemonic": "“出站集中检查 → 强制隧道 + 防火墙。”",
+      "extension": "Azure Firewall 提供 FQDN 过滤与日志。以官方为准。"
+    },
+    "services": ["Azure Firewall", "User-defined routes", "Azure Virtual Network"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/firewall/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-69",
+    "domain": "d4",
+    "point": "d4.net.onprem",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要在本地数据中心与 Azure 虚拟网络之间建立加密的站点到站点连接，成本敏感。应选择？",
+    "stemEn": "You need an encrypted site-to-site connection between on-prem and an Azure VNet, cost-sensitive. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "VPN 网关（站点到站点 IPsec）", "en": "VPN Gateway (site-to-site IPsec)" },
+      { "id": "B", "zh": "ExpressRoute 专用线路", "en": "ExpressRoute dedicated circuit" },
+      { "id": "C", "zh": "Azure Front Door", "en": "Azure Front Door" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "加密的站点到站点连接、成本敏感。",
+      "framework": "网络（混合连接）。",
+      "whyChosen": "VPN 网关通过公网建立加密 IPsec 隧道，成本低于专线，适合一般混合连接。",
+      "whyNotOthers": "B：ExpressRoute 成本更高，适合高带宽/低延迟与合规。C：CDN/入口。D：无关。",
+      "mnemonic": "“加密站点互连、便宜 → VPN 网关。”",
+      "extension": "可用主动-主动与多隧道提高可用。以官方为准。"
+    },
+    "services": ["VPN Gateway", "Azure Virtual Network"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-70",
+    "domain": "d4",
+    "point": "d4.net.onprem",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求本地到 Azure 的连接具备高带宽、低延迟、可预测性能且不经过公网，并需要 SLA。应选择？",
+    "stemEn": "On-prem to Azure requires high bandwidth, low latency, predictable performance, not over the public internet, with an SLA. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure ExpressRoute（专用私有连接）", "en": "Azure ExpressRoute (dedicated private connection)" },
+      { "id": "B", "zh": "站点到站点 VPN", "en": "Site-to-site VPN" },
+      { "id": "C", "zh": "互联网直连", "en": "Direct internet" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "专用、高带宽、低延迟、SLA。",
+      "framework": "网络（混合连接）。",
+      "whyChosen": "ExpressRoute 通过连接服务提供商的私有线路接入 Azure，带宽高、延迟低且有 SLA，不经公网。",
+      "whyNotOthers": "B：走公网、性能波动。C：不安全不可预测。D：无关。",
+      "mnemonic": "“高带宽低延迟专用 → ExpressRoute。”",
+      "extension": "可用 ExpressRoute 全球通达与 FastPath。以官方为准。"
+    },
+    "services": ["Azure ExpressRoute", "Azure Virtual Network"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-71",
+    "domain": "d4",
+    "point": "d4.net.onprem",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "企业已有 ExpressRoute 用于主用，但需要一条 VPN 作为备份链路，在专线故障时自动接管。应如何设计？",
+    "stemEn": "The enterprise has ExpressRoute as primary but needs a VPN backup that fails over automatically on circuit failure. How should you design it?",
+    "options": [
+      { "id": "A", "zh": "ExpressRoute 与 VPN 共存（ExpressRoute + VPN 网关做备份），配置路由优先专线", "en": "Coexist ExpressRoute and VPN (VPN gateway as backup) with routing preferring the circuit" },
+      { "id": "B", "zh": "只用 VPN", "en": "VPN only" },
+      { "id": "C", "zh": "只用直连互联网", "en": "Internet only" },
+      { "id": "D", "zh": "不用备份", "en": "No backup" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "主备双连接自动切换。",
+      "framework": "可靠性（连接冗余）。",
+      "whyChosen": "ExpressRoute 与站点到站点 VPN 可共存于同一网关；路由选路优先专线，专线故障时 VPN 接管。",
+      "whyNotOthers": "B：失去专线优势。C：不安全。D：无冗余。",
+      "mnemonic": "“专线为主、VPN 兜底 → 共存。”",
+      "extension": "可用主动-主动或 BGP 权重调整。以官方为准。"
+    },
+    "services": ["ExpressRoute", "VPN Gateway"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-coexist-resource-manager"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-72",
+    "domain": "d4",
+    "point": "d4.net.onprem",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "单个远程办公用户希望用笔记本安全地连入 Azure 虚拟网络，无需站点设备。应选择？",
+    "stemEn": "A single remote worker needs to securely connect a laptop into an Azure VNet without site equipment. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "点到站点（Point-to-Site）VPN", "en": "Point-to-site (P2S) VPN" },
+      { "id": "B", "zh": "站点到站点 VPN", "en": "Site-to-site VPN" },
+      { "id": "C", "zh": "ExpressRoute", "en": "ExpressRoute" },
+      { "id": "D", "zh": "Azure Front Door", "en": "Azure Front Door" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "单用户安全接入。",
+      "framework": "网络（远程接入）。",
+      "whyChosen": "P2S VPN 让个人设备通过证书/Entra 认证安全接入 VNet，无需现场设备。",
+      "whyNotOthers": "B：面向站点设备。C：面向机构专线。D：CDN。",
+      "mnemonic": "“单人接入 → 点到站点 VPN。”",
+      "extension": "可用 Entra ID 认证与证书。以官方为准。"
+    },
+    "services": ["VPN Gateway", "Point-to-site VPN"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-73",
+    "domain": "d4",
+    "point": "d4.net.performance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "同一区域内多台 VM 间通信的吞吐与延迟要求很高，希望提升网络性能。应启用？",
+    "stemEn": "Intra-region VM-to-VM throughput and latency requirements are high; you want to improve network performance. What should you enable?",
+    "options": [
+      { "id": "A", "zh": "加速网络（Accelerated Networking，SR-IOV）", "en": "Accelerated networking (SR-IOV)" },
+      { "id": "B", "zh": "增加公网 IP", "en": "Add public IPs" },
+      { "id": "C", "zh": "使用 Azure Files", "en": "Use Azure Files" },
+      { "id": "D", "zh": "启用 DDoS 防护", "en": "Enable DDoS protection" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "降低延迟、提升吞吐。",
+      "framework": "性能（网络）。",
+      "whyChosen": "加速网络通过 SR-IOV 绕过主机网络栈，降低 CPU 占用、延迟并提升吞吐。",
+      "whyNotOthers": "B、D：与性能无关。C：非网络优化。",
+      "mnemonic": "“提升 VM 网络性能 → 加速网络。”",
+      "extension": "需支持的 VM 规格与 OS。以官方为准。"
+    },
+    "services": ["Accelerated networking", "Azure Virtual Machines"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/virtual-network/accelerated-networking-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-74",
+    "domain": "d4",
+    "point": "d4.net.performance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "全球用户访问应用时希望减少跨区网络往返、就近接入并加速动态内容。应选择？",
+    "stemEn": "Global users should have fewer cross-region round trips, connect to the nearest point, and accelerate dynamic content. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Front Door（全局边缘接入与加速）", "en": "Azure Front Door (global edge and acceleration)" },
+      { "id": "B", "zh": "单区域 Load Balancer", "en": "A single-region Load Balancer" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "Azure Table 存储", "en": "Azure Table storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "全球就近接入与加速。",
+      "framework": "性能（全球交付）。",
+      "whyChosen": "Front Door 通过全球边缘入口就近接入、优化路由（含动态加速）并做多区域负载均衡。",
+      "whyNotOthers": "B：单区无全球加速。C、D：无关。",
+      "mnemonic": "“全球就近加速 → Front Door。”",
+      "extension": "静态媒体也可用 CDN。以官方为准。"
+    },
+    "services": ["Azure Front Door", "CDN"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-75",
+    "domain": "d4",
+    "point": "d4.net.performance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "多个 ExpressRoute 线路分布在不同区域，希望让各区域的本地网络能与其它区域的 Azure 虚拟网络互通而无需经过公共互联网。应启用？",
+    "stemEn": "Several ExpressRoute circuits are in different regions; you want on-prem networks in each region to reach VNets in other regions without the public internet. What should you enable?",
+    "options": [
+      { "id": "A", "zh": "ExpressRoute Global Reach", "en": "ExpressRoute Global Reach" },
+      { "id": "B", "zh": "站点到站点 VPN", "en": "Site-to-site VPN" },
+      { "id": "C", "zh": "Azure Front Door", "en": "Azure Front Door" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨区域专线互联。",
+      "framework": "网络（连通性优化）。",
+      "whyChosen": "Global Reach 把不同区域的 ExpressRoute 线路互联，使各地网络经 Microsoft 骨干互联，不经公网。",
+      "whyNotOthers": "B：走公网。C：Web 入口。D：无关。",
+      "mnemonic": "“跨区专线互联 → Global Reach。”",
+      "extension": "需支持的线路 SKU/位置。以官方为准。"
+    },
+    "services": ["ExpressRoute Global Reach", "Azure ExpressRoute"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/expressroute/expressroute-global-reach"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-76",
+    "domain": "d4",
+    "point": "d4.net.performance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "不同订阅的虚拟网络之间需要低延迟私网互通，且不想走公网或复杂的网关。应使用？",
+    "stemEn": "VNets in different subscriptions need low-latency private connectivity without public internet or complex gateways. What should you use?",
+    "options": [
+      { "id": "A", "zh": "虚拟网络对等互连（VNet peering，可跨订阅）", "en": "Virtual network peering (can be cross-subscription)" },
+      { "id": "B", "zh": "站点到站点 VPN", "en": "Site-to-site VPN" },
+      { "id": "C", "zh": "Azure Front Door", "en": "Azure Front Door" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "VNet 间私网低延迟互通。",
+      "framework": "网络（拓扑优化）。",
+      "whyChosen": "VNet 对等通过 Microsoft 骨干在 VNet 间提供低延迟私网连接，支持跨订阅/跨区域。",
+      "whyNotOthers": "B：经网关较慢更复杂。C：Web 入口。D：无关。",
+      "mnemonic": "“VNet 私网互通 → 对等互连。”",
+      "extension": "注意地址空间不重叠与网关传递选项。以官方为准。"
+    },
+    "services": ["Virtual network peering", "Azure Virtual Network"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-77",
+    "domain": "d4",
+    "point": "d4.net.security",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要用最小的管理开销控制子网与网卡级别的入站/出站流量规则，并按角色分组。应使用？",
+    "stemEn": "Control inbound/outbound traffic at subnet and NIC level with minimal overhead, grouped by role. What should you use?",
+    "options": [
+      { "id": "A", "zh": "网络安全组（NSG）+ 应用程序安全组（ASG）", "en": "Network security groups (NSG) plus application security groups (ASG)" },
+      { "id": "B", "zh": "Azure Front Door", "en": "Azure Front Door" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "Azure Table 存储", "en": "Azure Table storage" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "子网/网卡级流量控制 + 按角色分组。",
+      "framework": "安全（网络分段）。",
+      "whyChosen": "NSG 定义允许/拒绝规则，ASG 按角色对 VM 分组，简化规则维护。",
+      "whyNotOthers": "B：是全球/L7 入口。C、D：无关。",
+      "mnemonic": "“子网/网卡过滤 + 角色分组 → NSG+ASG。”",
+      "extension": "NSG 是有状态且按优先级评估。以官方为准。"
+    },
+    "services": ["Network security groups", "Application security groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-78",
+    "domain": "d4",
+    "point": "d4.net.security",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要对整个虚拟网络（含多子网）的南北向与东西向流量做集中、基于 FQDN 的过滤和日志。应选择？",
+    "stemEn": "You need centralized FQDN-based filtering and logging for north-south and east-west traffic across a VNet. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure 防火墙（Azure Firewall）", "en": "Azure Firewall" },
+      { "id": "B", "zh": "NSG 单独使用", "en": "NSGs alone" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "Azure DDoS 防护", "en": "Azure DDoS protection" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "集中、智能、可日志的防火墙。",
+      "framework": "安全（流量检查）。",
+      "whyChosen": "Azure Firewall 提供有状态、集中、基于 FQDN/威胁情报的过滤与日志，配合 UDR 控制出站。",
+      "whyNotOthers": "B：NSG 无 FQDN 应用层过滤、不集中。C、D：非流量检查。",
+      "mnemonic": "“集中 FQDN 过滤 → Azure Firewall。”",
+      "extension": "需要 UDR 引流出站流量到防火墙。以官方为准。"
+    },
+    "services": ["Azure Firewall"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/firewall/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-79",
+    "domain": "d4",
+    "point": "d4.net.security",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求从虚拟网络私密访问 Azure PaaS 服务（如存储），且流量不经过公网。应使用？",
+    "stemEn": "You need private access from a VNet to Azure PaaS services (e.g., storage) without traffic over the public internet. What should you use?",
+    "options": [
+      { "id": "A", "zh": "专用终结点（Private Endpoint）/ Azure Private Link", "en": "Private endpoint / Azure Private Link" },
+      { "id": "B", "zh": "服务终结点（Service Endpoint）", "en": "Service endpoint" },
+      { "id": "C", "zh": "NAT 网关", "en": "NAT gateway" },
+      { "id": "D", "zh": "Azure Front Door", "en": "Azure Front Door" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "私网访问 PaaS、无公网暴露。",
+      "framework": "安全（私有访问）。",
+      "whyChosen": "专用终结点在 VNet 内为 PaaS 提供私有 IP，流量经 Private Link 私有传输，服务可禁用公网。",
+      "whyNotOthers": "B：服务终结点仍经公网 IP 但走骨干，未私有 IP、无法完全关公网。C、D：不满足。",
+      "mnemonic": "“私网访问 PaaS → 专用终结点。”",
+      "extension": "也可用 Private Link 服务供外部消费者私连。以官方为准。"
+    },
+    "services": ["Azure Private Link", "Private endpoints"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/private-link/private-link-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-80",
+    "domain": "d4",
+    "point": "d4.net.security",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "面向公众的 Web 应用需要防护 SQL 注入与 XSS 等 OWASP 常见攻击。应在入口处使用？",
+    "stemEn": "A public web app needs protection against OWASP threats like SQL injection and XSS at the entry point. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Web 应用防火墙（WAF，如在 Application Gateway/Front Door 上）", "en": "Web Application Firewall (WAF, e.g., on Application Gateway/Front Door)" },
+      { "id": "B", "zh": "NSG", "en": "NSG" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "ExpressRoute", "en": "ExpressRoute" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "应用层攻击防护。",
+      "framework": "安全（应用防护）。",
+      "whyChosen": "WAF 基于 OWASP 规则检测并阻止常见 Web 攻击，部署在 L7 入口（App Gateway/Front Door）。",
+      "whyNotOthers": "B：NSG 是 L3/L4。C、D：无关。",
+      "mnemonic": "“防 OWASP 攻击 → WAF。”",
+      "extension": "可运行检测/预防模式与自定义规则。以官方为准。"
+    },
+    "services": ["Web Application Firewall", "Application Gateway", "Azure Front Door"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/web-application-firewall/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-81",
+    "domain": "d4",
+    "point": "d4.net.loadbalancing",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要在区域内把 TCP/UDP 流量分发到后端 VM，追求极低延迟与高吞吐。应选择？",
+    "stemEn": "Distribute TCP/UDP traffic to backend VMs within a region with very low latency and high throughput. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure 负载均衡器（标准层，L4）", "en": "Azure Load Balancer (Standard, L4)" },
+      { "id": "B", "zh": "Application Gateway（L7）", "en": "Application Gateway (L7)" },
+      { "id": "C", "zh": "Azure Front Door", "en": "Azure Front Door" },
+      { "id": "D", "zh": "Traffic Manager", "en": "Traffic Manager" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "区域内 L4 低延迟分发。",
+      "framework": "性能与可靠性。",
+      "whyChosen": "Load Balancer 是 L4 四层均衡，超低延迟高吞吐，适合非 HTTP 与区域分发。",
+      "whyNotOthers": "B：L7 面向 HTTP 开销更高。C：全局 L7。D：DNS 级非数据面均衡。",
+      "mnemonic": "“区域内 L4 → Load Balancer。”",
+      "extension": "可选公共或内部负载均衡器。以官方为准。"
+    },
+    "services": ["Azure Load Balancer"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-82",
+    "domain": "d4",
+    "point": "d4.net.loadbalancing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要跨多个 Azure 区域把 HTTP(S) 流量做全局负载均衡，支持路径路由、TLS 与 WAF。应选择？",
+    "stemEn": "You need global HTTP(S) load balancing across regions with path-based routing, TLS, and WAF. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Front Door（全局 L7）", "en": "Azure Front Door (global L7)" },
+      { "id": "B", "zh": "Azure Load Balancer（L4）", "en": "Azure Load Balancer (L4)" },
+      { "id": "C", "zh": "Traffic Manager（DNS）", "en": "Traffic Manager (DNS)" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨区域 L7 + 路由/TLS/WAF。",
+      "framework": "性能与安全（全球入口）。",
+      "whyChosen": "Front Door 是全局 L7 入口，支持基于路径/URL 路由、TLS 卸载与 WAF。",
+      "whyNotOthers": "B：单区 L4。C：仅 DNS 级，不做 L7 或 TLS/WAF。D：无关。",
+      "mnemonic": "“全球 HTTP 入口 → Front Door。”",
+      "extension": "可用优先级/延迟路由到多区域后端。以官方为准。"
+    },
+    "services": ["Azure Front Door", "WAF"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-83",
+    "domain": "d4",
+    "point": "d4.net.loadbalancing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要在多个区域的公共端点之间基于 DNS 做流量分流（如优先级/性能/地理位置），且后端是非 HTTP 服务。应选择？",
+    "stemEn": "You need DNS-based traffic distribution across regional public endpoints (priority/performance/geographic) and backends are non-HTTP. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Traffic Manager（DNS 级路由）", "en": "Azure Traffic Manager (DNS-based routing)" },
+      { "id": "B", "zh": "Application Gateway", "en": "Application Gateway" },
+      { "id": "C", "zh": "Azure Front Door", "en": "Azure Front Door" },
+      { "id": "D", "zh": "Azure Load Balancer", "en": "Azure Load Balancer" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "DNS 级多区域分流 + 非 HTTP。",
+      "framework": "性能与可靠性（全局分布）。",
+      "whyChosen": "Traffic Manager 在 DNS 层按优先级/性能/地理等分流到各区域端点，支持任意协议。",
+      "whyNotOthers": "B：L7 且需区域。C：仅 HTTP(S)。D：仅单区 L4。",
+      "mnemonic": "“DNS 分流、任意协议 → Traffic Manager。”",
+      "extension": "可嵌套健康检查与端点监控。以官方为准。"
+    },
+    "services": ["Traffic Manager"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D4-84",
+    "domain": "d4",
+    "point": "d4.net.loadbalancing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "需要在区域内对 HTTP(S) 做 L7 均衡并支持基于 URL 路径路由到不同后端池，且可启用 WAF。应选择？",
+    "stemEn": "You need in-region L7 HTTP(S) balancing with URL path-based routing to different backend pools and optional WAF. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Application Gateway", "en": "Azure Application Gateway" },
+      { "id": "B", "zh": "Azure Load Balancer", "en": "Azure Load Balancer" },
+      { "id": "C", "zh": "Traffic Manager", "en": "Traffic Manager" },
+      { "id": "D", "zh": "Azure Files", "en": "Azure Files" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "区域内 L7 + 路径路由 + WAF。",
+      "framework": "性能与安全（区域入口）。",
+      "whyChosen": "Application Gateway 提供区域 L7 均衡、基于 URL 路径/主机的路由、TLS 与可选 WAF。",
+      "whyNotOthers": "B：L4。C：DNS 级。D：无关。",
+      "mnemonic": "“区域内 L7 路径路由 → App Gateway。”",
+      "extension": "跨区域场景可叠加 Front Door。以官方为准。"
+    },
+    "services": ["Application Gateway", "WAF"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/application-gateway/overview"],
+    "flags": []
+  }
+]

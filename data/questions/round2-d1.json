@@ -1,0 +1,1190 @@
+[
+  {
+    "id": "R2D1-01",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "公司要求把所有 Azure 诊断日志廉价地保留 7 年，且期间不可篡改，用于合规审计。应在诊断设置中如何选择目标？",
+    "stemEn": "A company must retain all Azure diagnostic logs cheaply for 7 years with immutability for compliance audits. What target should you choose in diagnostic settings?",
+    "options": [
+      { "id": "A", "zh": "存储账户（配合不可变策略与生命周期管理）", "en": "A storage account (with immutability policy and lifecycle management)" },
+      { "id": "B", "zh": "Log Analytics 工作区", "en": "A Log Analytics workspace" },
+      { "id": "C", "zh": "事件中心", "en": "An event hub" },
+      { "id": "D", "zh": "Azure Advisor", "en": "Azure Advisor" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "长期（7 年）、低成本、不可篡改地归档日志。",
+      "framework": "安全（审计留存）与成本优化。",
+      "whyChosen": "存储账户是最低成本的目标，可结合不可变策略（WORM）实现防篡改、生命周期规则自动分层，满足长期归档。",
+      "whyNotOthers": "B：工作区适合查询分析，长期保留成本更高。C：事件中心用于流式转发，不做长期存储。D：Advisor 是建议服务。",
+      "mnemonic": "“要长期又便宜又不可改 → 存储账户 + 不可变 + 生命周期。”",
+      "extension": "若既要查询又要超长保留，可将日志送入工作区并用其归档层，再对导出副本做不可变。以官方保留与不可变能力为准。"
+    },
+    "services": ["Azure Monitor", "Storage account", "Immutable blob storage"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-02",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "一个组织既要求安全团队能看到全部日志，又要求各业务团队只能访问自己的日志以控制成本与权限。日志工作区应如何设计？",
+    "stemEn": "An organization wants the security team to see all logs while each business team can only access its own logs, for cost and access control. How should you design the Log Analytics workspaces?",
+    "options": [
+      { "id": "A", "zh": "每个业务团队一个工作区，安全团队通过跨工作区查询统一查看", "en": "One workspace per business team; security team views all via cross-workspace queries" },
+      { "id": "B", "zh": "所有团队共用一个工作区，不设 RBAC", "en": "All teams share a single workspace with no RBAC" },
+      { "id": "C", "zh": "每台 VM 一个工作区", "en": "One workspace per VM" },
+      { "id": "D", "zh": "只把日志导出到各团队本地磁盘", "en": "Export logs only to each team's local disk" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "安全团队全局可见 + 业务团队权限与成本隔离。",
+      "framework": "安全（最小权限）与卓越运营。",
+      "whyChosen": "按团队拆分工作区可分别授予 RBAC 并分别计费，安全团队用跨工作区查询统一检索，兼顾隔离与全局视图。",
+      "whyNotOthers": "B：单一工作区难以做到按团队最小权限。C：每 VM 一个工作区严重碎片化、难管理且昂贵。D：本地磁盘不可集中查询与告警。",
+      "mnemonic": "“权限/成本要隔离 → 多工作区；全局看 → 跨工作区查询。”",
+      "extension": "工作区数量过多会增加管理成本，需权衡。以官方关于工作区设计的建议为准。"
+    },
+    "services": ["Log Analytics", "Azure RBAC", "Cross-workspace query"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-design"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-03",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "安全日志需要 30 天内频繁查询、之后保留 2 年但很少查询以降低成本。应如何配置 Log Analytics 保留？",
+    "stemEn": "Security logs need frequent querying for 30 days, then must be retained for 2 years with rare queries to reduce cost. How should you configure Log Analytics retention?",
+    "options": [
+      { "id": "A", "zh": "设置交互式保留 30 天，启用总保留并配置长期/归档层", "en": "Set interactive retention to 30 days and enable total retention with a long-term/archive tier" },
+      { "id": "B", "zh": "总保留设为 30 天即可", "en": "Set total retention to 30 days only" },
+      { "id": "C", "zh": "关闭保留，靠存储账户兜底", "en": "Disable retention and rely on a storage account" },
+      { "id": "D", "zh": "把保留期设为无限且全部保持可交互查询", "en": "Set infinite retention with everything kept interactively queryable" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "近期可交互查询 + 长期低成本保留。",
+      "framework": "成本优化与卓越运营。",
+      "whyChosen": "交互式保留决定可快速查询的时长，总保留（含归档层）用于更长期的低成本留存，按需再搜索。",
+      "whyNotOthers": "B：30 天后数据被删除，无法满足 2 年。C：不用工作区保留会失去查询与告警能力。D：全部长期交互查询成本极高。",
+      "mnemonic": "“热查 30 天、冷存 2 年 = 交互保留 + 总保留/归档。”",
+      "extension": "归档数据需通过搜索作业或还原才能查询。以官方保留层级与计费为准。"
+    },
+    "services": ["Log Analytics", "Retention and archive tiers"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-archive"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-04",
+    "domain": "d1",
+    "point": "d1.logmon.logging",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要对一个 Web 应用进行端到端分布式追踪、请求率与失败率分析，并与后端日志关联。应选用哪种日志方案？",
+    "stemEn": "You need end-to-end distributed tracing, request/failure rate analysis for a web app, correlated with backend logs. Which logging solution should you use?",
+    "options": [
+      { "id": "A", "zh": "Application Insights（基于工作区）", "en": "Application Insights (workspace-based)" },
+      { "id": "B", "zh": "仅资源诊断设置", "en": "Resource diagnostic settings only" },
+      { "id": "C", "zh": "Activity Log", "en": "Activity log" },
+      { "id": "D", "zh": "Boot Diagnostics", "en": "Boot diagnostics" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "应用级 APM：分布式追踪、请求/失败率，并与日志关联。",
+      "framework": "卓越运营（应用可观测性）。",
+      "whyChosen": "Application Insights 提供自动插桩、分布式追踪、请求/依赖/失败分析与应用地图，并可写入工作区与其它日志联合查询。",
+      "whyNotOthers": "B：资源诊断设置采集平台日志，无法做应用追踪。C：Activity Log 记录控制面操作。D：Boot Diagnostics 是启动诊断。",
+      "mnemonic": "“应用性能与追踪 → Application Insights。”",
+      "extension": "基于工作区的模式便于统一查询与保留管理。以官方插桩方式为准。"
+    },
+    "services": ["Application Insights", "Log Analytics", "Azure Monitor"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-05",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要将 Azure 活动日志（Activity Log）同时发送到工作区做告警、发送到存储做归档、发送到事件中心供第三方 SIEM。应如何配置？",
+    "stemEn": "You must send the Azure Activity log simultaneously to a workspace for alerting, storage for archive, and an event hub for a third-party SIEM. How should you set this up?",
+    "options": [
+      { "id": "A", "zh": "在订阅的诊断设置中同时勾选工作区、存储账户与事件中心三个目标", "en": "In the subscription diagnostic setting, select workspace, storage account, and event hub destinations together" },
+      { "id": "B", "zh": "只能选择其中一个目标", "en": "Only one destination can be selected" },
+      { "id": "C", "zh": "用 Azure Policy 阻止多目标导出", "en": "Use Azure Policy to block multi-destination export" },
+      { "id": "D", "zh": "仅使用事件中心，其它目标不可用", "en": "Use only an event hub; other targets are unsupported" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "同一日志路由到多个目的地。",
+      "framework": "卓越运营（灵活路由）。",
+      "whyChosen": "诊断设置支持同一数据源配置多个导出目标，可同时满足告警、归档与第三方转发。",
+      "whyNotOthers": "B：诊断设置支持多目标。C：策略没必要阻止合法多目标。D：存储与工作区同为目标。",
+      "mnemonic": "“一份日志，多目标：工作区 + 存储 + 事件中心。”",
+      "extension": "事件中心常用于把日志流式接入外部 SIEM/第三方平台。以官方诊断设置支持的目标为准。"
+    },
+    "services": ["Activity log", "Diagnostic settings", "Event Hubs", "Storage account"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-06",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "使用 Azure Monitor Agent 采集多个订阅中虚拟机的日志，需要按不同业务分别发送到不同工作区并做过滤转换。最佳做法是？",
+    "stemEn": "Using Azure Monitor Agent to collect VM logs across subscriptions, you must route and filter/transform to different workspaces per business. What is the best approach?",
+    "options": [
+      { "id": "A", "zh": "用 Data Collection Rule (DCR) 定义数据源、目标工作区与转换规则，并关联到 VM", "en": "Use a Data Collection Rule (DCR) to define data sources, target workspaces, and transformations, then associate it with VMs" },
+      { "id": "B", "zh": "在每台 VM 上手工编辑配置文件", "en": "Manually edit configuration files on each VM" },
+      { "id": "C", "zh": "用 Activity Log 导出", "en": "Export via the Activity log" },
+      { "id": "D", "zh": "禁用代理，改用诊断设置收集来宾日志", "en": "Disable the agent and use diagnostic settings for in-guest logs" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "集中定义采集与路由/过滤。",
+      "framework": "卓越运营（可管理、可扩展）。",
+      "whyChosen": "DCR 是声明式配置，集中定义数据源、目标与 KQL 转换，可复用并批量关联 VM，实现按业务分流与降本。",
+      "whyNotOthers": "B：手工编辑不可扩展、易错。C：Activity Log 是控制面日志。D：诊断设置看不到来宾内部日志。",
+      "mnemonic": "“代理 + DCR：采集、过滤、路由一次定义。”",
+      "extension": "DCR 可关联到多个工作区（多播）并用转换裁剪字段。以官方 DCR 能力为准。"
+    },
+    "services": ["Azure Monitor Agent", "Data Collection Rules", "Log Analytics"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/data-collection-rule-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-07",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "安全团队使用外部 SIEM，需要近实时地接收 Azure 安全与资源日志。应把日志路由到哪里？",
+    "stemEn": "The security team uses an external SIEM and needs near real-time Azure security and resource logs. Where should logs be routed?",
+    "options": [
+      { "id": "A", "zh": "事件中心（Event Hubs）", "en": "Event Hubs" },
+      { "id": "B", "zh": "存储账户", "en": "Storage account" },
+      { "id": "C", "zh": "Azure Files", "en": "Azure Files" },
+      { "id": "D", "zh": "资源组标记", "en": "Resource group tags" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "把日志近实时投递给外部系统。",
+      "framework": "安全（SIEM 集成）。",
+      "whyChosen": "事件中心是高吞吐流式入口，适合把日志近实时喂给外部 SIEM/第三方平台。",
+      "whyNotOthers": "B：存储适合归档，非近实时拉取。C：Azure Files 是文件共享。D：标记不是日志通道。",
+      "mnemonic": "“近实时喂外部 SIEM → 事件中心。”",
+      "extension": "可结合订阅级诊断设置统一导出安全日志。以官方与 SIEM 的对接方式为准。"
+    },
+    "services": ["Event Hubs", "Diagnostic settings", "Microsoft Defender for Cloud"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-08",
+    "domain": "d1",
+    "point": "d1.logmon.routing",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "组织有 200 个订阅，希望一次性为所有订阅把平台日志集中路由到中心工作区，避免逐个手工配置。应如何做？",
+    "stemEn": "An organization has 200 subscriptions and wants to route platform logs to a central workspace for all at once, avoiding manual per-subscription setup. What should you do?",
+    "options": [
+      { "id": "A", "zh": "用 Azure Policy（deployIfNotExists）为订阅批量部署诊断设置", "en": "Use Azure Policy (deployIfNotExists) to deploy diagnostic settings to subscriptions in bulk" },
+      { "id": "B", "zh": "让每个团队自己记得配置", "en": "Ask each team to configure it manually" },
+      { "id": "C", "zh": "在每个资源上启用 Boot Diagnostics", "en": "Enable boot diagnostics on each resource" },
+      { "id": "D", "zh": "使用资源锁锁定订阅", "en": "Apply resource locks to subscriptions" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "大规模、可强制的一致性配置。",
+      "framework": "治理（规模化合规）与卓越运营。",
+      "whyChosen": "Azure Policy 的 deployIfNotExists 可在合规评估时自动部署诊断设置，实现大规模统一且持续矫正。",
+      "whyNotOthers": "B：手工不可靠、不可持续。C：Boot Diagnostics 无关。D：资源锁不做部署。",
+      "mnemonic": "“大规模强制配置 → Policy deployIfNotExists。”",
+      "extension": "也可用管理组范围分配策略覆盖所有订阅。以官方内置策略与效果为准。"
+    },
+    "services": ["Azure Policy", "Diagnostic settings", "Management groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effects"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-09",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "当虚拟机 CPU 持续超过 90% 且需在 1 分钟内触发通知时，应选择哪种 Azure Monitor 告警类型？",
+    "stemEn": "You need notification within one minute when VM CPU exceeds 90% continuously. Which Azure Monitor alert type should you use?",
+    "options": [
+      { "id": "A", "zh": "指标告警（Metric alert）", "en": "Metric alert" },
+      { "id": "B", "zh": "日志搜索告警", "en": "Log search alert" },
+      { "id": "C", "zh": "活动日志告警", "en": "Activity log alert" },
+      { "id": "D", "zh": "服务运行状况告警", "en": "Service health alert" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "近实时、基于数值阈值的告警。",
+      "framework": "可靠性（快速发现）。",
+      "whyChosen": "指标告警基于平台指标、评估频率可达分钟级甚至更快，适合 CPU 阈值类实时告警。",
+      "whyNotOthers": "B：日志告警有采集与查询延迟，非近实时首选。C：活动日志告警针对控制面事件。D：服务运行状况针对平台服务事件。",
+      "mnemonic": "“阈值近实时 → 指标告警。”",
+      "extension": "可用动态阈值减少手工设定。以官方告警类型与频率为准。"
+    },
+    "services": ["Azure Monitor", "Metric alerts"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-10",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要在应用发布后监测页面加载时间、失败请求与依赖调用延迟，并在此之前不知道具体代码埋点。应选择？",
+    "stemEn": "You need to monitor page load time, failed requests, and dependency latency after a release without prior custom instrumentation. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Application Insights 自动插桩", "en": "Application Insights automatic instrumentation" },
+      { "id": "B", "zh": "VM 指标告警", "en": "VM metric alerts" },
+      { "id": "C", "zh": "Network Watcher 连接监视器", "en": "Network Watcher connection monitor" },
+      { "id": "D", "zh": "Azure Advisor", "en": "Azure Advisor" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "应用级性能与失败监控，低集成成本。",
+      "framework": "卓越运营（应用可观测性）。",
+      "whyChosen": "Application Insights 的自动插桩可无代码改动采集请求、依赖、异常与页面性能。",
+      "whyNotOthers": "B：VM 指标只看主机层。C：连接监视器针对网络连通性。D：Advisor 是建议服务。",
+      "mnemonic": "“应用性能低门槛 → App Insights 自动插桩。”",
+      "extension": "可结合可用性测试与智能检测。以官方插桩支持为准。"
+    },
+    "services": ["Application Insights", "Azure Monitor"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-11",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要持续监测从本地到 Azure 虚拟机的网络连通性与丢包/延迟，并在中断时告警。应使用？",
+    "stemEn": "You need to continuously monitor network connectivity, packet loss, and latency from on-premises to Azure VMs and alert on outages. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Network Watcher 连接监视器（Connection Monitor）", "en": "Network Watcher connection monitor" },
+      { "id": "B", "zh": "Application Insights", "en": "Application Insights" },
+      { "id": "C", "zh": "Azure Advisor", "en": "Azure Advisor" },
+      { "id": "D", "zh": "活动日志告警", "en": "Activity log alert" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "端到端网络连通性与性能监控。",
+      "framework": "可靠性（网络可观测性）。",
+      "whyChosen": "连接监视器可持续测试端点间的可达性、延迟与丢包，并支持告警。",
+      "whyNotOthers": "B：App Insights 面向应用。C：Advisor 是建议。D：活动日志是控制面事件。",
+      "mnemonic": "“网络连通/丢包/延迟 → 连接监视器。”",
+      "extension": "可结合网络拓扑与 NSG 诊断。以官方 Network Watcher 功能为准。"
+    },
+    "services": ["Network Watcher", "Connection Monitor", "Azure Monitor"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-12",
+    "domain": "d1",
+    "point": "d1.logmon.monitoring",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "运行在 AKS 上的容器化应用需要节点与 Pod 的指标、日志与容器性能视图。应启用哪种监控？",
+    "stemEn": "A containerized app on AKS needs node and pod metrics, logs, and container performance views. Which monitoring should you enable?",
+    "options": [
+      { "id": "A", "zh": "Container Insights（托管 Prometheus 可选）", "en": "Container Insights (optionally managed Prometheus)" },
+      { "id": "B", "zh": "仅 VM 指标", "en": "VM metrics only" },
+      { "id": "C", "zh": "Application Insights 可用性测试", "en": "Application Insights availability tests" },
+      { "id": "D", "zh": "Activity Log", "en": "Activity log" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "容器层的指标、日志与性能视图。",
+      "framework": "卓越运营（容器可观测性）。",
+      "whyChosen": "Container Insights 采集节点、Pod、容器与控制器指标和日志，提供预置视图与工作簿。",
+      "whyNotOthers": "B：仅 VM 指标看不到容器/Pod。C：可用性测试偏合成探测。D：活动日志是控制面事件。",
+      "mnemonic": "“容器监控 → Container Insights。”",
+      "extension": "如需 Prometheus 兼容指标可启用托管 Prometheus。以官方能力为准。"
+    },
+    "services": ["Container Insights", "Azure Monitor", "AKS"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-13",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "公司要与外部合作伙伴共享内部应用，合作伙伴使用各自的 Microsoft Entra 或社交账号登录，需无需共享密码。应选择哪种身份方案？",
+    "stemEn": "A company wants to share internal apps with partner organizations whose users sign in with their own Microsoft Entra or social accounts, without sharing passwords. Which identity solution should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra External ID / B2B 协作（来宾用户）", "en": "Microsoft Entra External ID / B2B collaboration (guest users)" },
+      { "id": "B", "zh": "为每位合作伙伴创建内部邮箱密码", "en": "Create internal credentials for each partner user" },
+      { "id": "C", "zh": "仅用共享的本地 Windows 账号", "en": "Use a shared on-premises Windows account" },
+      { "id": "D", "zh": "关闭所有外部访问", "en": "Disable all external access" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "外部协作身份、免共享密码、按组织治理。",
+      "framework": "安全（外部身份治理）与零信任。",
+      "whyChosen": "B2B 协作允许外部用户以其自有身份登录，组织可对其进行访问控制与治理，无需发放内部密码。",
+      "whyNotOthers": "B：发放内部凭证扩大攻击面、难治理。C：共享账号违反可追溯性。D：不满足业务需求。",
+      "mnemonic": "“对外协作免密码 → B2B 来宾身份。”",
+      "extension": "跨租户访问可用跨租户同步或 B2B 直连。以官方外部身份能力为准。"
+    },
+    "services": ["Microsoft Entra ID", "B2B collaboration", "External ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-14",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "要求员工登录不能只依赖密码，且要支持硬件安全密钥以抵抗钓鱼，防止凭证被盗。应推荐？",
+    "stemEn": "Employees must not rely on passwords alone, and hardware security keys must be supported to resist phishing and credential theft. What should you recommend?",
+    "options": [
+      { "id": "A", "zh": "无密码认证（如 FIDO2 安全密钥、Windows Hello for Business）", "en": "Passwordless authentication (e.g., FIDO2 security keys, Windows Hello for Business)" },
+      { "id": "B", "zh": "加长密码长度到 20 位", "en": "Increase password length to 20 characters" },
+      { "id": "C", "zh": "共享一个管理员账号", "en": "Share a single administrator account" },
+      { "id": "D", "zh": "仅用短信验证码", "en": "Use SMS codes only" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "抗钓鱼、免密码的强认证。",
+      "framework": "安全（零信任：强身份）。",
+      "whyChosen": "FIDO2/Windows Hello 使用公钥、绑定设备，天然抗钓鱼且无共享密码。",
+      "whyNotOthers": "B：加长密码仍可被钓鱼。C：共享账号破坏可追溯。D：短信可被 SIM 劫持/钓鱼。",
+      "mnemonic": "“抗钓鱼免密码 → FIDO2 / Windows Hello。”",
+      "extension": "可结合临时访问通行证（TAP）引导注册。以官方无密码方案为准。"
+    },
+    "services": ["Microsoft Entra ID", "Windows Hello for Business", "FIDO2"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passwordless"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-15",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求根据用户、设备状态与位置动态决定是否强制 MFA 或阻止访问，并实现最小权限的持续评估。应使用？",
+    "stemEn": "You must dynamically enforce MFA or block access based on user, device state, and location, with continuous least-privilege evaluation. What should you use?",
+    "options": [
+      { "id": "A", "zh": "条件访问（Conditional Access）策略", "en": "Conditional Access policies" },
+      { "id": "B", "zh": "在每台电脑上设静态防火墙规则", "en": "Static firewall rules on each PC" },
+      { "id": "C", "zh": "仅使用密码复杂度策略", "en": "Password complexity policy only" },
+      { "id": "D", "zh": "关闭 MFA 以简化登录", "en": "Disable MFA to simplify sign-in" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "基于信号的自适应访问决策。",
+      "framework": "安全（零信任：显式验证）。",
+      "whyChosen": "条件访问以用户/组、设备合规、位置、风险等信号为条件，动态授予或阻止访问并强制 MFA/合规设备。",
+      "whyNotOthers": "B：静态规则无法感知身份风险。C：密码策略不涉及上下文。D：关闭 MFA 削弱安全。",
+      "mnemonic": "“按信号动态放行 → 条件访问。”",
+      "extension": "可结合风险策略（Identity Protection）与持续访问评估。以官方 CA 能力为准。"
+    },
+    "services": ["Microsoft Entra ID", "Conditional Access", "Identity Protection"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-16",
+    "domain": "d1",
+    "point": "d1.authnz.authentication",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "混合身份要求使用本地 AD 密码进行云登录，且可在本地代理不可用时（如网络中断）仍能登录。最适合的方法是？",
+    "stemEn": "Hybrid identity must let users sign in to the cloud with their on-premises AD password and still sign in if the on-prem agent is unavailable (e.g., network outage). Which method fits best?",
+    "options": [
+      { "id": "A", "zh": "密码哈希同步（Password Hash Sync）", "en": "Password hash synchronization (PHS)" },
+      { "id": "B", "zh": "直通身份验证（Pass-through Authentication）", "en": "Pass-through authentication (PTA)" },
+      { "id": "C", "zh": "仅使用云专属账号", "en": "Cloud-only accounts only" },
+      { "id": "D", "zh": "关闭目录同步", "en": "Turn off directory synchronization" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "本地密码用于云登录 + 本地代理故障时仍可登录。",
+      "framework": "可靠性（登录韧性）与安全。",
+      "whyChosen": "PHS 把密码哈希同步到云端，验证在云端完成，即使本地代理/网络中断用户仍能登录。",
+      "whyNotOthers": "B：PTA 依赖本地代理，中断时无法验证。C：云专属不满足用本地密码。D：不同步则无混合身份。",
+      "mnemonic": "“要韧性、代理挂了也能登 → PHS。”",
+      "extension": "PHS 还支持泄露凭据检测。以官方混合身份方法对比为准。"
+    },
+    "services": ["Microsoft Entra Connect", "Password hash sync"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-17",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "HR 系统新增/离职员工后，要求在数分钟内自动在 Microsoft Entra ID 中创建或禁用账号。应使用？",
+    "stemEn": "When HR adds or removes employees, their Microsoft Entra ID accounts must be created or disabled automatically within minutes. What should you use?",
+    "options": [
+      { "id": "A", "zh": "入站预配（Inbound provisioning，如 API 驱动/HR 连接）", "en": "Inbound provisioning (e.g., API-driven / HR connector)" },
+      { "id": "B", "zh": "每天人工导入 CSV", "en": "Manual CSV import each day" },
+      { "id": "C", "zh": "关闭账号生命周期管理", "en": "Disable account lifecycle management" },
+      { "id": "D", "zh": "用资源锁保护用户对象", "en": "Protect user objects with resource locks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "HR 驱动的自动账号生命周期。",
+      "framework": "安全（身份治理）与卓越运营。",
+      "whyChosen": "入站预配可将 HR 系统作为权威来源，自动创建/更新/禁用账号，缩短入离职响应时间。",
+      "whyNotOthers": "B：人工导入慢且易错。C：不符合需求。D：资源锁不适用于用户生命周期。",
+      "mnemonic": "“HR 当权威源 → 入站预配自动建/禁账号。”",
+      "extension": "离职可结合访问包与访问评审自动回收。以官方预配能力为准。"
+    },
+    "services": ["Microsoft Entra ID", "Provisioning", "Identity Governance"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/app-provisioning/what-is-provisioning"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-18",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "本地没有 Windows Server AD，只有一个 SQL 数据库目录需要同步到云端用户。希望用轻量、可高可用的同步方式。应选择？",
+    "stemEn": "There is no on-prem Windows Server AD; only a SQL-based directory must sync to cloud users. You want a lightweight, highly available sync. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra Cloud Sync", "en": "Microsoft Entra Cloud Sync" },
+      { "id": "B", "zh": "Microsoft Entra Connect Sync 服务器集群", "en": "Microsoft Entra Connect Sync server cluster" },
+      { "id": "C", "zh": "手动创建所有用户", "en": "Manually create all users" },
+      { "id": "D", "zh": "禁用同步", "en": "Disable synchronization" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "轻量、高可用的目录同步。",
+      "framework": "卓越运营与可靠性。",
+      "whyChosen": "Cloud Sync 是轻量代理，部署简单、可多代理高可用，适合不需要复杂转换的场景。",
+      "whyNotOthers": "B：Connect Sync 适合复杂规则/多林，但对轻量场景偏重。C：手工不可扩展。D：不符合需求。",
+      "mnemonic": "“轻量高可用同步 → Cloud Sync。”",
+      "extension": "复杂转换/写回需求仍选 Connect Sync。以官方对比为准。"
+    },
+    "services": ["Microsoft Entra Cloud Sync", "Microsoft Entra ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/what-is-cloud-sync"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-19",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "要求员工的域加入 Windows 设备可对云资源实现单一登录与基于设备的条件访问。应如何配置设备身份？",
+    "stemEn": "Corporate domain-joined Windows devices must provide SSO to cloud resources and support device-based Conditional Access. How should device identity be configured?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra 混合加入（Hybrid Azure AD Join）", "en": "Microsoft Entra hybrid join" },
+      { "id": "B", "zh": "仅本地工作组", "en": "On-prem workgroup only" },
+      { "id": "C", "zh": "关闭设备注册", "en": "Disable device registration" },
+      { "id": "D", "zh": "为每台设备发共享密码", "en": "Issue a shared password per device" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "本地域加入设备的云 SSO 与设备条件访问。",
+      "framework": "安全（设备信任）与零信任。",
+      "whyChosen": "混合加入让本地域加入设备在 Entra ID 中有设备身份，可实现云 SSO 与基于设备的条件访问。",
+      "whyNotOthers": "B：工作组无域身份。C：无设备身份无法做设备 CA。D：共享密码不安全。",
+      "mnemonic": "“本地域设备要云 SSO → 混合加入。”",
+      "extension": "可结合 Intune 合规策略做设备合规条件访问。以官方设备身份为准。"
+    },
+    "services": ["Microsoft Entra ID", "Hybrid Azure AD Join", "Intune"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/devices/hybrid-join-plan"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-20",
+    "domain": "d1",
+    "point": "d1.authnz.identity",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "只希望本地 AD 中某个 OU 的用户同步到云端，其它账户（如服务账户）不同步。最简单的做法是？",
+    "stemEn": "Only users in a specific on-prem AD OU should sync to the cloud; other accounts (e.g., service accounts) must not. What is the simplest approach?",
+    "options": [
+      { "id": "A", "zh": "在同步中配置基于 OU 的范围筛选", "en": "Configure OU-based scoping in synchronization" },
+      { "id": "B", "zh": "同步全部后再在云端逐个删除", "en": "Sync everything then delete individually in the cloud" },
+      { "id": "C", "zh": "关闭同步", "en": "Disable synchronization" },
+      { "id": "D", "zh": "用资源锁", "en": "Use resource locks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "限定同步范围。",
+      "framework": "治理与安全（减少暴露面）。",
+      "whyChosen": "同步支持按 OU 或属性过滤范围，源头限定可避免多余对象进入云端。",
+      "whyNotOthers": "B：先全量再删繁琐且易残留。C：不满足需求。D：资源锁无关。",
+      "mnemonic": "“只同步部分 → 源头按 OU 过滤。”",
+      "extension": "可结合属性过滤排除特定账户类型。以官方范围筛选为准。"
+    },
+    "services": ["Microsoft Entra Connect", "Cloud Sync"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-configure-filtering"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-21",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "内置角色都无法满足最小权限，需要精确到特定操作的权限集用于一组用户。应选择？",
+    "stemEn": "No built-in role grants least privilege; you need a precise permission set scoped to specific operations for a group of users. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "自定义角色（Custom role）", "en": "A custom role" },
+      { "id": "B", "zh": "给用户 Owner 角色", "en": "Grant users the Owner role" },
+      { "id": "C", "zh": "共享管理员凭证", "en": "Share administrator credentials" },
+      { "id": "D", "zh": "使用资源锁代替权限", "en": "Use resource locks instead of permissions" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "精确最小权限。",
+      "framework": "安全（最小权限）。",
+      "whyChosen": "自定义角色可精确指定允许的操作与范围，满足最小权限。",
+      "whyNotOthers": "B：Owner 权限过大。C：共享凭证破坏可追溯。D：资源锁不做授权。",
+      "mnemonic": "“内置不够 → 自定义角色。”",
+      "extension": "可结合 ABAC 条件进一步细化。以官方自定义角色定义为准。"
+    },
+    "services": ["Azure RBAC", "Custom roles"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-22",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "希望某安全审计员对所有订阅都具有只读权限，且新订阅自动继承。应在哪个范围分配角色？",
+    "stemEn": "A security auditor needs read-only access to all subscriptions, auto-inherited by new subscriptions. At what scope should the role be assigned?",
+    "options": [
+      { "id": "A", "zh": "管理组（Management group）", "en": "The management group" },
+      { "id": "B", "zh": "某个资源组", "en": "A single resource group" },
+      { "id": "C", "zh": "每个虚拟机", "en": "Each virtual machine" },
+      { "id": "D", "zh": "某个存储账户", "en": "A single storage account" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨订阅、可继承的权限。",
+      "framework": "治理（继承）与安全。",
+      "whyChosen": "角色分配在管理组会向下继承到所有订阅，新增订阅自动纳入。",
+      "whyNotOthers": "B、C、D：范围过窄，无法覆盖所有订阅。",
+      "mnemonic": "“要覆盖所有订阅且自动继承 → 管理组范围。”",
+      "extension": "可用只读/审计类内置角色。以官方范围与继承规则为准。"
+    },
+    "services": ["Azure RBAC", "Management groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-23",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "管理员平时不应拥有高权限，需要时再经审批临时激活，且激活有时限与审计。应使用？",
+    "stemEn": "Admins should not hold high privileges permanently; they must activate them temporarily upon approval, with time limits and audit. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Privileged Identity Management (PIM) 的合格分配", "en": "Privileged Identity Management (PIM) eligible assignments" },
+      { "id": "B", "zh": "永久授予管理员 Owner", "en": "Permanently grant admins Owner" },
+      { "id": "C", "zh": "共享管理员账号", "en": "Share admin accounts" },
+      { "id": "D", "zh": "在文档里记录谁在高权限组", "en": "Document who is in the privileged group" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "即时（JIT）、按需、可审计的特权。",
+      "framework": "安全（特权访问管理）。",
+      "whyChosen": "PIM 合格分配让用户按需激活角色，支持审批、MFA、时限与审计，落实最小特权与 JIT。",
+      "whyNotOthers": "B：常驻高权限风险大。C：共享账号不可追溯。D：文档无法强制。",
+      "mnemonic": "“按需临时提权 → PIM 合格分配。”",
+      "extension": "可对 Azure 与 Entra 角色统一治理。以官方 PIM 为准。"
+    },
+    "services": ["Microsoft Entra PIM", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-24",
+    "domain": "d1",
+    "point": "d1.authnz.azure-rbac",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求即使高级管理员也无法删除某类受保护资源，需在授权层做硬性阻止。最合适的是？",
+    "stemEn": "Even senior administrators must be unable to delete a class of protected resources; the block must be enforced at the authorization layer. What fits best?",
+    "options": [
+      { "id": "A", "zh": "拒绝分配（Deny assignments，如通过部署的托管应用/Blueprint 创建）", "en": "Deny assignments (e.g., created via deployed managed applications/blueprints)" },
+      { "id": "B", "zh": "给资源加一个标签", "en": "Add a tag to the resource" },
+      { "id": "C", "zh": "给管理员发邮件提醒", "en": "Email administrators a reminder" },
+      { "id": "D", "zh": "使用活动日志告警", "en": "Use activity log alerts" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "授权层硬性拒绝，覆盖高权限者。",
+      "framework": "安全（防护栏）与治理。",
+      "whyChosen": "拒绝分配在 RBAC 评估中具最高优先级，可阻止包括高权限者在内的操作。",
+      "whyNotOthers": "B：标签不阻止操作。C：提醒非强制。D：告警是事后发现。",
+      "mnemonic": "“连管理员都拦 → 拒绝分配。”",
+      "extension": "资源锁可在资源层阻止删除/修改，但不针对特定操作者。以官方机制为准。"
+    },
+    "services": ["Azure RBAC", "Deny assignments", "Resource locks"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-25",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "有一个使用 LDAP 与 Kerberos 的旧应用要迁移到 Azure，且不想在云中部署域控来维护。应使用？",
+    "stemEn": "A legacy app using LDAP and Kerberos must move to Azure without deploying and maintaining domain controllers in the cloud. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra Domain Services（托管域）", "en": "Microsoft Entra Domain Services (managed domain)" },
+      { "id": "B", "zh": "在每个 VM 上安装独立 AD", "en": "Install standalone AD on each VM" },
+      { "id": "C", "zh": "仅用本地 Windows 工作组", "en": "On-prem workgroups only" },
+      { "id": "D", "zh": "用资源锁保护应用", "en": "Protect the app with resource locks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "云中的托管 LDAP/Kerberos/域加入能力。",
+      "framework": "卓越运营（降低运维）与安全。",
+      "whyChosen": "Entra Domain Services 提供托管域，支持域加入、组策略、LDAP 与 Kerberos，无需自建域控。",
+      "whyNotOthers": "B：自建域控运维重。C：工作组不提供 Kerberos/LDAP。D：资源锁无关。",
+      "mnemonic": "“云里要 Kerberos/LDAP 但不想管域控 → Entra Domain Services。”",
+      "extension": "可与本地 AD 单向/双向信任。以官方 Domain Services 能力为准。"
+    },
+    "services": ["Microsoft Entra Domain Services"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/domain-services/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-26",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "本地有一个内网 Web 应用，需发布给远程员工并用 Entra ID 做登录与条件访问，且不开放入站端口。应使用？",
+    "stemEn": "An on-prem intranet web app must be published to remote employees with Entra ID sign-in and Conditional Access, without opening inbound ports. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra 应用程序代理（Application Proxy）", "en": "Microsoft Entra application proxy" },
+      { "id": "B", "zh": "在防火墙上开放应用程序端口到公网", "en": "Open the app port to the internet on the firewall" },
+      { "id": "C", "zh": "使用 Azure Files 共享", "en": "Use an Azure Files share" },
+      { "id": "D", "zh": "改用 RDP 到内网跳板机", "en": "Use RDP to an internal jump box" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "安全发布本地应用的出站式连接 + Entra 登录/CA。",
+      "framework": "安全（零信任访问）与混合。",
+      "whyChosen": "应用代理通过本地连接器发起出站连接对外发布应用，无需入站端口，并可用 Entra 登录与条件访问。",
+      "whyNotOthers": "B：开放入站端口增加攻击面。C：Azure Files 不发布 Web 应用。D：RDP 暴露且体验差。",
+      "mnemonic": "“不发入站端口发布内网应用 → 应用代理。”",
+      "extension": "可结合条件访问与 MFA 保护。以官方应用代理为准。"
+    },
+    "services": ["Microsoft Entra application proxy", "Conditional Access"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/app-proxy/overview-what-is-app-proxy"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-27",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "云中的 Windows Server 需要让用户用本地 AD 凭据进行 Kerberos 认证访问。在采用云同步身份的前提下应使用哪种能力？",
+    "stemEn": "Windows Servers in Azure must let users authenticate with on-prem AD credentials via Kerberos while identity is cloud-synced. Which capability should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Entra Kerberos（用于本地 AD 的云 Kerberos）", "en": "Microsoft Entra Kerberos (cloud Kerberos for on-prem AD)" },
+      { "id": "B", "zh": "为每台服务器建独立本地账号", "en": "Create standalone local accounts per server" },
+      { "id": "C", "zh": "用共享密码", "en": "Use a shared password" },
+      { "id": "D", "zh": "关闭 Kerberos", "en": "Disable Kerberos" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "云中主机对本地 AD 用户的 Kerberos 支持。",
+      "framework": "安全与混合身份。",
+      "whyChosen": "Entra Kerberos 让云中 Windows 主机为本地 AD 同步用户提供 Kerberos 票据，实现无域控的 Kerberos 认证。",
+      "whyNotOthers": "B：本地账号无法用域凭据。C：共享密码不安全。D：不满足需求。",
+      "mnemonic": "“云主机 + 本地 AD 凭据的 Kerberos → Entra Kerberos。”",
+      "extension": "常用于 Azure Files SMB 与 RDP 的域凭据场景。以官方能力为准。"
+    },
+    "services": ["Microsoft Entra Kerberos", "Azure Files"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/identity/authentication/kerberos-for-on-premises-ad"],
+    "flags": ["待核对：Entra Kerberos 的具体适用范围与配置要求在更新中（以官方文档为准）。"]
+  },
+  {
+    "id": "R2D1-28",
+    "domain": "d1",
+    "point": "d1.authnz.onprem-authz",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "本地域的域管理员权限需要被严格管控：平时不常驻、按需审批获取、全程审计。应推荐哪类做法？",
+    "stemEn": "On-prem domain admin rights must be tightly controlled: not standing, obtained on demand with approval, and fully audited. What approach should you recommend?",
+    "options": [
+      { "id": "A", "zh": "特权访问管理（PIM for Groups / 即时特权，结合审批与审计）", "en": "Privileged access management (PIM for Groups / just-in-time privilege with approval and audit)" },
+      { "id": "B", "zh": "所有 IT 人员常驻域管理员", "en": "Keep all IT staff as standing domain admins" },
+      { "id": "C", "zh": "用共享的域管理员账号", "en": "Use a shared domain admin account" },
+      { "id": "D", "zh": "在群里口头授权", "en": "Authorize verbally in a chat group" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "本地特权按需、可审批、可审计。",
+      "framework": "安全（特权访问管理）。",
+      "whyChosen": "通过 PIM 对组成员资格或角色做合格分配与即时激活，支持审批、时限与审计，落实 JIT。",
+      "whyNotOthers": "B：常驻特权风险高。C：共享账号破坏可追溯。D：口头授权不可审计。",
+      "mnemonic": "“本地特权也要 JIT + 审批 + 审计。”",
+      "extension": "本地 AD 场景可结合 PIM for Groups。以官方特权管理能力为准。"
+    },
+    "services": ["Microsoft Entra PIM", "PIM for Groups"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-29",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "应用需要读取数据库密码与 API 密钥，且要求不在代码中存密钥、可集中轮换与审计。应使用？",
+    "stemEn": "An app must read DB passwords and API keys with no secrets in code, centralized rotation, and audit. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Azure Key Vault + 托管标识访问", "en": "Azure Key Vault with managed identity access" },
+      { "id": "B", "zh": "把密钥写在配置文件里", "en": "Put secrets in a config file" },
+      { "id": "C", "zh": "把密钥硬编码进镜像", "en": "Hard-code secrets into the image" },
+      { "id": "D", "zh": "用明文环境变量并提交到 Git", "en": "Use plaintext env vars committed to Git" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "集中、可审计、无代码内密钥的机密管理。",
+      "framework": "安全（机密管理）。",
+      "whyChosen": "Key Vault 集中保管机密/密钥/证书，支持访问策略/RBAC、审计与轮换，托管标识免去应用自管凭证。",
+      "whyNotOthers": "B、C、D：均把密钥落盘或硬编码，易泄露且难轮换。",
+      "mnemonic": "“机密集中管、免自管凭证 → Key Vault + 托管标识。”",
+      "extension": "可用 Key Vault 引用让应用配置直连机密。以官方为准。"
+    },
+    "services": ["Azure Key Vault", "Managed identity"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-30",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求存储账户访问密钥每 90 天自动轮换，且轮换后应用无需停机。应如何实现？",
+    "stemEn": "Storage account access keys must rotate automatically every 90 days with no app downtime. How should you implement this?",
+    "options": [
+      { "id": "A", "zh": "用 Key Vault 管理密钥并配置自动轮换，应用引用 Key Vault", "en": "Manage keys in Key Vault with automatic rotation and have the app reference Key Vault" },
+      { "id": "B", "zh": "人工每季度停服改密钥", "en": "Manually stop the app quarterly to change keys" },
+      { "id": "C", "zh": "永不轮换", "en": "Never rotate" },
+      { "id": "D", "zh": "把密钥写入镜像", "en": "Bake keys into the image" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "自动、无损轮换密钥。",
+      "framework": "安全（密钥卫生）与可靠性。",
+      "whyChosen": "Key Vault 支持密钥自动轮换并作为单一事实来源，应用通过 Key Vault 读取，无需停机即可平滑过渡。",
+      "whyNotOthers": "B：停机改密钥影响可用性。C：长期不轮换增加泄露风险。D：硬编码无法轮换。",
+      "mnemonic": "“自动轮换无损 → 机密放 Key Vault 自动轮换。”",
+      "extension": "轮换事件可触发函数完成任务。以官方轮换能力为准。"
+    },
+    "services": ["Azure Key Vault", "Storage account"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-31",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "合规要求加密密钥必须存放于经过 FIPS 140-2 Level 3 验证、单租户的硬件安全模块中。应选择？",
+    "stemEn": "Compliance requires encryption keys in a FIPS 140-2 Level 3 validated, single-tenant hardware security module. What should you choose?",
+    "options": [
+      { "id": "A", "zh": "Azure Key Vault Managed HSM", "en": "Azure Key Vault Managed HSM" },
+      { "id": "B", "zh": "标准 Key Vault（软件保护的密钥）", "en": "Standard Key Vault (software-protected keys)" },
+      { "id": "C", "zh": "把密钥存在 SQL 数据库里", "en": "Store keys in a SQL database" },
+      { "id": "D", "zh": "用环境变量", "en": "Use environment variables" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "单租户 HSM、FIPS 140-2 L3。",
+      "framework": "安全与合规。",
+      "whyChosen": "Managed HSM 提供单租户、经 FIPS 140-2 Level 3 验证的硬件保护密钥库，满足严格合规。",
+      "whyNotOthers": "B：标准库多为软件保护、多租户服务。C、D：不满足 HSM 与合规要求。",
+      "mnemonic": "“FIPS 140-2 L3 单租户 → Managed HSM。”",
+      "extension": "标准 Key Vault 也支持 HSM 保护密钥，但单租户全 HSM 需求用 Managed HSM。以官方合规声明为准。"
+    },
+    "services": ["Azure Key Vault Managed HSM"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-32",
+    "domain": "d1",
+    "point": "d1.authnz.secrets",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求 Key Vault 只能被特定虚拟网络内的资源访问，公网不可达。应如何配置？",
+    "stemEn": "A Key Vault must be reachable only by resources in a specific virtual network and not from the public internet. How should you configure it?",
+    "options": [
+      { "id": "A", "zh": "使用专用终结点/Key Vault 防火墙关闭公网访问", "en": "Use a private endpoint and configure the Key Vault firewall to disable public access" },
+      { "id": "B", "zh": "仅依赖密钥的复杂度", "en": "Rely on key complexity only" },
+      { "id": "C", "zh": "把 Vault 名写进代码", "en": "Hard-code the vault name in code" },
+      { "id": "D", "zh": "关闭审计日志", "en": "Turn off audit logging" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "网络隔离，禁止公网访问。",
+      "framework": "安全（网络防护）与零信任。",
+      "whyChosen": "通过专用终结点把 Vault 接入 VNet，并将防火墙设为拒绝公网，实现仅内网可达。",
+      "whyNotOthers": "B：密钥复杂度不限制访问来源。C：命名与访问控制无关。D：关闭审计削弱安全。",
+      "mnemonic": "“机密只走内网 → 专用终结点 + 关公网。”",
+      "extension": "可结合受信任服务例外。以官方 Key Vault 网络设置为准。"
+    },
+    "services": ["Azure Key Vault", "Private endpoint", "Azure Private Link"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-33",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "多个部门、多个环境需要统一的策略继承与分权管理，且要能对全部订阅一次性施加上层策略。最合适的是？",
+    "stemEn": "Multiple departments and environments need unified policy inheritance and delegated administration, with top-level policies applied to all subscriptions at once. What fits best?",
+    "options": [
+      { "id": "A", "zh": "设计管理组（Management group）层次结构", "en": "Design a management group hierarchy" },
+      { "id": "B", "zh": "把所有资源放一个资源组", "en": "Put all resources in one resource group" },
+      { "id": "C", "zh": "每个团队一个独立租户", "en": "Give each team its own tenant" },
+      { "id": "D", "zh": "用标签代替策略", "en": "Use tags instead of policies" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "跨订阅的策略继承与委派管理。",
+      "framework": "治理（结构与继承）。",
+      "whyChosen": "管理组提供可继承的策略与 RBAC 范围，可映射组织架构并委派管理。",
+      "whyNotOthers": "B：单一资源组无法组织多订阅。C：多租户增加管理复杂度。D：标签不能强制合规。",
+      "mnemonic": "“跨订阅治理 → 管理组树。”",
+      "extension": "根管理组策略影响全局，需谨慎。以官方管理组设计为准。"
+    },
+    "services": ["Management groups", "Azure Policy", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-34",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "某团队的工作负载快速增长，接近订阅配额并需要独立计费与隔离的安全边界。应如何设计？",
+    "stemEn": "A team's workload is growing near subscription quotas and needs separate billing and an isolated security boundary. How should you design it?",
+    "options": [
+      { "id": "A", "zh": "为其划分独立订阅（订阅作为计费与配额/安全边界）", "en": "Allocate a dedicated subscription (subscription as billing, quota, and security boundary)" },
+      { "id": "B", "zh": "继续挤在同一订阅里", "en": "Keep everything in the same subscription" },
+      { "id": "C", "zh": "每台 VM 一个订阅", "en": "One subscription per VM" },
+      { "id": "D", "zh": "把所有资源放一个资源组", "en": "Put all resources in one resource group" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "配额/计费/安全边界隔离。",
+      "framework": "治理与可靠性（隔离）。",
+      "whyChosen": "订阅是天然的计费、配额与访问边界，独立订阅可隔离风险并支持独立计费。",
+      "whyNotOthers": "B：共享订阅易触及配额与边界耦合。C：过度拆分徒增管理。D：资源组不做计费边界。",
+      "mnemonic": "“要独立配额/计费/边界 → 独立订阅。”",
+      "extension": "可用管理组对订阅分层治理。以官方订阅设计建议为准。"
+    },
+    "services": ["Subscriptions", "Management groups"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-subscriptions"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-35",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "要求所有资源必须带成本中心与业务单元标记，缺失则不允许创建，并能按标记做成本报表。应如何实现？",
+    "stemEn": "All resources must carry cost-center and business-unit tags, creation is blocked if missing, and cost reports are by tag. How should you implement this?",
+    "options": [
+      { "id": "A", "zh": "用 Azure Policy 强制/追加标记并配合成本管理报表", "en": "Use Azure Policy to enforce/append tags plus Cost Management reporting by tag" },
+      { "id": "B", "zh": "仅口头要求团队加标记", "en": "Only verbally request teams to tag" },
+      { "id": "C", "zh": "用资源锁", "en": "Use resource locks" },
+      { "id": "D", "zh": "关闭标记功能", "en": "Disable tagging" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "强制标记 + 按标记报表。",
+      "framework": "治理（成本与合规）。",
+      "whyChosen": "策略可拒绝缺少标记的创建或自动追加/继承标记，成本管理可按标记出报表。",
+      "whyNotOthers": "B：无强制力。C：资源锁与标记无关。D：不符合需求。",
+      "mnemonic": "“强制标记用策略，成本报表按标记。”",
+      "extension": "可用 modify 效果继承父资源标记。以官方策略效果为准。"
+    },
+    "services": ["Azure Policy", "Cost Management", "Tags"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-policies"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-36",
+    "domain": "d1",
+    "point": "d1.gov.structure",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "一个应用的多项资源需要一起部署、一起删除、一起授权，作为统一的生命周期单元。应使用？",
+    "stemEn": "An app's multiple resources must be deployed, deleted, and authorized together as one lifecycle unit. What should you use?",
+    "options": [
+      { "id": "A", "zh": "资源组（Resource group）作为生命周期与授权边界", "en": "A resource group as the lifecycle and authorization boundary" },
+      { "id": "B", "zh": "把资源散落到多个订阅", "en": "Spread resources across subscriptions" },
+      { "id": "C", "zh": "用不同标签拆分", "en": "Split with different tags" },
+      { "id": "D", "zh": "每个资源一个管理组", "en": "One management group per resource" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "统一部署/删除/授权的生命周期单元。",
+      "framework": "治理与卓越运营。",
+      "whyChosen": "资源组是生命周期与 RBAC 边界，资源在其中可整体管理。",
+      "whyNotOthers": "B：跨订阅无法统一生命周期。C：标签不能作为一个单元删除。D：管理组层级过重且非资源容器。",
+      "mnemonic": "“一个应用一起管 → 一个资源组。”",
+      "extension": "资源组同时是部署（ARM/Bicep）的作用域。以官方为准。"
+    },
+    "services": ["Resource groups", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-portal"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-37",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求某类资源只允许部署在使用特定区域且带加密的配置，不符则拒绝创建；同时对存量做合规评估。应如何用策略实现？",
+    "stemEn": "A resource type may be deployed only in specific regions with encryption; non-compliant creation must be denied, and existing resources assessed. How do you implement with policy?",
+    "options": [
+      { "id": "A", "zh": "使用策略的 deny 效果拒绝 + 评估存量合规", "en": "Use the policy effect 'deny' to block plus evaluate existing resource compliance" },
+      { "id": "B", "zh": "仅用 audit 效果", "en": "Use only the 'audit' effect" },
+      { "id": "C", "zh": "用资源锁", "en": "Use resource locks" },
+      { "id": "D", "zh": "只在文档里规定", "en": "State it in documentation only" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "硬性阻止不合规部署 + 存量评估。",
+      "framework": "治理（合规强制）。",
+      "whyChosen": "deny 效果在请求时阻止不合规创建，策略同时持续评估存量资源合规状态。",
+      "whyNotOthers": "B：audit 只记录不阻止。C：资源锁不做条件校验。D：文档无强制力。",
+      "mnemonic": "“要阻止就用 deny，audit 只看不拦。”",
+      "extension": "可用 append/modify 自动补齐属性而非直接拒绝。以官方效果为准。"
+    },
+    "services": ["Azure Policy", "Regulatory compliance"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effects"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-38",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "需要对照 ISO 27001、PCI DSS 等行业标准持续评估 Azure 资源的合规性并查看仪表板。应使用？",
+    "stemEn": "You need continuous assessment of Azure resource compliance against standards such as ISO 27001 and PCI DSS with a dashboard. What should you use?",
+    "options": [
+      { "id": "A", "zh": "Microsoft Defender for Cloud 的法规符合性（Regulatory compliance）", "en": "Regulatory compliance in Microsoft Defender for Cloud" },
+      { "id": "B", "zh": "Azure Advisor", "en": "Azure Advisor" },
+      { "id": "C", "zh": "成本管理", "en": "Cost Management" },
+      { "id": "D", "zh": "活动日志", "en": "Activity log" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "对照标准持续评估与仪表板。",
+      "framework": "合规与安全（安全态势）。",
+      "whyChosen": "Defender for Cloud 提供法规符合性仪表板，按标准映射评估并展示通过/失败控件。",
+      "whyNotOthers": "B：Advisor 是优化建议。C：成本管理看费用。D：活动日志是操作审计。",
+      "mnemonic": "“对照标准看合规 → Defender for Cloud 法规符合性。”",
+      "extension": "可叠加合规标准（如 CIS、NIST）。以官方支持标准为准。"
+    },
+    "services": ["Microsoft Defender for Cloud", "Regulatory compliance"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/defender-for-cloud/regulatory-compliance-dashboard"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-39",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "某关键资源禁止被误删除，但仍允许修改配置。应使用哪种资源锁？",
+    "stemEn": "A critical resource must not be deleted by mistake but may still be modified. Which resource lock should you use?",
+    "options": [
+      { "id": "A", "zh": "CanNotDelete 锁", "en": "A CanNotDelete lock" },
+      { "id": "B", "zh": "ReadOnly 锁", "en": "A ReadOnly lock" },
+      { "id": "C", "zh": "拒绝分配", "en": "A deny assignment" },
+      { "id": "D", "zh": "资源标记", "en": "A resource tag" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "阻止删除但允许修改。",
+      "framework": "治理（防误操作）。",
+      "whyChosen": "CanNotDelete 允许读写但禁止删除，正好符合需求。",
+      "whyNotOthers": "B：ReadOnly 连修改都禁止。C：拒绝分配用于授权层且粒度不同。D：标记不阻止操作。",
+      "mnemonic": "“只防删 → CanNotDelete；连改都防 → ReadOnly。”",
+      "extension": "锁在继承范围内生效，注意父子作用域。以官方资源锁为准。"
+    },
+    "services": ["Resource locks", "Azure Resource Manager"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-40",
+    "domain": "d1",
+    "point": "d1.gov.compliance",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "关于 Azure Policy 与 Azure RBAC 的区别，下列说法正确的是？",
+    "stemEn": "Which statement correctly distinguishes Azure Policy from Azure RBAC?",
+    "options": [
+      { "id": "A", "zh": "RBAC 控制“谁能做什么操作”，Policy 控制“资源必须具备什么属性/状态”", "en": "RBAC controls who can perform which operations; Policy controls what attributes/state resources must have" },
+      { "id": "B", "zh": "两者完全相同", "en": "They are identical" },
+      { "id": "C", "zh": "Policy 用于分配用户角色", "en": "Policy is used to assign user roles" },
+      { "id": "D", "zh": "RBAC 用于强制标记", "en": "RBAC is used to enforce tags" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "理解授权与合规的职责分离。",
+      "framework": "治理与安全。",
+      "whyChosen": "RBAC 面向主体的操作权限；Policy 面向资源属性的合规约束（允许/拒绝/修正）。",
+      "whyNotOthers": "B、C、D：混淆两者职责。",
+      "mnemonic": "“谁能做 = RBAC；资源该长啥样 = Policy。”",
+      "extension": "两者可组合：谁有权部署 + 部署必须合规。以官方概念为准。"
+    },
+    "services": ["Azure Policy", "Azure RBAC"],
+    "learn": ["https://learn.microsoft.com/en-us/azure/governance/policy/overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-41",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "新员工入职需要一次性获得一组应用与组的访问权限，离职时一次性回收。最合适的是？",
+    "stemEn": "New hires need a bundle of app and group access at once, reclaimed in one step on exit. What fits best?",
+    "options": [
+      { "id": "A", "zh": "使用权利管理（Entitlement Management）的访问包", "en": "Use an access package in Entitlement Management" },
+      { "id": "B", "zh": "给每人单独手工授权", "en": "Assign each resource manually per person" },
+      { "id": "C", "zh": "共享一个高权限账号", "en": "Share one privileged account" },
+      { "id": "D", "zh": "用资源锁", "en": "Use resource locks" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "成组的访问授权与批量回收。",
+      "framework": "身份治理（访问生命周期）。",
+      "whyChosen": "访问包把多个资源打包，按策略授予与回收，支持审批与到期。",
+      "whyNotOthers": "B：手工易漏难回收。C：共享账号不可追溯。D：资源锁无关。",
+      "mnemonic": "“一次给一包、一次收一包 → 访问包。”",
+      "extension": "可结合访问评审定期复核。以官方权利管理为准。"
+    },
+    "services": ["Entitlement Management", "Microsoft Entra ID Governance"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-42",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 2,
+    "stem": "要求每季度由经理复核其团队成员是否仍需保留对某敏感组的访问，不需要的自动移除。应使用？",
+    "stemEn": "Each quarter, managers must review whether team members still need access to a sensitive group, with unnecessary access removed automatically. What should you use?",
+    "options": [
+      { "id": "A", "zh": "访问评审（Access Reviews）", "en": "Access reviews" },
+      { "id": "B", "zh": "条件访问", "en": "Conditional Access" },
+      { "id": "C", "zh": "资源锁", "en": "Resource locks" },
+      { "id": "D", "zh": "活动日志", "en": "Activity log" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "定期复核访问并自动回收。",
+      "framework": "身份治理（访问评审）。",
+      "whyChosen": "访问评审按周期让评审人（如经理）确认访问，可自动移除未确认的访问。",
+      "whyNotOthers": "B：CA 管登录时的条件，不做定期复核。C、D：与访问复核无关。",
+      "mnemonic": "“定期复核+自动回收 → 访问评审。”",
+      "extension": "可评审组成员、应用分配与访问包。以官方访问评审为准。"
+    },
+    "services": ["Access Reviews", "Microsoft Entra ID Governance"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-43",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "要求特权角色的激活需要另一名管理员审批，并强制 MFA 与提供业务理由。应如何配置？",
+    "stemEn": "Activation of a privileged role must require approval by another admin, enforce MFA, and require a business justification. How should you configure this?",
+    "options": [
+      { "id": "A", "zh": "在 PIM 角色设置中启用审批、要求 MFA 与激活理由", "en": "In PIM role settings, enable approval, require MFA, and require justification" },
+      { "id": "B", "zh": "永久授予该角色", "en": "Permanently assign the role" },
+      { "id": "C", "zh": "用资源锁", "en": "Use resource locks" },
+      { "id": "D", "zh": "关闭 MFA", "en": "Disable MFA" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "特权激活的审批、MFA 与理由。",
+      "framework": "安全（特权治理）。",
+      "whyChosen": "PIM 角色设置支持审批、MFA、激活理由与时限，落实受控提权。",
+      "whyNotOthers": "B：常驻特权违背 JIT。C：资源锁无关。D：关闭 MFA 削弱安全。",
+      "mnemonic": "“提权要审批+MFA+理由 → PIM 设置。”",
+      "extension": "可对 Azure 与 Entra 角色分别配置。以官方 PIM 设置为准。"
+    },
+    "services": ["Privileged Identity Management"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"],
+    "flags": []
+  },
+  {
+    "id": "R2D1-44",
+    "domain": "d1",
+    "point": "d1.gov.identity-gov",
+    "type": "single",
+    "difficulty": 3,
+    "stem": "外部来宾用户数量众多，需要在其不再需要协作时自动过期并回收权限，且可自助申请访问。应组合使用哪些能力？",
+    "stemEn": "There are many external guest users; access must auto-expire and be reclaimed when collaboration ends, with self-service requests. Which capabilities should you combine?",
+    "options": [
+      { "id": "A", "zh": "权利管理访问包（自助申请、到期回收）+ 访问评审", "en": "Entitlement Management access packages (self-service, expiring) plus access reviews" },
+      { "id": "B", "zh": "仅分发共享密码", "en": "Just distribute a shared password" },
+      { "id": "C", "zh": "把所有来宾设为永不过期", "en": "Make all guests never expire" },
+      { "id": "D", "zh": "关闭外部协作", "en": "Disable external collaboration" }
+    ],
+    "answer": ["A"],
+    "analysis": {
+      "requirement": "来宾自助访问 + 到期回收 + 定期复核。",
+      "framework": "身份治理（来宾生命周期）。",
+      "whyChosen": "访问包支持自助申请、审批与到期自动回收；访问评审定期复核来宾访问。",
+      "whyNotOthers": "B：共享密码不可控。C：永不过期导致权限累积。D：不符合业务。",
+      "mnemonic": "“来宾治理 = 访问包（自助+过期）+ 访问评审。”",
+      "extension": "可结合用户生命周期工作流。以官方身份治理能力为准。"
+    },
+    "services": ["Entitlement Management", "Access Reviews", "External ID"],
+    "learn": ["https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"],
+    "flags": []
+  }
+]

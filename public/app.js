@@ -6,8 +6,12 @@ const state = {
   tab: "daily",
   // daily runtime
   daily: null,
-  answers: {},   // questionId -> {selected, submitted, result, confidence}
-  timers: {},     // questionId -> start ts
+  answers: {},      // questionId -> {selected, submitted, result, confidence, timeMs}
+  timers: {},        // questionId -> start ts
+  selections: {},    // questionId -> [optionId]  未提交的临时选择（用于重渲染后保留）
+  extras: [],        // 加练题 [{ date, extraIndex, questions }]
+  extrasDate: null,  // 当前加练所属日期，换日期清空
+  dailyAnswered: new Set(), // 今日基础 5 题中已提交的 questionId
   // design runtime
   designIdx: 0
 };
@@ -51,51 +55,68 @@ async function boot() {
     state.lang = state.lang === "zh" ? "en" : "zh";
     localStorage.setItem("az305.lang", state.lang);
     $("#langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
-    render();
+    render({ scroll: "preserve" });
   };
-  $("#refreshBtn").onclick = () => render();
+  $("#refreshBtn").onclick = () => render({ scroll: "preserve" });
   document.querySelectorAll(".tab").forEach((t) => {
     t.onclick = () => {
       state.tab = t.dataset.tab;
       document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
-      render();
+      render({ scroll: "top" });
     };
   });
   render();
 }
 
-function render() {
+// 先构建到游离节点，再一次性替换，避免清空高度导致的滚动跳变
+async function render({ scroll = "preserve" } = {}) {
   const view = $("#view");
-  view.innerHTML = "";
-  if (state.tab === "daily") renderDaily(view);
-  else if (state.tab === "dashboard") renderDashboard(view);
-  else if (state.tab === "map") renderMap(view);
-  else if (state.tab === "errors") renderErrors(view);
-  else if (state.tab === "cards") renderCards(view);
-  else if (state.tab === "design") renderDesign(view);
+  const y = window.scrollY;
+  const firstLoad = view.childElementCount === 0;
+  if (firstLoad) view.appendChild(el("p", "hint", "加载中…"));
+
+  const box = document.createElement("main");
+  if (state.tab === "daily") await renderDaily(box);
+  else if (state.tab === "dashboard") await renderDashboard(box);
+  else if (state.tab === "map") await renderMap(box);
+  else if (state.tab === "errors") await renderErrors(box);
+  else if (state.tab === "cards") await renderCards(box);
+  else if (state.tab === "design") await renderDesign(box);
+
+  view.replaceChildren(...box.childNodes);
+  if (scroll === "top") window.scrollTo(0, 0);
+  else window.scrollTo(0, y);
 }
 
 // ---------- 今日 5 题 ----------
 async function renderDaily(view) {
-  view.appendChild(el("p", "hint", "加载今日题目…"));
   const data = await API("/api/daily");
   state.daily = data;
-  view.innerHTML = "";
+  if (state.extrasDate !== data.date) {
+    state.extras = [];
+    state.extrasDate = data.date;
+  }
+  state.dailyAnswered = new Set(data.answeredIds);
 
   const head = el("div", "card");
-  head.appendChild(el("div", "stem", `<b>今日 ${data.date} · 5 题</b> ｜ 已答 ${data.answeredIds.length}/5 ${data.completed ? "· ✅ 已完成" : ""}`));
+  head.appendChild(el("div", "stem", `<b>今日 ${data.date} · 5 题</b> ｜ <span id="dailyCount">已答 ${data.answeredIds.length}/5</span> <span id="dailyDone">${data.completed ? "· ✅ 已完成" : ""}</span>`));
   head.appendChild(el("p", "hint", "配比：约 60% 软肋考点 + 20% 到期复习错题 + 20% 新考点。作答后立即给出六段式解析。"));
   const actions = el("div", "q-actions");
   const completeBtn = el("button", "btn secondary", data.completed ? "已完成今日" : "标记今日完成");
   completeBtn.disabled = data.completed;
   completeBtn.onclick = async () => {
     await API("/api/daily/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: data.date }) });
-    renderDaily(view);
+    state.daily.completed = true;
+    completeBtn.disabled = true;
+    completeBtn.textContent = "已完成今日";
+    const done = document.getElementById("dailyDone");
+    if (done) done.textContent = "· ✅ 已完成";
   };
   const extraBtn = el("button", "btn", "再来 5 题（加练）");
   extraBtn.onclick = async () => {
     const r = await API("/api/daily/extra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: data.date }) });
-    renderExtraQuestions(view, r.questions, data.date, r.extraIndex);
+    state.extras.push({ date: data.date, extraIndex: r.extraIndex, questions: r.questions });
+    renderExtraQuestions(view, r.questions, data.date, r.extraIndex, true);
   };
   actions.appendChild(completeBtn);
   actions.appendChild(extraBtn);
@@ -103,14 +124,20 @@ async function renderDaily(view) {
   view.appendChild(head);
 
   data.questions.forEach((q, i) => view.appendChild(renderQuestion(q, i + 1, data.date)));
+  state.extras.forEach((ex) => renderExtraQuestions(view, ex.questions, data.date, ex.extraIndex, false));
 }
 
-function renderExtraQuestions(view, questions, date, extraIndex) {
+function updateDailyHead() {
+  const span = document.getElementById("dailyCount");
+  if (span) span.textContent = `已答 ${state.dailyAnswered.size}/5`;
+}
+
+function renderExtraQuestions(view, questions, date, extraIndex, doScroll) {
   const head = el("div", "card");
   head.appendChild(el("div", "stem", `<b>加练 5 题 #${extraIndex + 1}</b>`));
-  view.insertBefore(head, view.children[1] || null);
+  view.appendChild(head);
   questions.forEach((q, i) => view.appendChild(renderQuestion(q, i + 1, date)));
-  head.scrollIntoView({ behavior: "smooth" });
+  if (doScroll) head.scrollIntoView({ behavior: "smooth" });
 }
 
 function renderQuestion(q, num, date) {
@@ -126,7 +153,7 @@ function renderQuestion(q, num, date) {
   if (q.type === "multi") card.appendChild(el("div", "multi-hint", "多选题：请选择所有正确项。"));
 
   const opts = el("div", "options");
-  const selected = known ? new Set(known.selected) : new Set();
+  const selected = new Set(known && known.submitted ? known.selected : (state.selections[q.id] || []));
   q.options.forEach((o) => {
     const div = el("div", "option");
     div.appendChild(el("span", "key", o.id + "."));
@@ -146,6 +173,7 @@ function renderQuestion(q, num, date) {
           selected.clear();
           selected.add(o.id);
         }
+        state.selections[q.id] = [...selected];
         [...opts.children].forEach((c, idx) => c.classList.toggle("selected", selected.has(q.options[idx].id)));
       };
     }
@@ -176,7 +204,9 @@ function renderQuestion(q, num, date) {
         body: JSON.stringify({ questionId: q.id, selected: [...selected], confidence: conf, timeMs, date })
       });
       state.answers[q.id] = { selected: [...selected], submitted: true, result, confidence: conf, timeMs };
-      render();
+      if (state.dailyAnswered) state.dailyAnswered.add(q.id);
+      updateDailyHead();
+      card.replaceWith(renderQuestion(q, num, date));
     };
     actions.appendChild(submit);
     card.appendChild(actions);
@@ -359,7 +389,7 @@ async function renderErrors(view) {
   }
   domSel.onchange = load;
   reasonSel.onchange = load;
-  load();
+  await load();
 }
 
 // ---------- 选型对比卡 ----------

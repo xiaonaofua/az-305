@@ -354,7 +354,7 @@ export function errorBook(history, questions, filters = {}) {
       services: q.services || [],
       wrongCount: wrong.length,
       totalAttempts: attempts.length,
-      lastWrong: { date: lastWrong.date, confidence: lastWrong.confidence, reason: lastWrong.reason },
+      lastWrong: { date: lastWrong.date, confidence: lastWrong.confidence, reason: lastWrong.reason, selected: lastWrong.selected || [] },
       resolved: !!last.correct
     });
   }

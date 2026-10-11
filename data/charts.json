@@ -1,0 +1,331 @@
+[
+  {
+    "id": "chart-d1",
+    "domain": "d1",
+    "title": "领域一 · 身份、治理与监控",
+    "nameEn": "Identity, governance, and monitoring",
+    "weight": "25–30%",
+    "trees": [
+      {
+        "topic": "日志与监控：从哪采、放哪、怎么查",
+        "root": {
+          "q": "日志/遥测来自哪一层？",
+          "branches": [
+            { "label": "Azure 平台与资源日志", "node": {
+              "q": "要发往几个目标？",
+              "branches": [
+                { "label": "多个（查询+归档+流式）", "result": "诊断设置可同时发往 Log Analytics、存储账户、Event Hubs" },
+                { "label": "只查询 / 告警", "result": "诊断设置 → Log Analytics 工作区（KQL）" }
+              ]
+            } },
+            { "label": "VM / 容器内部", "result": "Azure Monitor Agent + 数据收集规则(DCR) → Log Analytics" },
+            { "label": "应用性能 / 依赖 / 分布式追踪", "result": "Application Insights" }
+          ]
+        }
+      },
+      {
+        "topic": "告警：用什么条件触发",
+        "root": {
+          "q": "什么条件触发告警？",
+          "branches": [
+            { "label": "指标阈值 / 动态基线", "result": "指标告警（Metric alert）" },
+            { "label": "KQL 日志查询结果", "result": "日志搜索告警（Log search alert）" },
+            { "label": "管理操作（谁改了什么）", "result": "活动日志告警" },
+            { "label": "平台服务健康 / 计划维护", "result": "Service Health 告警" }
+          ]
+        }
+      },
+      {
+        "topic": "认证：身份怎么证明",
+        "root": {
+          "q": "谁来认证？",
+          "branches": [
+            { "label": "员工（云+本地混合）", "node": {
+              "q": "密码校验放哪？",
+              "branches": [
+                { "label": "云端存哈希、容忍本地断网", "result": "Entra Connect PHS（密码哈希同步）" },
+                { "label": "不在云存哈希、实时校验本地", "result": "Entra Connect PTA（直通认证）" },
+                { "label": "联邦 / 第三方 IdP", "result": "联合身份（如 AD FS）" }
+              ]
+            } },
+            { "label": "外部合作方 / 供应商", "result": "Entra B2B 协作（访客邀请）" },
+            { "label": "应用 / 服务之间的调用", "result": "托管标识（Managed Identity）" },
+            { "label": "要免密码/更强防护", "result": "条件访问 + MFA / 无密码（Authenticator、Passkey）" }
+          ]
+        }
+      },
+      {
+        "topic": "授权：谁能操作什么",
+        "root": {
+          "q": "授权的对象是？",
+          "branches": [
+            { "label": "Azure 资源的操作权限", "node": {
+              "q": "要多细？",
+              "branches": [
+                { "label": "订阅 / 资源组 / 资源粒度", "result": "Azure RBAC 角色分配" },
+                { "label": "按属性 / 标签做合规约束", "result": "Azure Policy（deny / audit / deployIfNotExists）" },
+                { "label": "高权限要即时、限时", "result": "PIM 限时激活 + 审批 + MFA" }
+              ]
+            } },
+            { "label": "本地 AD 依赖的应用上云", "result": "Entra Domain Services（托管域：域加入 / Kerberos / LDAP）" },
+            { "label": "应用内的数据面权限", "result": "应用自鉴权 + 令牌作用域（OAuth scopes）" }
+          ]
+        }
+      },
+      {
+        "topic": "机密与治理",
+        "root": {
+          "q": "要治理 / 要保护的是什么？",
+          "branches": [
+            { "label": "机密（密钥 / 证书 / 连接串）", "result": "Key Vault（软删除 + 清除保护）" },
+            { "label": "多订阅的组织与层级", "result": "管理组层级 → 订阅 → RBAC 继承" },
+            { "label": "资源合规与命名 / 标记", "result": "Azure Policy + 资源标记" },
+            { "label": "身份生命周期（入职/离职/复核）", "result": "Entra ID Governance：生命周期工作流 + 访问评审 + PIM" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "chart-d2",
+    "domain": "d2",
+    "title": "领域二 · 数据存储",
+    "nameEn": "Data storage",
+    "weight": "20–25%",
+    "trees": [
+      {
+        "topic": "关系型数据库：选哪种",
+        "root": {
+          "q": "需要 SQL Server 兼容吗？",
+          "branches": [
+            { "label": "是", "node": {
+              "q": "要实例级特性（SQL Agent / 跨库 / CLR）？",
+              "branches": [
+                { "label": "要，且是 lift-and-shift", "result": "Azure SQL Managed Instance" },
+                { "label": "不要，应用可改连接串", "result": "Azure SQL Database" },
+                { "label": "要完全控制 / 特殊版本 / 自管 AlwaysOn", "result": "SQL Server on Azure VM (IaaS)" }
+              ]
+            } },
+            { "label": "否，开源关系型", "result": "Azure Database for PostgreSQL / MySQL（灵活服务器）" },
+            { "label": "全球分布式、JSON/键值/图、超低延迟", "result": "Cosmos DB" }
+          ]
+        }
+      },
+      {
+        "topic": "关系型：性能与弹性",
+        "root": {
+          "q": "性能 / 成本怎么调？",
+          "branches": [
+            { "label": "按需升降、用多少算多少", "result": "SQL DB 无服务器 / 弹性池" },
+            { "label": "读写分离、只读副本", "result": "SQL DB 只读副本（Business Critical）" },
+            { "label": "单库超大规模", "result": "超大规模层 Hyperscale" },
+            { "label": "水平分片（海量租户）", "result": "分片（Sharding）" }
+          ]
+        }
+      },
+      {
+        "topic": "关系型：保护与灾备",
+        "root": {
+          "q": "要防的是？",
+          "branches": [
+            { "label": "误删 / 取回历史点", "result": "自动备份 + 时间点还原(PITR)" },
+            { "label": "区域级故障", "result": "自动故障转移组（跨区域，异步复制）" },
+            { "label": "长期 / 合规留存", "result": "长期保留(LTR) → Blob" }
+          ]
+        }
+      },
+      {
+        "topic": "非结构化：存哪",
+        "root": {
+          "q": "数据形态？",
+          "branches": [
+            { "label": "文件共享（SMB / NFS）", "result": "Azure Files" },
+            { "label": "对象：媒体 / 备份 / 日志 / 静态（要分层归档）", "result": "Blob Storage（热 / 冷 / 归档 + 生命周期）" },
+            { "label": "VM 的块存储", "result": "Managed Disks" },
+            { "label": "半结构化 JSON/键值/图、全球低延迟", "result": "Cosmos DB（选分区键、按 RU 计费）" }
+          ]
+        }
+      },
+      {
+        "topic": "存储：冗余与保护",
+        "root": {
+          "q": "不可用时怎么办？",
+          "branches": [
+            { "label": "只要求区域内容错", "result": "LRS / ZRS" },
+            { "label": "要跨区域可读", "result": "RA-GRS / RA-GZRS" },
+            { "label": "防误删 / 留版本", "result": "软删除 + 版本控制（必要时不可变 WORM）" },
+            { "label": "要省钱", "result": "生命周期策略把冷数据沉到冷 / 归档层" }
+          ]
+        }
+      },
+      {
+        "topic": "数据集成与分析",
+        "root": {
+          "q": "数据要怎么动 / 用？",
+          "branches": [
+            { "label": "ETL / 编排、无服务器管道", "result": "Azure Data Factory / Synapse Pipelines" },
+            { "label": "实时流式摄取", "result": "Event Hubs → Stream Analytics / Spark" },
+            { "label": "PB 级数仓分析", "result": "Synapse Analytics（专用 SQL 池）" },
+            { "label": "湖 + 任意引擎查询", "result": "Data Lake Storage + Databricks / Synapse" },
+            { "label": "关系库直接做分析", "result": "Synapse Link / 分析副本" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "chart-d3",
+    "domain": "d3",
+    "title": "领域三 · 业务连续性",
+    "nameEn": "Business continuity",
+    "weight": "15–20%",
+    "trees": [
+      {
+        "topic": "先定目标（最关键的一步）",
+        "note": "先定 RTO/RPO，再选形态：备份 < 温备 < 热备 < 双活",
+        "root": {
+          "q": "业务给出的 RTO / RPO？",
+          "branches": [
+            { "label": "小时级、成本优先", "result": "仅备份 / 还原" },
+            { "label": "分钟级（温 / 冷备）", "result": "复制 + 编排故障转移（如 ASR）" },
+            { "label": "接近 0（双活）", "result": "主动-主动 / 多区域" }
+          ]
+        }
+      },
+      {
+        "topic": "计算的高可用与灾备",
+        "root": {
+          "q": "要防哪种故障？",
+          "branches": [
+            { "label": "单机 / 机房故障（区域内容错）", "result": "可用性集 / 可用性区域（VMSS 跨区）" },
+            { "label": "整个区域故障", "node": {
+              "q": "能接受多久停机？",
+              "branches": [
+                { "label": "小时级", "result": "备份还原（Azure Backup）" },
+                { "label": "分钟级", "result": "Azure Site Recovery（复制 + 测试故障转移 + 编排）" }
+              ]
+            } },
+            { "label": "无状态、要自动伸缩", "result": "VM Scale Sets / App Service 多实例" }
+          ]
+        }
+      },
+      {
+        "topic": "数据的 HA / 灾备（关系型）",
+        "root": {
+          "q": "数据库怎么保？",
+          "branches": [
+            { "label": "跨区域自动切换", "result": "自动故障转移组 / 活动地理复制" },
+            { "label": "区域内容错", "result": "区域内 HA（Always On 可用性组 / 内置 HA）" },
+            { "label": "误改要取回", "result": "PITR 时间点还原" },
+            { "label": "长期留存", "result": "长期保留(LTR)" }
+          ]
+        }
+      },
+      {
+        "topic": "数据的 HA / 灾备（非结构化）",
+        "root": {
+          "q": "对象 / 文件可用性目标？",
+          "branches": [
+            { "label": "区域内容错", "result": "ZRS" },
+            { "label": "跨区域容灾 / 可读", "result": "RA-GRS / RA-GZRS 或 对象复制(Object Replication)" },
+            { "label": "企业文件 / VM 磁盘跨区域", "result": "Azure Files 跨区域复制 / ASR 复制磁盘" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "chart-d4",
+    "domain": "d4",
+    "title": "领域四 · 基础设施",
+    "nameEn": "Infrastructure",
+    "weight": "30–35%",
+    "trees": [
+      {
+        "topic": "计算选型",
+        "root": {
+          "q": "工作负载形态？",
+          "branches": [
+            { "label": "传统 VM / 自定义 OS / 要完全控制", "result": "Virtual Machines / VMSS" },
+            { "label": "容器 / 微服务 / K8s", "result": "AKS（或 Container Apps 无服务器容器）" },
+            { "label": "事件驱动 / 函数 / 按次计费", "result": "Azure Functions" },
+            { "label": "Web / API，托管运行时", "result": "App Service（Web Apps）" },
+            { "label": "大批量并行 / 计划任务（HPC/渲染/转码）", "result": "Azure Batch" },
+            { "label": "低代码工作流编排", "result": "Logic Apps / Durable Functions" }
+          ]
+        }
+      },
+      {
+        "topic": "应用集成：消息 / 事件 / API",
+        "root": {
+          "q": "组件之间怎么通？",
+          "branches": [
+            { "label": "可靠消息队列（事务 / 死信 / 顺序）", "result": "Service Bus（队列 / 主题）" },
+            { "label": "高吞吐事件流（遥测级）", "result": "Event Hubs" },
+            { "label": "事件路由 / 反应式发布订阅", "result": "Event Grid" },
+            { "label": "对外 API 治理（认证 / 限流 / 版本）", "result": "API Management" },
+            { "label": "缓存热点、降延迟", "result": "Azure Cache for Redis" }
+          ]
+        }
+      },
+      {
+        "topic": "配置与发布",
+        "root": {
+          "q": "部署与配置怎么做？",
+          "branches": [
+            { "label": "集中配置 / 功能开关（不重建）", "result": "App Configuration（+ Feature Flags）" },
+            { "label": "基础设施即代码", "result": "Bicep / ARM / Terraform" },
+            { "label": "CI/CD、可回滚、灰度", "result": "Azure Pipelines + 部署槽 / 蓝绿 / 金丝雀" },
+            { "label": "K8s 集群状态也纳入版本", "result": "GitOps（ArgoCD / Flux）" }
+          ]
+        }
+      },
+      {
+        "topic": "迁移：评估与路径",
+        "note": "先按 CAF 分阶段：计划 → 就绪 → 采用",
+        "root": {
+          "q": "迁什么、怎么迁？",
+          "branches": [
+            { "label": "先评估（值不值 / 先迁谁 / 成本）", "result": "Azure Migrate（评估 / 业务用例）+ TCO" },
+            { "label": "服务器上云", "node": {
+              "q": "改不改代码？",
+              "branches": [
+                { "label": "不改（lift-and-shift）", "result": "IaaS（VM / 磁盘）或 SQL MI" },
+                { "label": "愿意小改", "result": "PaaS（App Service / Azure SQL DB / AKS）" }
+              ]
+            } },
+            { "label": "数据库", "result": "Azure Database Migration Service (DMS) / DMA" },
+            { "label": "文件 / 大对象 / 离线", "result": "Azure File Sync / Data Box / Storage Mover / AzCopy" }
+          ]
+        }
+      },
+      {
+        "topic": "网络：入口与均衡",
+        "root": {
+          "q": "入口 / 均衡在哪一层？",
+          "branches": [
+            { "label": "L4（TCP / UDP）", "result": "Azure Load Balancer" },
+            { "label": "L7（HTTP(S)、URL 路由、WAF）", "result": "Application Gateway（区域）" },
+            { "label": "全球入口 / 边缘缓存 / WAF", "result": "Front Door / CDN" },
+            { "label": "基于 DNS 的全球路由（含非 HTTP）", "result": "Traffic Manager" },
+            { "label": "API 网关", "result": "API Management" }
+          ]
+        }
+      },
+      {
+        "topic": "网络：连接与安全",
+        "root": {
+          "q": "怎么连到 Azure？",
+          "branches": [
+            { "label": "专用私连、确定性路径", "result": "ExpressRoute" },
+            { "label": "加密互联网隧道、快速搭建", "result": "VPN Gateway（S2S / P2S）" },
+            { "label": "VNet 之间互通", "result": "VNet Peering" },
+            { "label": "服务私网访问", "result": "Private Endpoint / Private Link" },
+            { "label": "分段与过滤", "result": "NSG / Azure Firewall / WAF" },
+            { "label": "加速、低延迟", "result": "ExpressRoute FastPath / 就近区域 / 加速网络" }
+          ]
+        }
+      }
+    ]
+  }
+]

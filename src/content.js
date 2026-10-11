@@ -43,6 +43,12 @@ export function loadCompareCards() {
   return JSON.parse(readFileSync(p, "utf8"));
 }
 
+export function loadCharts() {
+  const p = join(DATA_DIR, "charts.json");
+  if (!existsSync(p)) return [];
+  return JSON.parse(readFileSync(p, "utf8"));
+}
+
 export function pointPath(tax, pointId) {
   const p = tax._points.get(pointId);
   if (!p) return null;

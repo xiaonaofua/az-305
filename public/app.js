@@ -77,11 +77,8 @@ async function render({ scroll = "preserve" } = {}) {
 
   const box = document.createElement("main");
   if (state.tab === "daily") await renderDaily(box);
-  else if (state.tab === "dashboard") await renderDashboard(box);
-  else if (state.tab === "map") await renderMap(box);
+  else if (state.tab === "charts") await renderCharts(box);
   else if (state.tab === "errors") await renderErrors(box);
-  else if (state.tab === "cards") await renderCards(box);
-  else if (state.tab === "design") await renderDesign(box);
 
   view.replaceChildren(...box.childNodes);
   if (scroll === "top") window.scrollTo(0, 0);
@@ -97,6 +94,9 @@ async function renderDaily(view) {
     state.extrasDate = data.date;
   }
   state.dailyAnswered = new Set(data.answeredIds);
+
+  const prog = await API("/api/progress?date=" + encodeURIComponent(data.date));
+  view.appendChild(renderProgressHero(prog));
 
   const head = el("div", "card");
   head.appendChild(el("div", "stem", `<b>今日 ${data.date} · 5 题</b> ｜ <span id="dailyCount">已答 ${data.answeredIds.length}/5</span> <span id="dailyDone">${data.completed ? "· ✅ 已完成" : ""}</span>`));
@@ -125,6 +125,21 @@ async function renderDaily(view) {
 
   data.questions.forEach((q, i) => view.appendChild(renderQuestion(q, i + 1, data.date)));
   state.extras.forEach((ex) => renderExtraQuestions(view, ex.questions, data.date, ex.extraIndex, false));
+}
+
+function renderProgressHero(p) {
+  const wrap = el("div", "progress-hero");
+  const pct = p.pointsTotal ? Math.round((p.pointsPracticed / p.pointsTotal) * 100) : 0;
+  const barColor = pct >= 80 ? "var(--accent2)" : pct >= 40 ? "var(--accent)" : "var(--warn)";
+  wrap.innerHTML = `
+    <div class="ph-head"><span class="ph-title">复习进度</span><span class="ph-big">${pct}%</span></div>
+    <div class="ph-bar"><span style="width:${pct}%;background:${barColor}"></span></div>
+    <div class="ph-sub">
+      已练考点 <b>${p.pointsPracticed}</b>/${p.pointsTotal}　·　已掌握 <b>${p.pointsMastered}</b>/${p.pointsTotal}　·　
+      总正确率 <b>${p.accuracy == null ? "-" : p.accuracy + "%"}</b>　·　累计作答 <b>${p.attemptsTotal}</b> 题　·　
+      今日 <b>${p.todayAnswered}</b>/${p.todayTotal}
+    </div>`;
+  return wrap;
 }
 
 function updateDailyHead() {
@@ -240,104 +255,39 @@ function renderResult(q, result, known) {
   return wrap;
 }
 
-// ---------- 仪表盘 ----------
-async function renderDashboard(view) {
-  view.appendChild(el("p", "hint", "加载中…"));
-  const d = await API("/api/dashboard");
-  view.innerHTML = "";
-
-  const s = el("div", "grid");
-  s.appendChild(stat("总作答", d.totals.attempts));
-  s.appendChild(stat("总正确率", d.totals.attempts ? Math.round((d.totals.correct / d.totals.attempts) * 100) + "%" : "-"));
-  s.appendChild(stat("题库题数", d.totals.questionsTotal));
-  s.appendChild(stat("考点数", d.totals.pointsTotal));
-  view.appendChild(s);
-
-  const w = el("div", "card");
-  w.appendChild(el("h3", null, "🎯 前 3 个软肋考点与复习建议"));
-  if (!d.weaknesses.length) w.appendChild(el("p", "hint", "还没有数据，先做几组题吧。"));
-  d.weaknesses.slice(0, 3).forEach((x) => {
-    const item = el("div", "weak-item");
-    item.innerHTML = `<span class="score">软肋分 ${x.score}</span>
-      <b>${esc(x.nameZh)}</b> <span class="hint">(${x.point})</span><br>
-      ${x.labels.map((l) => `<span class="tag">${l}</span>`).join("")}
-      <div class="hint">正确率 ${Math.round(x.accuracy * 100)}% · 作答 ${x.attempts} · 平均用时 ${fmtTime(x.avgTimeMs)}</div>
-      <div>💡 ${esc(x.suggestion)}</div>`;
-    w.appendChild(item);
-  });
-  view.appendChild(w);
-
-  // 领域统计
-  const dc = el("div", "card");
-  dc.appendChild(el("h3", null, "按考试领域"));
-  const t = el("table");
-  t.innerHTML = `<tr><th>领域</th><th>权重</th><th>作答</th><th>正确率</th><th>平均用时</th><th>考点覆盖</th></tr>`;
-  d.domains.forEach((dm) => {
-    t.innerHTML += `<tr><td>${esc(dm.nameZh)}<br><span class="hint">${esc(dm.weight)}</span></td><td>${dm.weight}</td><td>${dm.attempts}</td><td>${dm.accuracy == null ? "-" : dm.accuracy + "%"}</td><td>${fmtTime(dm.avgTimeMs)}</td><td>${dm.coverage}</td></tr>`;
-  });
-  dc.appendChild(t);
-  view.appendChild(dc);
-
-  // 趋势
-  view.appendChild(trendCard("近 7 天趋势", d.trend7));
-  view.appendChild(trendCard("近 30 天趋势", d.trend30));
-
-  // 考点明细
-  const pc = el("div", "card");
-  pc.appendChild(el("h3", null, "按考点明细"));
-  const pt = el("table");
-  pt.innerHTML = `<tr><th>考点</th><th>掌握度</th><th>作答</th><th>正确率</th><th>软肋分</th></tr>`;
-  d.points.filter((p) => p.attempts > 0).sort((a, b) => b.weakness - a.weakness).forEach((p) => {
-    pt.innerHTML += `<tr><td>${esc(p.nameZh)}</td><td><span class="badge m-${p.mastery}">${masteryLabel(p.mastery)}</span></td><td>${p.attempts}</td><td>${p.accuracy}%</td><td>${p.weakness}</td></tr>`;
-  });
-  if (!d.points.some((p) => p.attempts > 0)) pt.innerHTML += `<tr><td colspan="5" class="hint">暂无数据</td></tr>`;
-  pc.appendChild(pt);
-  view.appendChild(pc);
-}
-
-function stat(lbl, num) {
-  return el("div", "stat", `<div class="num">${num}</div><div class="lbl">${lbl}</div>`);
-}
-function trendCard(title, data) {
-  const c = el("div", "card");
-  c.appendChild(el("h3", null, title));
-  const max = Math.max(1, ...data.map((x) => x.attempts));
-  const tr = el("div", "trend");
-  data.forEach((x) => {
-    const col = el("div", "col " + (x.attempts ? "" : "empty"));
-    const h = x.attempts ? Math.max(6, (x.attempts / max) * 60) : 2;
-    col.style.height = h + "px";
-    col.title = `${x.date}: ${x.attempts} 题, 正确率 ${x.accuracy == null ? "-" : Math.round(x.accuracy * 100) + "%"}`;
-    if (x.attempts) col.style.background = x.accuracy >= 0.8 ? "var(--accent2)" : x.accuracy >= 0.5 ? "var(--warn)" : "var(--danger)";
-    tr.appendChild(col);
-  });
-  c.appendChild(tr);
-  return c;
-}
-
-// ---------- 考点地图 ----------
-async function renderMap(view) {
-  const d = await API("/api/dashboard");
-  const byPoint = new Map(d.points.map((p) => [p.point, p]));
-  state.meta.taxonomy.domains.forEach((dom) => {
-    const card = el("details", "card tree-domain");
-    card.open = true;
-    const covered = dom.subareas.flatMap((s) => s.points).filter((p) => (byPoint.get(p.id) || {}).attempts > 0).length;
-    const total = dom.subareas.flatMap((s) => s.points).length;
-    card.appendChild(el("summary", null, `${esc(dom.nameZh)} <span class="hint">(${dom.weight} · 覆盖 ${covered}/${total})</span>`));
-    dom.subareas.forEach((sa) => {
-      card.appendChild(el("div", "tree-sub", esc(sa.nameZh)));
-      sa.points.forEach((p) => {
-        const st = byPoint.get(p.id) || { mastery: "unseen", attempts: 0, accuracy: null };
-        const line = el("div", "point-line");
-        line.innerHTML = `<span class="badge m-${st.mastery}">${masteryLabel(st.mastery)}</span>
-          <span class="name">${esc(p.nameZh)}<br><span class="hint">${esc(p.name)}</span></span>
-          <span class="hint">${st.attempts ? st.accuracy + "% / " + st.attempts + "题" : "未练"}</span>`;
-        card.appendChild(line);
-      });
+// ---------- 知识图表（决策树）----------
+async function renderCharts(view) {
+  view.appendChild(el("p", "hint", "每个领域一张决策图：按场景逐层选，走到终点就是答案。"));
+  const { charts } = await API("/api/charts");
+  charts.forEach((chart) => {
+    const card = el("div", "card chart-card");
+    card.appendChild(el("h3", null, `${esc(chart.title)} <span class="hint">(${esc(chart.weight)})</span>`));
+    chart.trees.forEach((tree) => {
+      const t = el("div", "dt-tree");
+      t.appendChild(el("div", "dt-topic", esc(tree.topic)));
+      t.appendChild(renderTreeNode(tree.root, 0));
+      if (tree.note) t.appendChild(el("div", "dt-note", "★ " + esc(tree.note)));
+      card.appendChild(t);
     });
     view.appendChild(card);
   });
+}
+
+function renderTreeNode(node, depth) {
+  const wrap = el("div", "dt-node" + (depth ? " dt-sub" : ""));
+  wrap.appendChild(el("div", "dt-q", esc(node.q)));
+  const branches = el("div", "dt-branches");
+  node.branches.forEach((b) => {
+    const br = el("div", "dt-branch");
+    const line = el("div", "dt-line");
+    line.appendChild(el("span", "dt-label", esc(b.label)));
+    if (b.result) line.appendChild(el("span", "dt-result", esc(b.result)));
+    br.appendChild(line);
+    if (b.node) br.appendChild(renderTreeNode(b.node, depth + 1));
+    branches.appendChild(br);
+  });
+  wrap.appendChild(branches);
+  return wrap;
 }
 
 // ---------- 错题本 ----------
@@ -362,15 +312,32 @@ async function renderErrors(view) {
     if (!items.length) return list.appendChild(el("p", "hint", "没有匹配的错题。"));
     items.forEach((it) => {
       const c = el("div", "card");
-      c.appendChild(el("div", "q-head", `<span class="pill point">${it.point}</span><span class="pill">错 ${it.wrongCount} 次</span><span class="badge ${it.resolved ? "m-proficient" : "m-weak"}">${it.resolved ? "已解决" : "待复习"}</span>`));
+      c.appendChild(el("div", "q-head", `<span class="pill point">${esc(it.pointNameZh || it.point)}</span><span class="pill">错 ${it.wrongCount} 次</span><span class="badge ${it.resolved ? "m-proficient" : "m-weak"}">${it.resolved ? "已解决" : "待复习"}</span>`));
       c.appendChild(el("div", "stem", esc(it.stem)));
+      const opts = el("div", "options");
+      const selected = new Set(it.lastWrong ? it.lastWrong.selected || [] : []);
+      (it.options || []).forEach((o) => {
+        const div = el("div", "option");
+        div.appendChild(el("span", "key", o.id + "."));
+        div.appendChild(el("span", null, esc(optText(o))));
+        div.dataset.oid = o.id;
+        if (selected.has(o.id)) div.classList.add("selected");
+        opts.appendChild(div);
+      });
+      c.appendChild(opts);
       const btn = el("button", "btn secondary", "查看答案与解析");
       const detail = el("div", "result");
       detail.style.display = "none";
       btn.onclick = () => {
         if (detail.style.display === "none") {
+          [...opts.children].forEach((div) => {
+            div.classList.remove("selected");
+            const oid = div.dataset.oid;
+            if (it.answer.includes(oid)) div.classList.add("correct");
+            else if (selected.has(oid)) div.classList.add("wrong");
+          });
           const a = it.analysis || {};
-          detail.innerHTML = `<b>正确答案：</b>${it.answer.join(", ")}<div class="analysis">
+          detail.innerHTML = `<b>正确答案：</b>${it.answer.join(", ")}　<b>你选过：</b>${[...selected].join(", ") || "-"}<div class="analysis">
             <h4>真正需求</h4><p>${esc(a.requirement)}</p>
             <h4>为什么选它</h4><p>${esc(a.whyChosen)}</p>
             <h4>为什么不选其他</h4><p>${esc(a.whyNotOthers)}</p>
@@ -378,6 +345,8 @@ async function renderErrors(view) {
           detail.style.display = "block";
           btn.textContent = "收起";
         } else {
+          [...opts.children].forEach((div) => div.classList.remove("correct", "wrong"));
+          [...opts.children].forEach((div) => { if (selected.has(div.dataset.oid)) div.classList.add("selected"); });
           detail.style.display = "none";
           btn.textContent = "查看答案与解析";
         }
@@ -390,62 +359,6 @@ async function renderErrors(view) {
   domSel.onchange = load;
   reasonSel.onchange = load;
   await load();
-}
-
-// ---------- 选型对比卡 ----------
-async function renderCards(view) {
-  const { cards } = await API("/api/compare-cards");
-  cards.forEach((card) => {
-    const c = el("div", "card cc-block");
-    c.appendChild(el("h3", null, esc(card.title)));
-    const t = el("table");
-    t.innerHTML = `<tr><th>方案</th><th>最适用场景</th><th>取舍 / 注意</th></tr>`;
-    card.rows.forEach((r) => {
-      t.innerHTML += `<tr><td><b>${esc(r.option)}</b></td><td>${esc(r.bestFor)}</td><td>${esc(r.tradeoff)}</td></tr>`;
-    });
-    c.appendChild(t);
-    view.appendChild(c);
-  });
-}
-
-// ---------- 设计推演 ----------
-async function renderDesign(view) {
-  const { scenarios } = await API("/api/design/scenarios");
-  scenarios.forEach((s, idx) => {
-    const c = el("div", "card");
-    c.appendChild(el("div", "q-head", `<span class="pill point">${s.domain}</span><span class="pill type">设计推演</span>`));
-    c.appendChild(el("h3", null, esc(s.title)));
-    c.appendChild(el("div", "stem", esc(s.stem)));
-    c.appendChild(el("div", "hint", "思考要点（先自己想，再展开参考设计思路）："));
-    const ul = el("ul");
-    s.tasks.forEach((t) => ul.appendChild(el("li", null, esc(t))));
-    c.appendChild(ul);
-    const actions = el("div", "ds-actions");
-    const reveal = el("button", "btn", "展示参考设计思路");
-    const ref = el("div");
-    ref.style.display = "none";
-    reveal.onclick = () => {
-      if (ref.style.display === "none") {
-        const r = s.reference;
-        ref.innerHTML = `<div class="analysis">
-          <h4>真正需求</h4><p>${esc(r.requirement)}</p>
-          <h4>五支柱取舍</h4><p>${esc(r.pillars)}</p>
-          <h4>参考设计</h4><p>${esc(r.design)}</p>
-          <h4>为什么不选其他</h4><p>${esc(r.alternatives)}</p>
-          <h4>口诀</h4><p class="mnemonic">${esc(r.mnemonic)}</p>
-          <h4>延伸思考</h4><p>${esc(r.extension)}</p></div>`;
-        ref.style.display = "block";
-        reveal.textContent = "收起参考设计思路";
-      } else {
-        ref.style.display = "none";
-        reveal.textContent = "展示参考设计思路";
-      }
-    };
-    actions.appendChild(reveal);
-    c.appendChild(actions);
-    c.appendChild(ref);
-    view.appendChild(c);
-  });
 }
 
 boot();

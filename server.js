@@ -4,7 +4,7 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, extname } from "node:path";
 
-import { loadTaxonomy, loadQuestions, loadCompareCards } from "./src/content.js";
+import { loadTaxonomy, loadQuestions, loadCompareCards, loadCharts } from "./src/content.js";
 import { DESIGN_SCENARIOS } from "./src/design-scenarios.js";
 import * as store from "./src/store.js";
 import {
@@ -26,6 +26,7 @@ const tax = loadTaxonomy();
 const ALL_QUESTIONS = loadQuestions();
 const QMAP = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
 const COMPARE_CARDS = loadCompareCards();
+const CHARTS = loadCharts();
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -164,6 +165,33 @@ function buildDashboard(progress) {
     weaknesses,
     trend7: trend(progress.attempts, 7, today()),
     trend30: trend(progress.attempts, 30, today())
+  };
+}
+
+function buildProgress(progress, dateKey) {
+  const stats = computePointStats(progress.attempts);
+  let practiced = 0;
+  let mastered = 0;
+  for (const id of tax._points.keys()) {
+    const s = stats.get(id);
+    if (!s || s.attempts === 0) continue;
+    practiced++;
+    if (masteryLevel(s) === "proficient") mastered++;
+  }
+  const attempts = progress.attempts.length;
+  const correct = progress.attempts.filter((a) => a.correct).length;
+  const set = progress.dailySets[dateKey];
+  const todayTotal = set ? set.questionIds.length : 0;
+  const todayAnswered = progress.attempts.filter((a) => a.date === dateKey).length;
+  return {
+    pointsTotal: tax._points.size,
+    pointsPracticed: practiced,
+    pointsMastered: mastered,
+    attemptsTotal: attempts,
+    correctTotal: correct,
+    accuracy: attempts ? Math.round((correct / attempts) * 100) : null,
+    todayTotal,
+    todayAnswered
   };
 }
 
@@ -307,6 +335,10 @@ const server = createServer(async (req, res) => {
       const d = buildDashboard(progress);
       return send(res, 200, { weaknesses: d.weaknesses });
     }
+    if (pathname === "/api/progress" && req.method === "GET") {
+      const date = url.searchParams.get("date") || today();
+      return send(res, 200, buildProgress(progress, date));
+    }
 
     // ---- 错题本 ----
     if (pathname === "/api/errors" && req.method === "GET") {
@@ -320,7 +352,7 @@ const server = createServer(async (req, res) => {
       const items = errorBook(progress.attempts, ALL_QUESTIONS, filters).map((it) => {
         const q = QMAP.get(it.questionId);
         const p = tax._points.get(it.point);
-        return { ...it, stem: q ? q.stem : "", pointNameZh: p ? p.nameZh : it.point, answer: q ? q.answer : [], analysis: q ? q.analysis : null };
+        return { ...it, stem: q ? q.stem : "", stemEn: q ? q.stemEn || null : null, pointNameZh: p ? p.nameZh : it.point, options: q ? q.options : [], answer: q ? q.answer : [], analysis: q ? q.analysis : null };
       });
       return send(res, 200, { items });
     }
@@ -328,6 +360,11 @@ const server = createServer(async (req, res) => {
     // ---- 选型对比卡 ----
     if (pathname === "/api/compare-cards" && req.method === "GET") {
       return send(res, 200, { cards: COMPARE_CARDS });
+    }
+
+    // ---- 知识图表（决策树）----
+    if (pathname === "/api/charts" && req.method === "GET") {
+      return send(res, 200, { charts: CHARTS });
     }
 
     // ---- 设计推演 ----

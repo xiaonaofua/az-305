@@ -20,7 +20,7 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
-const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
+const PORT = process.env.PORT ? Number(process.env.PORT) : 3210;
 
 const tax = loadTaxonomy();
 const ALL_QUESTIONS = loadQuestions();

@@ -6,7 +6,9 @@ import { indexTaxonomy } from "./taxonomy.js";
 import { createApp, emptyProgress, normalizeProgress } from "./core.js";
 import { DESIGN_SCENARIOS } from "./design-scenarios.js";
 
-const STORAGE_KEY = "az305-study.progress";
+// 键名按考试区分（如 az305-study.progress），同一域名下的两个应用互不干扰
+let examSlug = "exam";
+const storageKey = () => `${examSlug}-study.progress`;
 const dataUrl = (name) => new URL(`../data/${name}`, import.meta.url);
 
 async function fetchJson(name, { optional = false } = {}) {
@@ -20,7 +22,7 @@ async function fetchJson(name, { optional = false } = {}) {
 
 const localStorageStore = {
   load() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return emptyProgress();
     try {
       return normalizeProgress(JSON.parse(raw));
@@ -29,10 +31,10 @@ const localStorageStore = {
     }
   },
   save(progress) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(storageKey(), JSON.stringify(progress));
   },
   reset() {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(storageKey());
   }
 };
 
@@ -46,6 +48,7 @@ function getApp() {
       fetchJson("charts.json", { optional: true }),
       fetchJson("compare-cards.json", { optional: true })
     ]);
+    examSlug = taxonomy.exam.toLowerCase().replace(/[^a-z0-9]/g, "");
     const parts = await Promise.all(shards.map((f) => fetchJson(`questions/${f}`)));
     return createApp({
       tax: indexTaxonomy(taxonomy),
@@ -70,7 +73,7 @@ export function exportProgress() {
   const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `az305-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `${examSlug}-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   return progress.attempts.length;

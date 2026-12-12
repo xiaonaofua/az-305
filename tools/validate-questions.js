@@ -1,7 +1,8 @@
 // 题库校验：确保格式正确、答案在选项内、解析六段齐全、考点存在。
 import { loadTaxonomy, loadQuestions, listShardFiles, readManifest } from "../src/content.js";
 
-const ANALYSIS_KEYS = ["requirement", "framework", "whyChosen", "whyNotOthers", "mnemonic", "extension"];
+// 解析必填的段落。taxonomy.json 里可用 analysisKeys 覆盖（AZ-400 只有 whyChosen）
+const DEFAULT_ANALYSIS_KEYS = ["requirement", "framework", "whyChosen", "whyNotOthers", "mnemonic", "extension"];
 const TYPES = ["single", "multi", "scenario"];
 
 export function validateQuestions(questions, tax) {
@@ -38,7 +39,7 @@ export function validateQuestions(questions, tax) {
     }
 
     if (!q.analysis) errors.push(`${where} 缺少 analysis`);
-    else for (const k of ANALYSIS_KEYS) {
+    else for (const k of tax.analysisKeys || DEFAULT_ANALYSIS_KEYS) {
       if (!q.analysis[k] || String(q.analysis[k]).trim().length < 4) {
         errors.push(`${where} 解析缺字段或过短: analysis.${k}`);
       }

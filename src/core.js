@@ -44,8 +44,8 @@ export function memoryStorage(initial = emptyProgress()) {
   };
 }
 
-const DISCLAIMER =
-  "本应用所有题目均为依据 Microsoft Learn 官方 AZ-305 技能清单原创编写，不含任何真实考试原题或 brain dump。请勿把公司机密或客户资料粘贴进本应用。";
+// 免责声明写在 taxonomy.json 的 disclaimer 字段；没写时用这句
+const DEFAULT_DISCLAIMER = "本应用题目仅供学习参考，不含任何真实考试原题或 brain dump。请勿把公司机密或客户资料粘贴进本应用。";
 
 /**
  * @param {object} deps
@@ -220,7 +220,8 @@ export function createApp({ tax, questions, charts = [], compareCards = [], scen
     "GET /api/meta": () => ({
       taxonomy: taxonomyForClient(),
       questionsTotal: questions.length,
-      disclaimer: DISCLAIMER,
+      hasCharts: charts.length > 0,
+      disclaimer: tax.disclaimer || DEFAULT_DISCLAIMER,
       today: today()
     }),
 

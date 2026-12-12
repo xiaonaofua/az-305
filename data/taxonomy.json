@@ -4,6 +4,7 @@
   "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305",
   "skillsMeasuredAsOf": "2026-04-17",
   "lastReviewed": "2026-10-10",
+  "disclaimer": "本应用所有题目均为依据 Microsoft Learn 官方 AZ-305 技能清单原创编写，不含任何真实考试原题或 brain dump。请勿把公司机密或客户资料粘贴进本应用。",
   "note": "考点树严格依据 Microsoft Learn 官方 AZ-305 Study guide（Skills measured as of April 17, 2026）建构。若官方更新，编辑本文件即可，无需改代码。",
   "domains": [
     {

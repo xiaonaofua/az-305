@@ -2,7 +2,7 @@
 // 所有数据都在浏览器里处理（见 src/local-api.js），不需要服务器。
 import { api as API, exportProgress, importProgress } from "./src/local-api.js";
 const state = {
-  lang: localStorage.getItem("az305.lang") || "zh",
+  lang: "zh", // boot() 里按考试名从 localStorage 读取
   meta: null,
   tab: "daily",
   // daily runtime
@@ -48,13 +48,41 @@ function fmtTime(ms) {
 }
 
 // ---------- 初始化 ----------
+// 解析各段的标题。题目里有哪几段就显示哪几段（AZ-305 六段，AZ-400 只有一段）。
+const ANALYSIS_SECTIONS = [
+  ["requirement", "题目的真正需求"],
+  ["framework", "决策依据（Well-Architected 五支柱）"],
+  ["whyChosen", "为什么选它"],
+  ["whyNotOthers", "为什么不选其他选项"],
+  ["mnemonic", "设计口诀 / 决策规则"],
+  ["extension", "延伸思考"]
+];
+
+function analysisHtml(a, { only } = {}) {
+  const rows = ANALYSIS_SECTIONS.filter(([k]) => (!only || only.includes(k)) && (a[k] || a[k + "En"]));
+  const numbered = rows.length > 1;
+  return rows
+    .map(([k, label], i) => {
+      const body = state.lang === "en" && a[k + "En"] ? a[k + "En"] : a[k] || a[k + "En"];
+      const cls = k === "mnemonic" ? ' class="mnemonic"' : "";
+      return `<h4>${numbered ? `${i + 1}. ` : ""}${label}</h4><p${cls}>${esc(body)}</p>`;
+    })
+    .join("");
+}
+
 async function boot() {
   state.meta = await API("/api/meta");
+  const exam = state.meta.taxonomy.exam;
+  const langKey = exam.toLowerCase().replace(/[^a-z0-9]/g, "") + ".lang";
+  state.lang = localStorage.getItem(langKey) || "zh";
+  document.title = `${exam} 备考学习`;
+  $(".logo").textContent = exam;
+  if (!state.meta.hasCharts) $('.tab[data-tab="charts"]').remove();
   $("#disclaimer").textContent = state.meta.disclaimer;
   $("#langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
   $("#langToggle").onclick = () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    localStorage.setItem("az305.lang", state.lang);
+    localStorage.setItem(langKey, state.lang);
     $("#langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
     render({ scroll: "preserve" });
   };
@@ -256,13 +284,7 @@ function renderResult(q, result, known) {
   wrap.appendChild(el("div", null, `<b>正确答案：</b>${result.answer.join(", ")}　<b>你选了：</b>${known.selected.join(", ") || "-"}　<b>自信度：</b>${known.confidence === "sure" ? "有把握" : "猜的"}　<b>用时：</b>${fmtTime(known.timeMs)}`));
   const a = result.analysis || {};
   const an = el("div", "analysis");
-  an.innerHTML = `
-    <h4>1. 题目的真正需求</h4><p>${esc(a.requirement)}</p>
-    <h4>2. 决策依据（Well-Architected 五支柱）</h4><p>${esc(a.framework)}</p>
-    <h4>3. 为什么选它</h4><p>${esc(a.whyChosen)}</p>
-    <h4>4. 为什么不选其他选项</h4><p>${esc(a.whyNotOthers)}</p>
-    <h4>5. 设计口诀 / 决策规则</h4><p class="mnemonic">${esc(a.mnemonic)}</p>
-    <h4>6. 延伸思考</h4><p>${esc(a.extension)}</p>`;
+  an.innerHTML = analysisHtml(a);
   wrap.appendChild(an);
   if (result.flags && result.flags.length) {
     wrap.appendChild(el("div", "flag", "⚠ " + result.flags.join("；")));
@@ -356,11 +378,7 @@ async function renderErrors(view) {
             else if (selected.has(oid)) div.classList.add("wrong");
           });
           const a = it.analysis || {};
-          detail.innerHTML = `<b>正确答案：</b>${it.answer.join(", ")}　<b>你选过：</b>${[...selected].join(", ") || "-"}<div class="analysis">
-            <h4>真正需求</h4><p>${esc(a.requirement)}</p>
-            <h4>为什么选它</h4><p>${esc(a.whyChosen)}</p>
-            <h4>为什么不选其他</h4><p>${esc(a.whyNotOthers)}</p>
-            <h4>口诀</h4><p class="mnemonic">${esc(a.mnemonic)}</p></div>`;
+          detail.innerHTML = `<b>正确答案：</b>${it.answer.join(", ")}　<b>你选过：</b>${[...selected].join(", ") || "-"}<div class="analysis">${analysisHtml(a, { only: ["requirement", "whyChosen", "whyNotOthers", "mnemonic"] })}</div>`;
           detail.style.display = "block";
           btn.textContent = "收起";
         } else {

@@ -8,48 +8,39 @@
 
 ---
 
+**在线使用**：<https://xiaonaofua.github.io/az-305/>（手机、电脑浏览器直接打开，无需安装）
+
 ## 1. 技术选型与理由
 
 | 项 | 选择 | 理由 |
 |---|---|---|
-| 运行形态 | 本地 Web 应用，`npm start` 一键启动 | 无需账号/云服务，浏览器即用，手机和电脑都能访问 |
-| 后端 | Node.js 内置 `node:http`，**零第三方依赖** | 无需 `npm install`，Windows 免原生编译，离线可用 |
-| 数据存储 | 本地 **JSON** 文件（`data/progress.json`） | 单用户数据量小；备份=复制文件；避免 SQLite 原生编译问题。若需 SQLite 可替换 `src/store.js` |
-| 前端 | 原生 HTML/CSS/JS，响应式 | 简洁、无构建步骤；中文界面，题干/选项可中英切换（术语保留英文） |
+| 运行形态 | **纯静态网页**，托管在 GitHub Pages | 无需服务器和账号，打开网址即用；推送到 `master` 后自动上线 |
+| 构建 | **无构建步骤**，原生 HTML/CSS/JS（ES 模块） | 改完文件直接生效，在 Claude Code 网页版里也能直接修改 |
+| 数据存储 | 浏览器 **localStorage** + 导出/导入 JSON | 单用户数据量小；换设备用「导出进度 / 导入进度」 |
+| 题库 | `data/questions/*.json` 分片 + 清单 `index.json` | 静态网站不能列目录，网页按清单加载分片 |
 | 考点分类 | `data/taxonomy.json`，可编辑 | 严格按官方 Study guide 建树，官方更新时改配置即可，不动代码 |
-
-**环境**：Node.js ≥ 18（本机为 v22）。无需联网即可使用（题目与解析已内置在本地文件）。
+| 测试 | Node.js 内置 `node:test`，**零第三方依赖** | 无需 `npm install`；GitHub Actions 每次推送自动运行 |
 
 ---
 
 ## 2. 快速开始
 
-```powershell
-# 在项目目录下
-npm start
-# 或不装 npm 脚本，直接:
-node server.js
-```
-
-然后浏览器打开 <http://localhost:3210>（默认端口为 3210）。
-
-端口被占用时换一个：
+直接打开在线地址即可。本地预览（需要 Node.js ≥ 18）：
 
 ```powershell
-$env:PORT=4000; node server.js
+npm run serve     # 然后打开 http://localhost:3210
 ```
+
+> 不能直接双击 `index.html`：浏览器禁止 `file://` 页面用 ES 模块和加载 JSON。
 
 其他命令：
 
 ```powershell
-npm test          # 运行选题/间隔重复/软肋评分等单元测试
-npm run validate  # 校验题库格式 + 各考点覆盖情况
-npm run simulate  # 模拟 7 天作答，验证仪表盘能识别软肋（会先备份进度）
-npm run extend    # 查看还需补题的考点
-
-npm run stop               # 停止监听 3210 的服务（隐藏启动后用它停服）
-npm run autostart:install  # 安装「登录自动启动」（见第 6 节）
-npm run autostart:uninstall # 卸载「登录自动启动」
+npm test          # 单元测试：选题/间隔重复/软肋评分 + 各接口逻辑 + 题库清单
+npm run validate  # 校验题库格式 + 各考点覆盖情况 + 清单是否一致
+npm run simulate  # 在内存里模拟 7 天作答，验证能识别软肋
+npm run extend    # 查看还需补题的考点；加题见第 6 节
+npm run manifest  # 重新生成题库清单 data/questions/index.json
 ```
 
 ---
@@ -57,26 +48,26 @@ npm run autostart:uninstall # 卸载「登录自动启动」
 ## 3. 目录结构
 
 ```
-server.js               本地 HTTP 服务 + REST API（零依赖）
+index.html / app.js / styles.css   前端（GitHub Pages 直接发布仓库根目录）
 src/
+  local-api.js          浏览器入口：加载题库、进度存 localStorage、导出/导入
+  core.js               各“接口”的逻辑（每日选题、批改、仪表盘、错题本…），纯函数
   algorithms.js         核心算法：每日选题 / 间隔重复 / 软肋评分 / 掌握度 / 趋势
-  content.js            加载 taxonomy.json、题库分片、对比卡
-  store.js              进度持久化（原子写入 progress.json）
+  taxonomy.js           考点分类索引
+  content.js            Node 端加载题库（测试与 tools/ 使用）
   design-scenarios.js   设计推演场景（不给选项）
 data/
   taxonomy.json         官方考点树（4 领域 / 49 考点，权重来自官方）
-  questions/            题库分片（每文件一个 JSON 数组，自动合并）
+  questions/            题库分片（每文件一个 JSON 数组）+ index.json 清单
   charts.json           知识图表：4 个领域的决策树/流程图内容
-  compare-cards.json    选型对比卡数据（后端保留，前端入口已移除）
-  progress.json         你的学习进度（自动生成，已 gitignore）
-public/                 前端（index.html / app.js / styles.css）
-scripts/                启动与自启脚本（见第 6 节）
-tools/
-  validate-questions.js 题库校验 + 覆盖报告
-  extend-questions.js   批量扩充题库（先校验后写入）
-  simulate.js           7 天模拟数据 + 软肋识别验证
+  compare-cards.json    选型对比卡数据（前端入口已移除）
+tools/                  校验、扩充、模拟、清单生成、本地预览
 test/                   单元测试（node:test）
+.github/workflows/      推送时自动运行测试和题库校验
 ```
+
+前端仍以 `API("/api/...")` 的形式取数据，`src/local-api.js` 在浏览器里直接应答，
+不发网络请求。原来的本地服务器（`server.js`）已移除。
 
 ---
 
@@ -107,31 +98,15 @@ test/                   单元测试（node:test）
 
 ## 5. 备份与重置学习数据
 
-- **备份**：复制 `data/progress.json` 即可（这就是你全部的学习记录）。
-- **重置**：删除 `data/progress.json`，或在应用内 `POST /api/reset`。
-- `npm run simulate` 会先自动备份现有进度到 `data/progress.backup-<时间>.json`。
+- 进度保存在**当前浏览器**的 localStorage 里，不同浏览器、不同设备之间不共享。
+- **备份 / 换设备**：点右上角「导出进度」下载 JSON 文件，在另一台设备上「导入进度」。
+- 清理浏览器数据会清掉进度，清理前请先导出。
 
 ---
 
-## 6. 登录自动启动（后台隐藏运行）
+## 6. 扩充题库
 
-登录 Windows 后自动在后台（**无窗口**）启动本地服务并打开浏览器，免管理员权限、仅影响当前用户。
-
-```powershell
-npm run autostart:install    # 安装：把 az305-study.vbs 写入当前用户的「启动」文件夹
-npm run stop                 # 需要时停止 3210 端口的服务
-npm run autostart:uninstall  # 卸载：从「启动」文件夹移除，不再自启
-```
-
-- 启动链：`启动\az305-study.vbs`（隐藏运行）→ `scripts\run-server.cmd`（`PORT=3210` + `node server.js`）→ 自动打开 <http://localhost:3210>。
-- 日志写入项目根目录 `server.log`（已 gitignore）。
-- `scripts\start-server.vbs` 是模板，安装脚本会把当前项目路径填入后复制到「启动」文件夹。
-
----
-
-## 7. 扩充题库
-
-题库按分片放在 `data/questions/*.json`，服务启动时自动合并。新增题目：
+题库按分片放在 `data/questions/*.json`，网页按清单 `data/questions/index.json` 加载。新增题目：
 
 1. 按 `data/questions/domain1.json` 的字段格式，把新题写成一个 **JSON 数组**。
    每题字段：`id, domain, point, type, difficulty, stem, stemEn, options[], answer[], analysis{6 段}, services[], learn[]`。
@@ -140,12 +115,13 @@ npm run autostart:uninstall  # 卸载：从「启动」文件夹移除，不再�
    node tools/extend-questions.js my-new-questions.json
    ```
    校验项：答案必须在选项内、解析六段齐全、考点存在于 `taxonomy.json`、id 不重复。
-   **任一条不通过则整批不写入**，保证题库始终有效。
+   **任一条不通过则整批不写入**，保证题库始终有效。新分片会自动登记到清单。
+   手动新建分片文件时，记得运行 `npm run manifest`，否则网页上看不到这些题。
 3. 查看还差哪些考点：`node tools/extend-questions.js --report`（目标：每考点 8 题）。
 
 ---
 
-## 8. 关于不确定内容的标注
+## 7. 关于不确定内容的标注
 
 解析中凡涉及**具体数值/限制/SKU 能力**且无法 100% 确定者，均以
 `待核对：… 以官方文档为准` 标注，并附对应 Microsoft Learn 链接位置。
@@ -153,7 +129,7 @@ npm run autostart:uninstall  # 卸载：从「启动」文件夹移除，不再�
 
 ---
 
-## 9. 免责声明
+## 8. 免责声明
 
 - 本应用与 Microsoft 无关联；AZ-305、Microsoft Azure 等为 Microsoft 的商标。
 - 所有题目与解析为**学习用途的原创材料**，可能与你实际遇到的考试题目不同。

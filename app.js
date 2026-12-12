@@ -1,5 +1,6 @@
 // 前端逻辑
-const API = (p, opt) => fetch(p, opt).then((r) => r.json());
+// 所有数据都在浏览器里处理（见 src/local-api.js），不需要服务器。
+import { api as API, exportProgress, importProgress } from "./src/local-api.js";
 const state = {
   lang: localStorage.getItem("az305.lang") || "zh",
   meta: null,
@@ -58,6 +59,24 @@ async function boot() {
     render({ scroll: "preserve" });
   };
   $("#refreshBtn").onclick = () => render({ scroll: "preserve" });
+  $("#exportBtn").onclick = () => {
+    const n = exportProgress();
+    alert(`已导出进度（${n} 条作答记录）。换设备时用「导入」读入这个文件。`);
+  };
+  $("#importFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!confirm("导入会覆盖当前浏览器里的进度，确定吗？")) return;
+    try {
+      const n = await importProgress(file);
+      alert(`已导入 ${n} 条作答记录。`);
+      render({ scroll: "top" });
+    } catch (err) {
+      alert("导入失败：" + err.message);
+    }
+  };
+  $("#importBtn").onclick = () => $("#importFile").click();
   document.querySelectorAll(".tab").forEach((t) => {
     t.onclick = () => {
       state.tab = t.dataset.tab;

@@ -3,14 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AZ-305 备考学习应用（本地运行，零依赖）",
+  "description": "AZ-305 备考学习应用（纯静态网页，GitHub Pages 在线使用，零依赖）",
   "scripts": {
-    "start": "node server.js",
-    "stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stop-server.ps1",
-    "autostart:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-autostart.ps1",
-    "autostart:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall-autostart.ps1",
+    "serve": "node tools/serve.js",
     "test": "node --test",
     "validate": "node tools/validate-questions.js",
+    "manifest": "node tools/manifest.js",
     "simulate": "node tools/simulate.js",
     "extend": "node tools/extend-questions.js"
   },

@@ -1,5 +1,5 @@
 // 题库校验：确保格式正确、答案在选项内、解析六段齐全、考点存在。
-import { loadTaxonomy, loadQuestions } from "../src/content.js";
+import { loadTaxonomy, loadQuestions, listShardFiles, readManifest } from "../src/content.js";
 
 const ANALYSIS_KEYS = ["requirement", "framework", "whyChosen", "whyNotOthers", "mnemonic", "extension"];
 const TYPES = ["single", "multi", "scenario"];
@@ -82,6 +82,12 @@ if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/")}` || proce
   if (below.length) {
     console.log(`\n未达 8 题的考点 (${below.length}):`);
     for (const r of below) console.log(`  - ${r.point}  当前 ${r.count}  < ${8}`);
+  }
+  // 网页按 data/questions/index.json 加载题库，清单漏写的分片在网页上看不到
+  const shards = listShardFiles();
+  const manifest = readManifest();
+  if (JSON.stringify(shards) !== JSON.stringify(manifest)) {
+    errors.push(`题库清单 data/questions/index.json 与实际分片不一致，请运行 npm run manifest`);
   }
   if (errors.length) {
     console.log("\n错误明细:");

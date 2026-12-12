@@ -1,9 +1,6 @@
 // 模拟 7 天作答数据，验证：仪表盘能识别软肋、每日选题偏向软肋、错题按间隔重复再现。
-// 会先备份现有 data/progress.json。
-import { loadTaxonomy, loadQuestions, DATA_DIR } from "../src/content.js";
-import { copyFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import * as store from "../src/store.js";
+// 只在内存里计算，不会动浏览器里的真实进度。
+import { loadTaxonomy, loadQuestions } from "../src/content.js";
 import {
   toDateKey,
   addDays,
@@ -19,14 +16,6 @@ import {
 const tax = loadTaxonomy();
 const questions = loadQuestions();
 const QMAP = new Map(questions.map((q) => [q.id, q]));
-
-// 备份现有进度
-const pp = join(DATA_DIR, "progress.json");
-if (existsSync(pp)) {
-  const bak = join(DATA_DIR, `progress.backup-${Date.now()}.json`);
-  copyFileSync(pp, bak);
-  console.log(`已备份原有进度到: ${bak}`);
-}
 
 // 三个“人为制造”的软肋考点
 const WEAK = ["d2.un.balance", "d1.authnz.identity", "d4.net.loadbalancing"];
@@ -70,11 +59,6 @@ for (let d = 0; d < 7; d++) {
     }
   }
 }
-
-// 写回进度，模拟真实运行
-const progress = store.load();
-progress.attempts = attempts;
-store.save(progress);
 
 // ---------- 验证 1：软肋识别 ----------
 const stats = computePointStats(attempts);

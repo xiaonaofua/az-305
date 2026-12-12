@@ -1,56 +1,54 @@
-// 内容加载：考点分类 + 题库（支持 data/questions/*.json 分片合并）
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+// 内容加载（Node 用：测试与 tools/ 脚本）。浏览器端见 src/local-api.js。
+//
+// 题库按分片放在 data/questions/*.json。静态网站无法列目录，所以另有一份清单
+// data/questions/index.json 列出全部分片；浏览器按清单加载。
+import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { indexTaxonomy } from "./taxonomy.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(__dirname, "..");
 export const DATA_DIR = join(ROOT, "data");
+export const QUESTIONS_DIR = join(DATA_DIR, "questions");
+export const MANIFEST_PATH = join(QUESTIONS_DIR, "index.json");
 
 export function loadTaxonomy() {
-  const raw = readFileSync(join(DATA_DIR, "taxonomy.json"), "utf8");
-  const tax = JSON.parse(raw);
-  tax._points = new Map();
-  tax._domains = new Map();
-  for (const d of tax.domains) {
-    tax._domains.set(d.id, d);
-    for (const sa of d.subareas) {
-      for (const p of sa.points) {
-        tax._points.set(p.id, { ...p, domain: d.id, domainName: d.name, domainNameZh: d.nameZh, subarea: sa.id, subareaName: sa.name, subareaNameZh: sa.nameZh, weight: d.weight });
-      }
-    }
-  }
-  return tax;
+  return indexTaxonomy(JSON.parse(readFileSync(join(DATA_DIR, "taxonomy.json"), "utf8")));
+}
+
+/** 目录里实际存在的分片文件名（不含清单本身），按名称排序。 */
+export function listShardFiles() {
+  if (!existsSync(QUESTIONS_DIR)) return [];
+  return readdirSync(QUESTIONS_DIR)
+    .filter((f) => f.endsWith(".json") && f !== "index.json")
+    .sort();
+}
+
+export function readManifest() {
+  if (!existsSync(MANIFEST_PATH)) return [];
+  return JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
+}
+
+/** 按目录内容重写清单。新增分片后调用（tools/extend-questions.js 会自动调用）。 */
+export function writeManifest() {
+  const files = listShardFiles();
+  writeFileSync(MANIFEST_PATH, JSON.stringify(files, null, 2) + "\n", "utf8");
+  return files;
 }
 
 export function loadQuestions() {
-  const dir = join(DATA_DIR, "questions");
-  let files = [];
-  if (existsSync(dir)) {
-    files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-  }
   const all = [];
-  for (const f of files) {
-    const arr = JSON.parse(readFileSync(join(dir, f), "utf8"));
-    for (const q of arr) all.push(q);
+  for (const f of listShardFiles()) {
+    for (const q of JSON.parse(readFileSync(join(QUESTIONS_DIR, f), "utf8"))) all.push(q);
   }
   return all;
 }
 
-export function loadCompareCards() {
-  const p = join(DATA_DIR, "compare-cards.json");
-  if (!existsSync(p)) return [];
-  return JSON.parse(readFileSync(p, "utf8"));
+function loadOptionalJson(name) {
+  const p = join(DATA_DIR, name);
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : [];
 }
 
-export function loadCharts() {
-  const p = join(DATA_DIR, "charts.json");
-  if (!existsSync(p)) return [];
-  return JSON.parse(readFileSync(p, "utf8"));
-}
-
-export function pointPath(tax, pointId) {
-  const p = tax._points.get(pointId);
-  if (!p) return null;
-  return p;
-}
+export const loadCompareCards = () => loadOptionalJson("compare-cards.json");
+export const loadCharts = () => loadOptionalJson("charts.json");

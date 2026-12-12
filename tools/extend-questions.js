@@ -7,7 +7,7 @@
 //   node tools/extend-questions.js --report                        # 只报告各考点还差多少题（目标 8/考点）
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { loadTaxonomy, loadQuestions, DATA_DIR } from "../src/content.js";
+import { loadTaxonomy, loadQuestions, DATA_DIR, writeManifest } from "../src/content.js";
 import { validateQuestions, coverageReport } from "./validate-questions.js";
 
 const args = process.argv.slice(2);
@@ -75,6 +75,7 @@ let merged = [];
 if (existsSync(outPath)) merged = JSON.parse(readFileSync(outPath, "utf8"));
 merged = merged.concat(incoming);
 writeFileSync(outPath, JSON.stringify(merged, null, 2), "utf8");
+writeManifest(); // 新分片要登记到清单里，网页才会加载
 
 console.log(`\n✅ 已写入 ${incoming.length} 题 -> data/questions/${outFile}`);
 if (warnings.length) console.log(`   （含 ${warnings.length} 条提示，用 --report 查看覆盖情况）`);
